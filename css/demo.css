@@ -196,6 +196,15 @@ body {
 
 .panel-breit { width: min(44rem, 100%); }
 
+/* Angedockt (js/app.js, dockePanel): Das Panel steht als Spalte rechts neben der Website, unter der Leiste.
+   Die Website bekommt rechts Platz in Panelbreite und bricht per Container Query um. */
+#buehne[data-panel] { padding-right: var(--panel-platz); }
+
+#buehne[data-panel] ~ #demo-panels .panel {
+  top: var(--leiste-hoehe, 0px);
+  box-shadow: none;
+}
+
 .tabs { display: flex; gap: 0.25rem; margin-bottom: 0.75rem; }
 
 .tabs button {

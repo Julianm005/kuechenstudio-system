@@ -246,6 +246,24 @@ function baueLeiste() {
     </aside>`;
 }
 
+// Mindestbreite der Website neben einem angedockten Panel. Bleibt weniger, überlagert das Panel wie zuvor.
+const MIN_WEBSITE_BREITE = 720;
+
+/** Dockt das offene Panel als Seitenspalte neben die Website, wenn genug Platz bleibt (sonst überlagert es). */
+function dockePanel() {
+  const panel = offenesPanel ? document.getElementById(`panel-${offenesPanel}`) : null;
+  const breite = panel ? Math.round(panel.getBoundingClientRect().width) : 0;
+  const andocken = panel && window.innerWidth - breite >= MIN_WEBSITE_BREITE;
+  if (andocken) {
+    buehne.dataset.panel = panel.classList.contains('panel-breit') ? 'breit' : 'schmal';
+    document.documentElement.style.setProperty('--panel-platz', `${breite}px`);
+  } else {
+    delete buehne.dataset.panel;
+    document.documentElement.style.removeProperty('--panel-platz');
+  }
+  if (ansicht === 'alle') setzeAlleZoom();
+}
+
 function schaltePanel(name, offen) {
   const neu = offen ?? offenesPanel !== name;
   for (const n of PANELS) {
@@ -254,6 +272,7 @@ function schaltePanel(name, offen) {
     leiste.querySelector(`#wahl-${n}`).setAttribute('aria-expanded', String(istOffen));
   }
   offenesPanel = neu ? name : null;
+  dockePanel();
   if (neu) panels.querySelector(`[data-panel-zu="${name}"]`).focus();
   else leiste.querySelector(`#wahl-${name}`).focus();
 }
@@ -998,7 +1017,8 @@ function setzeAlleZoom() {
   const anzahl = studios.size;
   // Platz für die Rahmen = Fensterbreite ohne Scrollleiste, Seitenränder und die Abstände zwischen den
   // Rahmen (die nicht mitverkleinert werden); ein Rahmen ist 414 px breit (siehe demo.css)
-  const platz = document.documentElement.clientWidth - 32 - (anzahl - 1) * 40;
+  const panelPlatz = parseFloat(document.documentElement.style.getPropertyValue('--panel-platz')) || 0;
+  const platz = document.documentElement.clientWidth - panelPlatz - 32 - (anzahl - 1) * 40;
   const faktor = Math.min(1, platz / (anzahl * 414));
   alleStudios.style.setProperty('--alle-zoom', faktor >= 0.65 ? faktor.toFixed(3) : '1');
 }
@@ -1014,7 +1034,7 @@ function beobachteLeistenhoehe() {
   misseLeistenhoehe();
   window.addEventListener('resize', () => {
     misseLeistenhoehe();
-    if (ansicht === 'alle') setzeAlleZoom();
+    dockePanel(); // setzt bei „Alle Studios“ auch den Zoom neu
   });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(misseLeistenhoehe).observe(leiste);
 }
