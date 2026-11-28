@@ -174,20 +174,21 @@ function baueLeiste() {
     </div>
     </div>
     <div class="leiste-hinweis" id="leiste-hinweis" role="note" hidden>
-      <p>Jede Website hier entsteht aus <strong>einer JSON-Datei und einem Design-Layer</strong>.
-        Spul das Datum vor und sieh zu, wie sich die Seite selbst pflegt. Blau im Zeitstrahl: Aktionen, rot: Schließzeiten.</p>
+      <p>Jede Website entsteht aus <strong>einer JSON-Datei und einem Design-Layer</strong>.<span class="nur-gross"> Spul das Datum vor und sieh zu, wie sich die Seite selbst pflegt.</span></p>
       <div class="hinweis-wahl" role="group" aria-label="Schnellwahl">
-        <button type="button" class="leiste-knopf" id="hinweis-aenderung">Zur nächsten Änderung</button>
+        <button type="button" class="leiste-knopf" id="hinweis-aenderung">Nächste Änderung</button>
         <button type="button" class="leiste-knopf" id="hinweis-daten">Daten ansehen</button>
         <button type="button" class="leiste-knopf" id="hinweis-neu">Neues Studio</button>
       </div>
-      <button type="button" id="hinweis-zu">Verstanden</button>
+      <button type="button" id="hinweis-zu">Schließen</button>
     </div>`;
   // Der Hinweis steht direkt unter der Leiste, aber nicht in ihr: Er scrollt mit der Seite weg, nur die Leiste
   // klebt oben. Sonst wäre die feste Fläche am Handy bis zu 60 % der Bildschirmhöhe hoch.
   const hinweis = leiste.querySelector('#leiste-hinweis');
   leiste.after(hinweis);
   hinweis.addEventListener('click', leistenKlick);
+  // data-hinweis auf <html>: „gesehen“ blendet den Hinweis per CSS aus, „zeigen“ hebt die vorab reservierte Höhe auf
+  document.documentElement.dataset.hinweis = hinweisGesehen() ? 'gesehen' : 'zeigen';
   if (!hinweisGesehen()) hinweis.hidden = false;
 
   panels.innerHTML = `
@@ -536,6 +537,7 @@ function schliesseHinweis() {
   const hinweis = document.getElementById('leiste-hinweis');
   if (!hinweis || hinweis.hidden) return;
   hinweis.hidden = true;
+  document.documentElement.dataset.hinweis = 'gesehen';
   merkeHinweisGesehen();
   misseLeistenhoehe();
 }

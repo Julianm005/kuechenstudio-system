@@ -20,7 +20,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  min-height: 3.1rem; /* Platz reservieren, bevor das Skript die Leiste füllt */
+  min-height: 6.3rem; /* Platz reservieren, bevor das Skript die Leiste füllt (eingeklappte Leiste, ab 600 px) */
   background: #2b2b2b;
   border-bottom: 1px solid #444;
   color: #e8e8e8;
@@ -87,14 +87,28 @@ body {
   flex: none;
   min-height: 1.9rem;
   padding: 0.2rem 0.8rem;
-  border: 1px solid #aaa;
   border-radius: 4px;
-  background: #e8e8e8;
-  color: #202020;
   font: inherit;
-  font-weight: 600;
   cursor: pointer;
 }
+
+/* „Schließen“ ist die ruhige Nebensache, die Schnellwahl daneben der eigentliche Einstieg */
+#hinweis-zu {
+  border: 0;
+  background: transparent;
+  color: #e8e8e8;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+#hinweis-zu:hover { background: #4a4a4a; }
+
+/* Der Hinweis ist dem Besucher schon bekannt: gar nicht erst anzeigen (das <html>-Attribut setzt ein Skript im <head>) */
+html[data-hinweis="gesehen"] .leiste-hinweis { display: none; }
+
+/* Platz für den Hinweis vorab reservieren, solange noch unklar ist, ob er erscheint: sonst springt die Seite,
+   wenn das Skript die Leiste baut. Sobald es das getan hat (data-hinweis gesetzt), steht der Hinweis selbst da. */
+html:not([data-hinweis]) #demo-leiste { margin-bottom: 6.7rem; }
 
 @media (max-width: 999px) {
   .leiste-knopf.leiste-menue { display: inline-flex; }
@@ -103,8 +117,13 @@ body {
   .leiste-gruppe.leiste-versteckbar { display: none; }
   .leiste-gruppe.leiste-versteckbar.offen { display: flex; order: 8; flex: 1 1 100%; }
 
-  .leiste-hinweis { flex-direction: column; align-items: flex-start; }
-  .leiste-hinweis p { flex: none; } /* in der Spalte wäre 18rem Basis sonst eine Höhe */
+  /* Handy: nur der erste Satz, die Schnellwahl in einer Zeile, „Schließen“ rechts neben dem Satz */
+  .leiste-hinweis { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0.3rem 0.75rem; padding-block: 0.4rem; }
+  .leiste-hinweis p { flex: none; }
+  #hinweis-zu { grid-column: 2; grid-row: 1; }
+  .leiste-hinweis .nur-gross { display: none; }
+  .hinweis-wahl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .leiste-hinweis .hinweis-wahl .leiste-knopf { padding: 0.2rem 0.25rem; line-height: 1.2; text-align: center; justify-content: center; }
 }
 
 .leiste-marke {
@@ -824,8 +843,13 @@ html:has(#buehne.ansicht-desktop) {
 .ansicht-wahl legend { margin-right: 0.35rem; }
 
 /* Auf breiten Bildschirmen die Höhe der gefüllten Leiste vorab reservieren (kein Layout-Versatz beim Laden) */
+@media (max-width: 599px) {
+  #demo-leiste { min-height: 10.6rem; }
+}
+
 @media (min-width: 1000px) {
-  #demo-leiste { min-height: 5.8rem; }
+  #demo-leiste { min-height: 9.8rem; }
+  html:not([data-hinweis]) #demo-leiste { margin-bottom: 3.6rem; }
 }
 
 /* Breite Fenster: drei Zeilen statt fünf. Die Zeit-Gruppe löst sich auf (wie am Handy), ihre Elemente

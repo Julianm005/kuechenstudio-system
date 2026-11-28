@@ -6,6 +6,8 @@
   <title>Küchenstudio-Website-System | Demo</title>
   <meta name="description" content="Demo: Eine komplette Küchenstudio-Website entsteht aus einer JSON-Datei und einem austauschbaren Design-Layer. Alle Studios sind fiktiv.">
   <link rel="icon" href="data:,">
+  <!-- Vor dem ersten Rendern: Wer den Hinweis schon kannte, bekommt gar nicht erst Platz dafür reserviert -->
+  <script>try { if (localStorage.getItem('kuechenstudio-hinweis-gesehen') === '1') document.documentElement.dataset.hinweis = 'gesehen'; } catch (e) {}</script>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/themes/modern.css">
   <link rel="stylesheet" href="css/themes/landhaus.css">
