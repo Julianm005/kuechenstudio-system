@@ -807,6 +807,21 @@ html:has(#buehne.ansicht-desktop) {
   #demo-leiste { min-height: 5.8rem; }
 }
 
+/* Breite Fenster: drei Zeilen statt fünf. Die Zeit-Gruppe löst sich auf (wie am Handy), ihre Elemente
+   ordnen sich mit den anderen in .leiste-innen:
+   Zeile 1: Demo · Auswahl · Zeile 2: Datum, Heute, Zeitraffer, Zeitstrahl · Zeile 3: Werkzeuge, Nächste Änderung.
+   Die Zeilenumbrüche entstehen über die Flex-Basis: Auswahl füllt Zeile 1, der Zeitstrahl ist so breit, dass
+   die Werkzeuge nicht mehr daneben passen. */
+@media (min-width: 1100px) {
+  .leiste-marke { order: 1; }
+  .leiste-gruppe-auswahl { order: 2; flex: 1 1 calc(100% - 6rem); }
+  .leiste-gruppe-zeit { display: contents; }
+  .leiste-gruppe-zeit > :not(.leiste-strahl):not(.strahl-naechste) { order: 3; }
+  .leiste-gruppe-zeit > .leiste-strahl { order: 4; flex: 1 1 30rem; width: auto; min-width: 0; }
+  .leiste-gruppe-werkzeuge { order: 5; flex: none; }
+  .leiste-gruppe-zeit > .strahl-naechste { order: 6; flex: 1 1 20rem; min-width: 0; }
+}
+
 /* Touch: größere Ziele auf dem Handy und bei grobem Zeiger */
 @media (max-width: 720px), (pointer: coarse) {
   .leiste-knopf,
