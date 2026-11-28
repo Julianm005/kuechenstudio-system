@@ -29,8 +29,9 @@ function nochText(tage) {
   return `noch ${tage} Tage`;
 }
 
-function telLink(telefon) {
-  return `tel:${telefon.replace(/\s/g, '')}`;
+/** Nur Ziffern und „+“ bleiben: so kann aus dem Telefonfeld nichts in das href-Attribut ausbrechen. */
+export function telLink(telefon) {
+  return `tel:${String(telefon).replace(/[^\d+]/g, '')}`;
 }
 
 function initialen(name) {
@@ -56,7 +57,7 @@ export function kontrastfarbe(hex) {
  */
 export function seitenAttribute(studio, theme) {
   const attribute = { 'data-theme': theme, style: '' };
-  if (theme === studio.theme) {
+  if (theme === studio.theme && /^#[0-9a-fA-F]{6}$/.test(studio.akzent ?? '')) {
     attribute.style = `--accent:${studio.akzent};--accent-contrast:${kontrastfarbe(studio.akzent)}`;
   }
   return attribute;
