@@ -44,16 +44,19 @@ Grundlage: Marktstudie über rund 2.300 Küchenstudio-Websites (Juli 2026).
 
 ## Die Demo ausprobieren
 
-Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, + Studio). Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf.
+Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, + Studio). Auf Fenstern ab 1100 px belegt sie drei Zeilen. Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf.
+
+Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Knöpfe: **Zur nächsten Änderung** springt auf das Datum, an dem sich auf der Seite als Nächstes etwas ändert, **Daten ansehen** öffnet das JSON, **Neues Studio** das Formular zum Anlegen. Der Hinweis verschwindet nach der ersten Benutzung und kommt nur wieder, wenn der Browser-Speicher gesperrt ist.
 
 - **Studio und Design** wechseln unabhängig voneinander. Die Designs ändern nicht nur Farben und Schrift, sondern auch den Aufbau von Hero und Galerie (Bild vor dem Text, zentrierter Hero, große Einzelbilder). Der Zustand steht in der URL, z. B. `#/kuechenwerk-elbtal/atelier`, damit Links teilbar sind.
-- **Zeitstrahl und Zeitraffer:** Ein Regler über das ganze Jahr mit Balken für Aktionen (blau) und Schließzeiträume (rot). Ziehen oder „Zeitraffer“ drücken, und die Seite altert live: Aktionen verschwinden und erscheinen, der Öffnungsstatus wechselt. Jede Änderung meldet die Demo in Worten („… ist abgelaufen und wurde automatisch ausgeblendet“). Die Zeile „Nächste Änderung“ nennt das nächste Ereignis, in „Alle Studios“ mit Studioname. Die Uhrzeit bleibt die echte. Alternativ das Datumsfeld, z. B. 16.11.2026, 28.12.2026 oder 05.01.2027.
+- **Zeitstrahl und Zeitraffer:** Ein Regler über das ganze Jahr mit Balken für Aktionen (blau) und Schließzeiträume (rot). Ziehen oder „Zeitraffer“ drücken, und die Seite altert live: Aktionen verschwinden und erscheinen, der Öffnungsstatus wechselt. Jede Änderung meldet die Demo in Worten („… ist abgelaufen und wurde automatisch ausgeblendet“). Die Zeile „Nächste Änderung“ nennt das nächste Ereignis, in „Alle Studios“ mit Studioname. Weicht das Datum vom echten Heute ab, steht dort zusätzlich, wie viele Änderungen seit heute passiert sind („Simuliert 05.01.2027: 2 Änderungen seit heute …“). Die Uhrzeit bleibt die echte. Alternativ das Datumsfeld, z. B. 16.11.2026, 28.12.2026 oder 05.01.2027.
 - **Ansicht:** Desktop, Handy (390 px) oder alle Studios nebeneinander.
 - **Vergleich: typische Website:** Zeigt dasselbe Studio so, wie die Marktstudie typische Seiten beschreibt: abgelaufene Aktion noch sichtbar, kein Live-Status, keine Ortsseiten. Rote Markierungen zählen die Probleme.
+- **Seitenpanels:** Qualitäts-Check, Daten, Live-Editor und „+ Studio“ öffnen als Spalte rechts. Wo neben dem Panel mindestens 720 px für die Website bleiben (ab etwa 1170 px Fensterbreite beim schmalen, ab 1430 px beim breiten Panel), steht es neben der Website und die Seite bricht um. Bei weniger Platz überlagert es die Seite. Mit Escape schließt es.
 - **Live-Editor:** Öffnungszeiten, Aktionen, Schließzeiträume, Küchenfarben und Nachbarorte ändern, und Website, Qualitäts-Check und schema.org-Daten reagieren sofort. Nichts wird gespeichert, „Zurücksetzen“ stellt das Original wieder her, das JSON lässt sich kopieren oder herunterladen.
 - **Qualitäts-Check:** 9 Prüfungen mit ✅ in Ordnung, ⚙️ automatisch gelöst, ⚠️ Warnung, ❌ Fehler. Küchenwerk Elbtal erreicht 9/9, Landhausküchen Moritzburg zeigt bewusst zwei Warnungen. Bei jeder Warnung springt „Im Editor beheben“ direkt zum passenden Feld.
 - **Daten (JSON):** das Studio-JSON, das daraus erzeugte JSON-LD und „So sieht die Suche dich“, eine neutrale Vorschau, wie Suchmaschinen Name, Status, Öffnungszeiten und Einzugsgebiet aus den strukturierten Daten lesen.
-- **+ Studio:** Ein neues Studio entsteht aus einer Vorlage in Sekunden. Der Check zeigt danach, was noch fehlt.
+- **+ Studio:** Ein neues Studio entsteht aus einer Vorlage in Sekunden. Der Check zeigt danach, was noch fehlt. Hat die gewählte Akzentfarbe als Textfarbe zu wenig Kontrast zum Hintergrund (unter 4,5:1), meldet die Demo das einmal.
 - **Auf der Website selbst:** Beratungstermin-Formular (nur freie Zeiten innerhalb der Öffnungszeiten, Schließtage gesperrt), Farbwähler unter dem Hero-Bild und auf dem Handy eine feste Schnellleiste (Anrufen, Termin, Besuch).
 
 ## Lokal starten
@@ -107,7 +110,10 @@ js/check.js           Qualitäts-Check
 - **Kundenstimmen sind erfunden** und stehen nur als Text auf der Seite. Sie sind absichtlich nicht Teil der schema.org-Daten, denn erfundene Bewertungen in strukturierten Daten wären ein Verstoß gegen die Richtlinien der Suchmaschinen.
 - **Das Terminformular sendet nichts.** Es zeigt nur, wie Öffnungszeiten und Schließtage die Auswahl steuern.
 - **Der Live-Editor speichert nichts.** Änderungen leben im Speicher der Seite, ein Neuladen stellt die Originaldaten wieder her.
-- **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind noch nicht auf einem echten Gerät getestet. Die Lighthouse-Werte unten stammen noch aus der Messung vor diesem Umbau.
+- **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät. Die Lighthouse-Werte unten stammen noch aus der Messung vor den letzten Umbauten an Leiste, Hinweis und Panels und sind nicht neu gemessen.
+- **Panels überlagern bei wenig Platz.** Unter etwa 1170 px (schmales Panel) bzw. 1430 px (breites Panel) Fensterbreite liegt ein offenes Panel über der Website, statt daneben zu stehen.
+- **Tab-Reihenfolge der Leiste:** Sie folgt dem Quelltext (Zeit, Auswahl, Werkzeuge) und nicht genau der Anordnung auf dem Bildschirm.
+- **Der Zeitraffer baut die Seite bei jedem Schritt neu auf.** Das ist auf einem normalen Rechner flüssig, kostet aber pro Schritt einige Millisekunden Layout-Arbeit.
 
 ## Qualität
 
