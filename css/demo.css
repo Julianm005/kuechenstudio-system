@@ -297,8 +297,15 @@ body {
 /* Die feststehende Leiste verdeckt sonst die Überschrift beim Anspringen eines Abschnitts.
    Ihre Höhe misst js/app.js (ResizeObserver) und legt sie in --leiste-hoehe ab: sie ändert sich
    mit Fensterbreite, Hinweis und Zeitstrahl. */
-.ansicht-desktop .website [id] {
+.ansicht-desktop .website [id],
+.ansicht-desktop .website :is(a[href], button, input, select, textarea, summary, [tabindex]) {
   scroll-margin-top: calc(var(--leiste-hoehe, 6rem) + 1rem);
+}
+
+/* Zusätzlich für Ziele, die kein eigenes scroll-margin haben (die Teilfelder von Datumsfeldern):
+   der Rand gilt für das ganze Dokument. */
+html:has(#buehne.ansicht-desktop) {
+  scroll-padding-top: calc(var(--leiste-hoehe, 6rem) + 1rem);
 }
 
 /* ---------- Ansicht: Desktop / Handy / Alle Studios ---------- */

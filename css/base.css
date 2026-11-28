@@ -545,4 +545,10 @@
   }
 
   .mobilleiste .btn { min-height: 2.75rem; padding: 0.4em 0.5em; font-size: 0.95rem; }
+
+  /* Die feststehende Leiste darf fokussierte Elemente nicht verdecken (WCAG 2.4.11): beim Anspringen
+     bleibt unten Platz in Höhe der Leiste. Ihre eigenen Knöpfe sind davon ausgenommen. */
+  :is(a[href], button, input, select, textarea, summary, [tabindex]):not(.mobilleiste *) {
+    scroll-margin-bottom: 5rem;
+  }
 }
