@@ -187,7 +187,9 @@
 
 .hauptnav a:hover { text-decoration: underline; }
 
-@container (min-width: 48rem) {
+/* Die einzeilige Navigation neben dem Namen braucht Platz: Landhaus und Atelier (breitere, gesperrte Schrift)
+   brechen sie unter etwa 64rem um, deshalb steht sie darunter in einer eigenen Zeile */
+@container (min-width: 64rem) {
   .kopf-zeile { grid-template-columns: auto 1fr auto; }
   .hauptnav { grid-column: 2; grid-row: 1; justify-self: end; }
 }
@@ -452,7 +454,8 @@
 .fuss-name { font-size: 1.15rem; margin-bottom: 0.5em; }
 .fuss-rechtliches { color: var(--muted); }
 
-.demo-hinweis {
+/* „.website“ davor: sonst überschreibt .website p { margin: 0 0 1em } den Rand und die Zeile klebt links außen */
+.website .demo-hinweis {
   margin: 2rem auto 0;
   color: var(--muted);
   font-size: 0.85rem;
