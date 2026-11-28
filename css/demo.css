@@ -829,9 +829,12 @@ html:has(#buehne.ansicht-desktop) {
   .strahl-naechste {
     order: 7;
     min-width: 0;
+    /* bis zu zwei Zeilen statt abgeschnitten nach einer; der volle Text steht zusätzlich im title */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 

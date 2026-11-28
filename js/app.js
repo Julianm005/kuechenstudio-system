@@ -458,7 +458,10 @@ function aktualisiereStrahl(studio) {
     ? `Nächste Änderung: ${kurzDatum(naechste.datum)} · ${ansicht === 'alle' ? `${naechste.studio.name}: ` : ''}${naechste.text}`
     : 'Keine weiteren Änderungen';
   const ausgabe = leiste.querySelector('#strahl-naechste');
-  if (ausgabe.textContent !== zeile) ausgabe.textContent = zeile;
+  if (ausgabe.textContent !== zeile) {
+    ausgabe.textContent = zeile;
+    ausgabe.title = zeile;
+  }
 }
 
 function stoppeZeitraffer() {
