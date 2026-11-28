@@ -10,12 +10,19 @@ const MIN_FAKTOR = 0.6; // nie kleiner als 60 % der Sollgröße aus dem CSS
 const SCHRITT = 0.94;
 const MAX_SCHRITTE = 16;
 
-/** Setzt für alle Überschriften in `wurzel` die Sollgröße und verkleinert nur, was nicht passt. */
+/**
+ * Setzt für alle Überschriften in `wurzel` die Sollgröße und verkleinert nur, was nicht passt.
+ * Erst alles zurücksetzen, dann alles messen, dann nur die zu breiten verkleinern: So erzwingt der
+ * Browser höchstens eine Layout-Berechnung für alle Überschriften, statt eine pro Überschrift.
+ */
 export function passeUeberschriftenAn(wurzel) {
-  for (const el of wurzel.querySelectorAll('h1, h2, h3')) {
+  const liste = [...wurzel.querySelectorAll('h1, h2, h3')];
+  for (const el of liste) {
     el.style.fontSize = ''; // zurück zur Größe aus dem CSS (clamp)
     el.style.overflowWrap = '';
-    if (el.clientWidth === 0) continue; // nicht sichtbar
+  }
+  const zuBreit = liste.filter((el) => el.clientWidth !== 0 && el.scrollWidth > el.clientWidth + 1);
+  for (const el of zuBreit) {
     const soll = parseFloat(getComputedStyle(el).fontSize);
     let groesse = soll;
     for (let i = 0; i < MAX_SCHRITTE && el.scrollWidth > el.clientWidth + 1 && groesse > soll * MIN_FAKTOR; i += 1) {
