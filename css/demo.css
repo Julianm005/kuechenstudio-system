@@ -58,7 +58,7 @@ body {
 }
 
 .leiste-hinweis[hidden] { display: none; }
-.leiste-hinweis p { flex: 1 1 18rem; margin: 0; }
+.leiste-hinweis p { flex: 1 1 18rem; margin: 0; text-wrap: pretty; }
 
 /* Schnellwahl im Hinweis: dunkle Knöpfe wie in der Leiste, nur „Verstanden“ bleibt hell */
 .hinweis-wahl { display: flex; flex: none; flex-wrap: wrap; gap: 0.4rem; }
