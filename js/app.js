@@ -155,6 +155,7 @@ function baueLeiste() {
         </div>
         <output class="strahl-datum" id="strahl-datum" for="strahl-regler"></output>
       </div>
+      <span class="strahl-legende" id="strahl-legende" aria-hidden="true"><span class="legende-aktion">Aktion</span><span class="legende-zu">Schließzeit</span></span>
       <output class="strahl-naechste" id="strahl-naechste" aria-live="off"></output>
     </div>
     <div class="leiste-gruppe leiste-gruppe-werkzeuge leiste-versteckbar" id="leiste-werkzeuge" role="group" aria-label="Werkzeuge">

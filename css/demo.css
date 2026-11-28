@@ -20,7 +20,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  min-height: 6.3rem; /* Platz reservieren, bevor das Skript die Leiste füllt (eingeklappte Leiste, ab 600 px) */
+  min-height: 7.8rem; /* Platz reservieren, bevor das Skript die Leiste füllt (eingeklappte Leiste, ab 600 px) */
   background: #2b2b2b;
   border-bottom: 1px solid #444;
   color: #e8e8e8;
@@ -524,8 +524,15 @@ html:has(#buehne.ansicht-desktop) {
 
 .strahl-spur { position: relative; display: block; height: 5px; margin-bottom: 1px; }
 .strahl-balken { position: absolute; top: 0; bottom: 0; border-radius: 2px; pointer-events: auto; }
+/* Aktionen sind blau und voll, Schließzeiten rot und nur umrandet (hohl): Die Unterscheidung hängt nicht nur an der Farbe */
 .strahl-aktion { background: #8ab4f8; }
-.strahl-zu { background: #e5736a; }
+.strahl-zu { background: transparent; border: 1px solid #e5736a; }
+
+/* Dauerhafte Legende zum Zeitstrahl (der Hinweis, in dem sie früher stand, ist wegklickbar) */
+.strahl-legende { display: inline-flex; align-items: center; gap: 0.9rem; color: #d0d0d0; font-size: 12px; white-space: nowrap; }
+.strahl-legende span::before { content: ""; display: inline-block; width: 14px; height: 5px; margin-right: 0.35rem; vertical-align: middle; border-radius: 2px; }
+.legende-aktion::before { background: #8ab4f8; }
+.legende-zu::before { box-sizing: border-box; border: 1px solid #e5736a; }
 
 .strahl-heute {
   position: absolute;
@@ -844,7 +851,7 @@ html:has(#buehne.ansicht-desktop) {
 
 /* Auf breiten Bildschirmen die Höhe der gefüllten Leiste vorab reservieren (kein Layout-Versatz beim Laden) */
 @media (max-width: 599px) {
-  #demo-leiste { min-height: 10.6rem; }
+  #demo-leiste { min-height: 12.1rem; }
 }
 
 @media (min-width: 1000px) {
@@ -862,7 +869,7 @@ html:has(#buehne.ansicht-desktop) {
   .leiste-gruppe-auswahl { order: 2; flex: 1 1 calc(100% - 6rem); }
   .leiste-gruppe-zeit { display: contents; }
   .leiste-gruppe-zeit > :not(.leiste-strahl):not(.strahl-naechste) { order: 3; }
-  .leiste-gruppe-zeit > .leiste-strahl { order: 4; flex: 1 1 30rem; width: auto; min-width: 0; }
+  .leiste-gruppe-zeit > .leiste-strahl { order: 4; flex: 1 1 18rem; width: auto; min-width: 0; }
   .leiste-gruppe-werkzeuge { order: 5; flex: none; }
   .leiste-gruppe-zeit > .strahl-naechste { order: 6; flex: 1 1 20rem; min-width: 0; }
 }
@@ -904,6 +911,7 @@ html:has(#buehne.ansicht-desktop) {
   #wahl-datum { order: 5; }
   .leiste-strahl { order: 6; flex: 1 1 8rem; width: auto; min-width: 0; }
   .strahl-datum { display: none; }
+  .strahl-legende { order: 7; flex: 1 1 100%; }
   .strahl-naechste {
     order: 7;
     min-width: 0;
