@@ -63,6 +63,7 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 1rem;
+  padding-right: calc(1rem + var(--panel-platz, 0px)); /* ein angedocktes Panel darf den Hinweis nicht verdecken */
   background: #3b3b3b;
   border-top: 1px solid #555;
 }

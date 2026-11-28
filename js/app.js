@@ -258,7 +258,7 @@ const MIN_WEBSITE_BREITE = 720;
 function dockePanel() {
   const panel = offenesPanel ? document.getElementById(`panel-${offenesPanel}`) : null;
   const breite = panel ? Math.round(panel.getBoundingClientRect().width) : 0;
-  const andocken = panel && window.innerWidth - breite >= MIN_WEBSITE_BREITE;
+  const andocken = panel && document.documentElement.clientWidth - breite >= MIN_WEBSITE_BREITE; // ohne Scrollleiste
   if (andocken) {
     buehne.dataset.panel = panel.classList.contains('panel-breit') ? 'breit' : 'schmal';
     document.documentElement.style.setProperty('--panel-platz', `${breite}px`);
@@ -474,7 +474,8 @@ function aktualisiereStrahl(studio) {
   if (spuren.dataset.html !== html) {
     spuren.innerHTML = html;
     spuren.dataset.html = html;
-    spuren.style.setProperty('--spuren', String(spuren.querySelectorAll('.strahl-spur').length));
+    // --spuren liest .strahl (padding-bottom), das Elternelement von #strahl-spuren, nicht die Spur selbst
+    spuren.parentElement.style.setProperty('--spuren', String(spuren.querySelectorAll('.strahl-spur').length));
   }
   const regler = leiste.querySelector('#strahl-regler');
   const letzter = tageImBereich(bereich) - 1;
@@ -494,7 +495,7 @@ function aktualisiereStrahl(studio) {
   const zeile = abweichung
     ? `Simuliert ${deDatum(simuliertesDatum)}: ${seitHeute === 1 ? '1 Änderung' : `${seitHeute} Änderungen`} seit heute · ${naechsteText}`
     : naechsteText.replace(/^Nächste: /, 'Nächste Änderung: ');
-  const hinweisKnopf = leiste.querySelector('#hinweis-aenderung');
+  const hinweisKnopf = document.getElementById('hinweis-aenderung');
   if (hinweisKnopf && !document.getElementById('leiste-hinweis').hidden) {
     hinweisKnopf.disabled = !naechsteAenderung(sichtbar, echtesHeute(), bereich.ende);
   }
