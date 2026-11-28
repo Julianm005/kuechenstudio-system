@@ -453,7 +453,7 @@ function aktualisiereStrahl(studio) {
   regler.value = String(Math.min(letzter, Math.max(0, tageZwischen(bereich.start, simuliertesDatum))));
   regler.setAttribute('aria-valuetext', deDatum(simuliertesDatum));
   leiste.querySelector('#strahl-datum').textContent = deDatum(simuliertesDatum);
-  const naechste = naechsteAenderung(sichtbar, simuliertesDatum);
+  const naechste = naechsteAenderung(sichtbar, simuliertesDatum, bereich.ende);
   const zeile = naechste
     ? `Nächste Änderung: ${kurzDatum(naechste.datum)} · ${ansicht === 'alle' ? `${naechste.studio.name}: ` : ''}${naechste.text}`
     : 'Keine weiteren Änderungen';

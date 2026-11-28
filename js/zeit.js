@@ -162,14 +162,19 @@ export function aenderungen(studio, von, nach) {
 
 /**
  * Nächster Tag nach „ab“, an dem sich auf einer der Websites etwas ändert (Aktion, Schließzeit, Hinweis).
- * Sucht 800 Tage voraus. Bei gleichem Tag gewinnt das Studio weiter vorn in der Liste.
+ * Sucht 800 Tage voraus, mit „bis“ nur bis zu diesem Tag (einschließlich). Bei gleichem Tag gewinnt das
+ * Studio weiter vorn in der Liste.
+ * @param {object[]} studioListe
+ * @param {Date} ab
+ * @param {Date} [bis] Ende des Suchfensters, damit die Suche nach dem letzten Ereignis nicht 800 Tage läuft
  * @returns {{datum: Date, studio: object, text: string} | null} null, wenn im Suchfenster nichts passiert
  */
-export function naechsteAenderung(studioListe, ab) {
+export function naechsteAenderung(studioListe, ab, bis) {
   let beste = null;
   for (const studio of studioListe) {
     for (let n = 1; n <= 800; n++) {
       const datum = tagPlusN(ab, n);
+      if (bis && datum > bis) break;
       if (beste && datum >= beste.datum) break;
       const liste = aenderungen(studio, ab, datum);
       if (liste.length > 0) {
