@@ -45,9 +45,19 @@ body {
 .leiste-felder { display: contents; }
 .leiste-knopf.leiste-menue { display: none; margin-left: auto; }
 
-/* Der Hinweis gehört zur Demo-Leiste: Er schiebt die Website nach unten, statt sie zu überdecken.
+/* Der Hinweis steht direkt unter #demo-leiste (nicht in ihr) und scrollt mit der Seite weg. Er schiebt die
+   Website nach unten, statt sie zu überdecken, erbt aber die Schrift der Leiste nicht und setzt sie selbst.
    Nach „Verstanden“ ist er `hidden` (display: none) und nimmt keinen Platz mehr ein. */
+.leiste-hinweis,
+.leiste-hinweis *,
+.leiste-hinweis *::before,
+.leiste-hinweis *::after { box-sizing: border-box; }
+
+.leiste-hinweis :focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+
 .leiste-hinweis {
+  color: #e8e8e8;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -849,9 +859,9 @@ html:has(#buehne.ansicht-desktop) {
   .leiste-hinweis button,
   .panel-zu { min-width: 2.75rem; min-height: 2.75rem; }
 
-  /* Zeitstrahl-Regler: Zieh-Fläche in Fingerhöhe, die Balken rutschen darunter mit */
-  .strahl input[type="range"] { height: 2.75rem; }
-  .strahl-spuren { top: 1.9rem; }
+  /* Zeitstrahl-Regler: Zieh-Fläche in Fingerhöhe (44 px). Der negative Außenabstand hält die Leiste so
+     niedrig wie vorher, Spur und Daumen bleiben an derselben Stelle. */
+  .strahl input[type="range"] { height: 2.75rem; margin-block: -0.4375rem; }
 }
 
 /* Handy: Die Zeitsteuerung bleibt sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“.

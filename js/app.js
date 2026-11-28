@@ -185,7 +185,12 @@ function baueLeiste() {
       </div>
       <button type="button" id="hinweis-zu">Verstanden</button>
     </div>`;
-  if (!hinweisGesehen()) leiste.querySelector('#leiste-hinweis').hidden = false;
+  // Der Hinweis steht direkt unter der Leiste, aber nicht in ihr: Er scrollt mit der Seite weg, nur die Leiste
+  // klebt oben. Sonst wäre die feste Fläche am Handy bis zu 60 % der Bildschirmhöhe hoch.
+  const hinweis = leiste.querySelector('#leiste-hinweis');
+  leiste.after(hinweis);
+  hinweis.addEventListener('click', leistenKlick);
+  if (!hinweisGesehen()) hinweis.hidden = false;
 
   panels.innerHTML = `
     <aside class="panel" id="panel-check" aria-labelledby="panel-check-titel" hidden>
@@ -490,7 +495,7 @@ function aktualisiereStrahl(studio) {
     ? `Simuliert ${deDatum(simuliertesDatum)}: ${seitHeute === 1 ? '1 Änderung' : `${seitHeute} Änderungen`} seit heute · ${naechsteText}`
     : naechsteText.replace(/^Nächste: /, 'Nächste Änderung: ');
   const hinweisKnopf = leiste.querySelector('#hinweis-aenderung');
-  if (hinweisKnopf && !leiste.querySelector('#leiste-hinweis').hidden) {
+  if (hinweisKnopf && !document.getElementById('leiste-hinweis').hidden) {
     hinweisKnopf.disabled = !naechsteAenderung(sichtbar, echtesHeute(), bereich.ende);
   }
   const ausgabe = leiste.querySelector('#strahl-naechste');
@@ -529,7 +534,7 @@ function starteZeitraffer() {
 
 /** Blendet den Einstiegshinweis aus und merkt sich das (ohne Browser-Speicher erscheint er beim nächsten Laden wieder). */
 function schliesseHinweis() {
-  const hinweis = leiste.querySelector('#leiste-hinweis');
+  const hinweis = document.getElementById('leiste-hinweis');
   if (!hinweis || hinweis.hidden) return;
   hinweis.hidden = true;
   merkeHinweisGesehen();
@@ -744,7 +749,7 @@ leiste.addEventListener('input', (ereignis) => {
   setzeDatum(tagPlusN(strahlBereich().start, Number(ereignis.target.value)));
 });
 
-leiste.addEventListener('click', (ereignis) => {
+function leistenKlick(ereignis) {
   if (ereignis.target.closest('#hinweis-zu')) {
     schliesseHinweis();
     return;
@@ -794,7 +799,9 @@ leiste.addEventListener('click', (ereignis) => {
     typisch = !typisch;
     zeige();
   }
-});
+}
+
+leiste.addEventListener('click', leistenKlick);
 
 // Editor: Eingaben, Haken und Knöpfe
 panels.addEventListener('input', (ereignis) => {
