@@ -96,7 +96,7 @@ body {
   cursor: pointer;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 999px) {
   .leiste-knopf.leiste-menue { display: inline-flex; }
 
   /* doppelte Klasse: sonst gewinnt das später stehende .leiste-gruppe { display: flex } */
@@ -824,7 +824,7 @@ html:has(#buehne.ansicht-desktop) {
 .ansicht-wahl legend { margin-right: 0.35rem; }
 
 /* Auf breiten Bildschirmen die Höhe der gefüllten Leiste vorab reservieren (kein Layout-Versatz beim Laden) */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   #demo-leiste { min-height: 5.8rem; }
 }
 
@@ -833,7 +833,7 @@ html:has(#buehne.ansicht-desktop) {
    Zeile 1: Demo · Auswahl · Zeile 2: Datum, Heute, Zeitraffer, Zeitstrahl · Zeile 3: Werkzeuge, Nächste Änderung.
    Die Zeilenumbrüche entstehen über die Flex-Basis: Auswahl füllt Zeile 1, der Zeitstrahl ist so breit, dass
    die Werkzeuge nicht mehr daneben passen. */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .leiste-marke { order: 1; }
   .leiste-gruppe-auswahl { order: 2; flex: 1 1 calc(100% - 6rem); }
   .leiste-gruppe-zeit { display: contents; }
@@ -844,7 +844,7 @@ html:has(#buehne.ansicht-desktop) {
 }
 
 /* Touch: größere Ziele auf dem Handy und bei grobem Zeiger */
-@media (max-width: 720px), (pointer: coarse) {
+@media (max-width: 999px), (pointer: coarse) {
   .leiste-knopf,
   .leiste-gruppe input[type="date"],
   .leiste-feld button,
@@ -861,7 +861,7 @@ html:has(#buehne.ansicht-desktop) {
 /* Handy: Die Zeitsteuerung bleibt sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“.
    Die Zeit-Gruppe löst sich auf, ihre Elemente sortieren sich in drei Zeilen:
    Demo · Heute · Zeitraffer · Steuerung / Datum · Regler / Nächste Änderung */
-@media (max-width: 720px) {
+@media (max-width: 999px) {
   .leiste-gruppe-zeit { display: contents; }
   .leiste-gruppe-zeit .leiste-gruppe-titel { display: none; }
   .leiste-gruppe-zeit > label {
