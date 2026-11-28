@@ -44,9 +44,9 @@
   letter-spacing: 0.1em;
 }
 
-[data-theme="atelier"] .hauptnav a { font-size: 0.8rem; }
-[data-theme="atelier"] .btn { font-size: 0.8rem; font-weight: 600; }
-[data-theme="atelier"] .eyebrow { color: var(--accent); font-size: 0.8rem; }
+[data-theme="atelier"] .hauptnav a { font-size: 0.85rem; }
+[data-theme="atelier"] .btn { font-size: 0.85rem; font-weight: 600; }
+[data-theme="atelier"] .eyebrow { color: var(--accent); font-size: 0.85rem; }
 
 [data-theme="atelier"] .logo { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.14em; }
 

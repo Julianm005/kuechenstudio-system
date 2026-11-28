@@ -411,12 +411,13 @@
 
 .faq-eintrag summary::after {
   content: "+";
+  content: "+" / ""; /* Screenreader sollen das Zeichen nicht vorlesen (der Zustand steckt in <details>) */
   flex: none;
   font-size: 1.4rem;
   line-height: 1;
 }
 
-.faq-eintrag[open] summary::after { content: "–"; }
+.faq-eintrag[open] summary::after { content: "–"; content: "–" / ""; }
 .faq-eintrag p { margin: 0 0 1rem; color: var(--muted); }
 
 /* Nachbarorte */

@@ -16,13 +16,18 @@
   <!-- Demo-Leiste: gehört nicht zur Website, wird in js/app.js befüllt -->
   <div id="demo-leiste"></div>
 
+  <noscript>
+    <p class="kein-js">Diese Demo braucht JavaScript: Die Websites werden im Browser aus JSON-Dateien erzeugt.
+      Mehr dazu steht in der <a href="https://github.com/Julianm005/kuechenstudio-system#readme">README</a>.</p>
+  </noscript>
+
   <!-- Bühne: hier rendert js/render.js die Studio-Seite. Der Geräterahmen (.geraet) ist nur in
        der Handy-Ansicht sichtbar; „Alle Studios“ baut drei weitere Container in #alle-studios. -->
   <div id="buehne" class="ansicht-desktop">
     <div class="geraet" id="geraet-einzeln">
       <main id="website" class="website"></main>
     </div>
-    <div id="alle-studios" hidden></div>
+    <div id="alle-studios" role="main" aria-label="Alle Studios" hidden></div>
   </div>
 
   <!-- Seitenpanels (Qualitäts-Check, Daten ansehen) -->
