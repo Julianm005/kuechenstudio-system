@@ -1034,7 +1034,14 @@ function setzeAlleZoom() {
 
 /** Misst die Demo-Leiste und legt ihre Höhe als --leiste-hoehe ab (für Anker-Sprünge und Rahmenhöhen). */
 function misseLeistenhoehe() {
-  document.documentElement.style.setProperty('--leiste-hoehe', `${Math.round(leiste.getBoundingClientRect().height)}px`);
+  const hoehe = Math.round(leiste.getBoundingClientRect().height);
+  // Bei großer Schrift oder niedrigem Fenster darf die Leiste nicht mehr als 40 % der Höhe festhalten
+  // (erst unter 35 % klebt sie wieder, damit sie an der Grenze nicht hin und her springt)
+  const klebt = leiste.dataset.fest !== 'nein';
+  if (klebt && hoehe > 0.4 * window.innerHeight) leiste.dataset.fest = 'nein';
+  else if (!klebt && hoehe < 0.35 * window.innerHeight) delete leiste.dataset.fest;
+  // Klebt sie nicht, gibt es nichts, was Anker-Sprünge oder Panels freihalten müssten
+  document.documentElement.style.setProperty('--leiste-hoehe', leiste.dataset.fest === 'nein' ? '0px' : `${hoehe}px`);
 }
 
 // Der ResizeObserver fängt Änderungen durch Fenstergröße und Umbrüche ab. Zusätzlich wird bei jedem Rendern

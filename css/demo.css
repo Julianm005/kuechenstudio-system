@@ -27,6 +27,9 @@ body {
   font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
+/* js/app.js (misseLeistenhoehe): belegt die Leiste mehr als 40 % der Fensterhöhe, klebt sie nicht mehr */
+#demo-leiste[data-fest="nein"] { position: static; }
+
 #demo-leiste *,
 #demo-leiste *::before,
 #demo-leiste *::after {
