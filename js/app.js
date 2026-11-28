@@ -177,7 +177,12 @@ function baueLeiste() {
     </div>
     <div class="leiste-hinweis" id="leiste-hinweis" role="note" hidden>
       <p>Jede Website hier entsteht aus <strong>einer JSON-Datei und einem Design-Layer</strong>.
-        Spul das Datum vor und sieh zu, wie sich die Seite selbst pflegt.</p>
+        Spul das Datum vor und sieh zu, wie sich die Seite selbst pflegt. Blau im Zeitstrahl: Aktionen, rot: Schließzeiten.</p>
+      <div class="hinweis-wahl" role="group" aria-label="Schnellwahl">
+        <button type="button" class="leiste-knopf" id="hinweis-aenderung">Zur nächsten Änderung</button>
+        <button type="button" class="leiste-knopf" id="hinweis-daten">Daten ansehen</button>
+        <button type="button" class="leiste-knopf" id="hinweis-neu">Neues Studio</button>
+      </div>
       <button type="button" id="hinweis-zu">Verstanden</button>
     </div>`;
   if (!hinweisGesehen()) leiste.querySelector('#leiste-hinweis').hidden = false;
@@ -457,6 +462,10 @@ function aktualisiereStrahl(studio) {
   const zeile = naechste
     ? `Nächste Änderung: ${kurzDatum(naechste.datum)} · ${ansicht === 'alle' ? `${naechste.studio.name}: ` : ''}${naechste.text}`
     : 'Keine weiteren Änderungen';
+  const hinweisKnopf = leiste.querySelector('#hinweis-aenderung');
+  if (hinweisKnopf && !leiste.querySelector('#leiste-hinweis').hidden) {
+    hinweisKnopf.disabled = !naechsteAenderung(sichtbar, echtesHeute(), bereich.ende);
+  }
   const ausgabe = leiste.querySelector('#strahl-naechste');
   if (ausgabe.textContent !== zeile) {
     ausgabe.textContent = zeile;
@@ -491,15 +500,20 @@ function starteZeitraffer() {
   }, 70);
 }
 
+/** Blendet den Einstiegshinweis aus und merkt sich das (ohne Browser-Speicher erscheint er beim nächsten Laden wieder). */
+function schliesseHinweis() {
+  const hinweis = leiste.querySelector('#leiste-hinweis');
+  if (!hinweis || hinweis.hidden) return;
+  hinweis.hidden = true;
+  merkeHinweisGesehen();
+  misseLeistenhoehe();
+}
+
 /** Setzt das simulierte Datum und zeigt die Seite ohne Ausblenden, nur mit Animation der Änderungen. */
 function setzeDatum(datum) {
   simuliertesDatum = datum;
   // Nach der ersten Datumsänderung hat der Besucher den Hinweis umgesetzt: ausblenden
-  const hinweis = leiste.querySelector('#leiste-hinweis');
-  if (hinweis && !hinweis.hidden) {
-    hinweis.hidden = true;
-    merkeHinweisGesehen();
-  }
+  schliesseHinweis();
   zeige('datum');
 }
 
@@ -705,9 +719,22 @@ leiste.addEventListener('input', (ereignis) => {
 
 leiste.addEventListener('click', (ereignis) => {
   if (ereignis.target.closest('#hinweis-zu')) {
-    leiste.querySelector('#leiste-hinweis').hidden = true;
-    merkeHinweisGesehen();
-    misseLeistenhoehe();
+    schliesseHinweis();
+    return;
+  }
+  if (ereignis.target.closest('#hinweis-aenderung')) {
+    const { studio } = leseHash();
+    const sichtbar = ansicht === 'alle' ? [...studios.values()] : [studio];
+    const naechste = naechsteAenderung(sichtbar, echtesHeute(), strahlBereich().ende);
+    if (!naechste) return;
+    stoppeZeitraffer();
+    setzeDatum(naechste.datum);
+    return;
+  }
+  const hinweisPanel = ereignis.target.closest('#hinweis-daten, #hinweis-neu')?.id.replace('hinweis-', '');
+  if (hinweisPanel) {
+    schliesseHinweis();
+    schaltePanel(hinweisPanel, true);
     return;
   }
   const menue = ereignis.target.closest('#leiste-menue');

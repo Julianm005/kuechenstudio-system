@@ -48,7 +48,20 @@ body {
 }
 
 .leiste-hinweis[hidden] { display: none; }
-.leiste-hinweis p { margin: 0; }
+.leiste-hinweis p { flex: 1 1 18rem; margin: 0; }
+
+/* Schnellwahl im Hinweis: dunkle Knöpfe wie in der Leiste, nur „Verstanden“ bleibt hell */
+.hinweis-wahl { display: flex; flex: none; flex-wrap: wrap; gap: 0.4rem; }
+
+.leiste-hinweis .hinweis-wahl .leiste-knopf {
+  border: 1px solid #666;
+  background: #3a3a3a;
+  color: #f2f2f2;
+  font-weight: 400;
+}
+
+.leiste-hinweis .hinweis-wahl .leiste-knopf:hover { background: #4a4a4a; }
+.leiste-hinweis .hinweis-wahl .leiste-knopf:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .leiste-hinweis button {
   flex: none;
@@ -77,6 +90,7 @@ body {
   .leiste-felder.offen { display: flex; order: 8; }
 
   .leiste-hinweis { flex-direction: column; align-items: flex-start; }
+  .leiste-hinweis p { flex: none; } /* in der Spalte wäre 18rem Basis sonst eine Höhe */
 }
 
 .leiste-marke {
