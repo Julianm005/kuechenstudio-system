@@ -41,8 +41,7 @@ body {
   padding: 0.5rem 0.75rem;
 }
 
-/* Felder liegen direkt in der Leiste (Desktop); auf dem Handy klappen sie hinter „Steuerung“ zusammen */
-.leiste-felder { display: contents; }
+/* Auswahl und Werkzeuge liegen direkt in der Leiste (Desktop); auf dem Handy klappen sie hinter „Steuerung“ zusammen */
 .leiste-knopf.leiste-menue { display: none; margin-left: auto; }
 
 /* Der Hinweis steht direkt unter #demo-leiste (nicht in ihr) und scrollt mit der Seite weg. Er schiebt die
@@ -100,15 +99,9 @@ body {
 @media (max-width: 720px) {
   .leiste-knopf.leiste-menue { display: inline-flex; }
 
-  .leiste-felder {
-    display: none;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.6rem;
-    width: 100%;
-  }
-
-  .leiste-felder.offen { display: flex; order: 8; }
+  /* doppelte Klasse: sonst gewinnt das später stehende .leiste-gruppe { display: flex } */
+  .leiste-gruppe.leiste-versteckbar { display: none; }
+  .leiste-gruppe.leiste-versteckbar.offen { display: flex; order: 8; flex: 1 1 100%; }
 
   .leiste-hinweis { flex-direction: column; align-items: flex-start; }
   .leiste-hinweis p { flex: none; } /* in der Spalte wäre 18rem Basis sonst eine Höhe */
@@ -165,8 +158,8 @@ body {
 }
 
 .leiste-gruppe-auswahl { order: 1; }
-.leiste-gruppe-werkzeuge { order: 2; }
-.leiste-gruppe-zeit { order: 3; flex: 1 1 100%; }
+.leiste-gruppe-zeit { order: 2; flex: 1 1 100%; }
+.leiste-gruppe-werkzeuge { order: 3; }
 
 .leiste-gruppe-titel {
   color: #b8b8b8;

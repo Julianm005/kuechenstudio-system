@@ -124,7 +124,24 @@ function baueLeiste() {
   leiste.innerHTML = `
     <div class="leiste-innen">
       <span class="leiste-marke">Demo</span>
-      <button type="button" class="leiste-knopf leiste-menue" id="leiste-menue" aria-expanded="false" aria-controls="leiste-felder">Steuerung</button>
+      <button type="button" class="leiste-knopf leiste-menue" id="leiste-menue" aria-expanded="false" aria-controls="leiste-auswahl leiste-werkzeuge">Steuerung</button>
+    <div class="leiste-gruppe leiste-gruppe-auswahl leiste-versteckbar" id="leiste-auswahl" role="group" aria-label="Auswahl">
+      <span class="leiste-gruppe-titel" aria-hidden="true">Auswahl</span>
+      <label class="leiste-feld">Studio
+        <select id="wahl-studio">${studioOptionen()}</select>
+      </label>
+      <label class="leiste-feld">Design
+        <select id="wahl-theme">${optionen(Object.entries(THEMES))}</select>
+      </label>
+      <fieldset class="ansicht-wahl">
+        <legend>Ansicht</legend>
+        <span class="ansicht-knoepfe">
+          ${Object.entries(ANSICHTEN).map(([schluessel, text]) =>
+            `<button type="button" data-ansicht="${schluessel}" aria-pressed="false">${text}</button>`).join('')}
+        </span>
+      </fieldset>
+      <button type="button" class="leiste-knopf" id="wahl-typisch" aria-pressed="false">Vergleich: typische Website</button>
+    </div>
     <div class="leiste-gruppe leiste-gruppe-zeit" role="group" aria-label="Zeit">
       <span class="leiste-gruppe-titel" aria-hidden="true">Zeit</span>
       <label class="leiste-feld" for="wahl-datum">Datum</label>
@@ -140,40 +157,21 @@ function baueLeiste() {
       </div>
       <output class="strahl-naechste" id="strahl-naechste" aria-live="off"></output>
     </div>
-      <div class="leiste-felder" id="leiste-felder" role="group" aria-label="Demo-Steuerung">
-      <div class="leiste-gruppe leiste-gruppe-auswahl" role="group" aria-label="Auswahl">
-        <span class="leiste-gruppe-titel" aria-hidden="true">Auswahl</span>
-        <label class="leiste-feld">Studio
-          <select id="wahl-studio">${studioOptionen()}</select>
-        </label>
-        <label class="leiste-feld">Design
-          <select id="wahl-theme">${optionen(Object.entries(THEMES))}</select>
-        </label>
-        <fieldset class="ansicht-wahl">
-          <legend>Ansicht</legend>
-          <span class="ansicht-knoepfe">
-            ${Object.entries(ANSICHTEN).map(([schluessel, text]) =>
-              `<button type="button" data-ansicht="${schluessel}" aria-pressed="false">${text}</button>`).join('')}
-          </span>
-        </fieldset>
-        <button type="button" class="leiste-knopf" id="wahl-typisch" aria-pressed="false">Vergleich: typische Website</button>
-      </div>
-      <div class="leiste-gruppe leiste-gruppe-werkzeuge" role="group" aria-label="Werkzeuge">
-        <span class="leiste-gruppe-titel" aria-hidden="true">Werkzeuge</span>
-        <button type="button" class="leiste-knopf" id="wahl-check" aria-expanded="false" aria-controls="panel-check">
-          Qualitäts-Check <span class="badge" id="check-badge"></span>
-        </button>
-        <button type="button" class="leiste-knopf" id="wahl-daten" aria-expanded="false" aria-controls="panel-daten">
-          Daten (JSON)
-        </button>
-        <button type="button" class="leiste-knopf" id="wahl-editor" aria-expanded="false" aria-controls="panel-editor">
-          Live-Editor
-        </button>
-        <button type="button" class="leiste-knopf" id="wahl-neu" aria-expanded="false" aria-controls="panel-neu">
-          + Studio
-        </button>
-      </div>
-      </div>
+    <div class="leiste-gruppe leiste-gruppe-werkzeuge leiste-versteckbar" id="leiste-werkzeuge" role="group" aria-label="Werkzeuge">
+      <span class="leiste-gruppe-titel" aria-hidden="true">Werkzeuge</span>
+      <button type="button" class="leiste-knopf" id="wahl-check" aria-expanded="false" aria-controls="panel-check">
+        Qualitäts-Check <span class="badge" id="check-badge"></span>
+      </button>
+      <button type="button" class="leiste-knopf" id="wahl-daten" aria-expanded="false" aria-controls="panel-daten">
+        Daten (JSON)
+      </button>
+      <button type="button" class="leiste-knopf" id="wahl-editor" aria-expanded="false" aria-controls="panel-editor">
+        Live-Editor
+      </button>
+      <button type="button" class="leiste-knopf" id="wahl-neu" aria-expanded="false" aria-controls="panel-neu">
+        + Studio
+      </button>
+    </div>
     </div>
     <div class="leiste-hinweis" id="leiste-hinweis" role="note" hidden>
       <p>Jede Website hier entsteht aus <strong>einer JSON-Datei und einem Design-Layer</strong>.
@@ -774,7 +772,7 @@ function leistenKlick(ereignis) {
   if (menue) {
     const offen = menue.getAttribute('aria-expanded') !== 'true';
     menue.setAttribute('aria-expanded', String(offen));
-    leiste.querySelector('#leiste-felder').classList.toggle('offen', offen);
+    for (const gruppe of leiste.querySelectorAll('.leiste-versteckbar')) gruppe.classList.toggle('offen', offen);
     misseLeistenhoehe();
     return;
   }
