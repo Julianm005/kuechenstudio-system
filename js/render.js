@@ -39,13 +39,25 @@ function initialen(name) {
   return (teile[0][0] + (teile.length > 1 ? teile[teile.length - 1][0] : '')).toUpperCase();
 }
 
-/** Schwarz oder Weiß – je nachdem, was auf der Farbe besser lesbar ist. */
-export function kontrastfarbe(hex) {
+/** Relative Helligkeit einer Farbe `#rrggbb` nach WCAG (0 = schwarz, 1 = weiß). */
+function helligkeit(hex) {
   const kanal = (i) => {
     const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
-  const hell = 0.2126 * kanal(0) + 0.7152 * kanal(1) + 0.0722 * kanal(2);
+  return 0.2126 * kanal(0) + 0.7152 * kanal(1) + 0.0722 * kanal(2);
+}
+
+/** Kontrastverhältnis zweier Farben `#rrggbb` nach WCAG (1 bis 21), die Reihenfolge ist egal. */
+export function kontrastVerhaeltnis(farbeA, farbeB) {
+  const a = helligkeit(farbeA);
+  const b = helligkeit(farbeB);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** Schwarz oder Weiß – je nachdem, was auf der Farbe besser lesbar ist. */
+export function kontrastfarbe(hex) {
+  const hell = helligkeit(hex);
   const kontrastWeiss = 1.05 / (hell + 0.05);
   const kontrastSchwarz = (hell + 0.05) / 0.0556; // #111111
   return kontrastWeiss >= kontrastSchwarz ? '#ffffff' : '#111111';
