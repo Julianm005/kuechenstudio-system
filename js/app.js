@@ -459,9 +459,17 @@ function aktualisiereStrahl(studio) {
   regler.setAttribute('aria-valuetext', deDatum(simuliertesDatum));
   leiste.querySelector('#strahl-datum').textContent = deDatum(simuliertesDatum);
   const naechste = naechsteAenderung(sichtbar, simuliertesDatum, bereich.ende);
-  const zeile = naechste
-    ? `Nächste Änderung: ${kurzDatum(naechste.datum)} · ${ansicht === 'alle' ? `${naechste.studio.name}: ` : ''}${naechste.text}`
+  const naechsteText = naechste
+    ? `Nächste: ${kurzDatum(naechste.datum)} · ${ansicht === 'alle' ? `${naechste.studio.name}: ` : ''}${naechste.text}`
     : 'Keine weiteren Änderungen';
+  // Weicht das Datum vom echten Heute ab, sagt die Zeile, was sich dadurch auf der Seite geändert hat
+  const abweichung = isoDatum(simuliertesDatum) !== isoDatum(echtesHeute());
+  const seitHeute = abweichung
+    ? sichtbar.reduce((summe, s) => summe + aenderungen(s, echtesHeute(), simuliertesDatum).length, 0)
+    : 0;
+  const zeile = abweichung
+    ? `Simuliert ${deDatum(simuliertesDatum)}: ${seitHeute === 1 ? '1 Änderung' : `${seitHeute} Änderungen`} seit heute · ${naechsteText}`
+    : naechsteText.replace(/^Nächste: /, 'Nächste Änderung: ');
   const hinweisKnopf = leiste.querySelector('#hinweis-aenderung');
   if (hinweisKnopf && !leiste.querySelector('#leiste-hinweis').hidden) {
     hinweisKnopf.disabled = !naechsteAenderung(sichtbar, echtesHeute(), bereich.ende);
