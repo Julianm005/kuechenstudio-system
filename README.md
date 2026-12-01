@@ -151,11 +151,11 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 
 - Semantisches HTML, Alt-Texte für alle Küchenbilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
 - Kontraste der Website wurden für alle 3 × 3 Studio-Design-Kombinationen per Skript geprüft (mindestens AA).
-- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`):
+- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen, die gebauten Seiten haben sich dadurch nicht geändert):
 
   | Seite | Gerät | Performance | Accessibility | Best Practices | SEO |
   |---|---|---|---|---|---|
-  | Demo | Mobil | 99 | 100 | 100 | 60 |
+  | Demo | Mobil | 100 | 100 | 100 | 60 |
   | Demo | Desktop | 100 | 100 | 100 | 60 |
   | Elbtal-Startseite | Mobil | 100 | 100 | 100 | 63 |
   | Elbtal-Startseite | Desktop | 100 | 100 | 100 | 63 |
