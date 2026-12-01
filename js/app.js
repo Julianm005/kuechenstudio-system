@@ -88,7 +88,7 @@ let gerendertesDatum = simuliertesDatum; // Datum der zuletzt gezeigten Seite (f
 let strahlTimer = null; // läuft der Zeitraffer?
 let offenesPanel = null; // 'check' | 'daten' | 'editor' | 'aenderungen' | 'neu' | null
 let editorStudioId = null; // für welches Studio ist das Editor-Formular gebaut?
-const letztePunkte = new Map(); // Studio → Punkte des letzten Qualitäts-Checks (für die Meldung „7/9 → 8/9“)
+const letztePunkte = new Map(); // Studio → Punkte des letzten Qualitäts-Checks (für die Meldung „9/11 → 10/11“)
 const letzteMeldung = new Map(); // Bereich → Zeitpunkt, damit Meldungen nicht bei jedem Tastendruck erscheinen
 const DATEN_TABS = ['studio', 'jsonld', 'suche'];
 let datenTab = 'studio'; // 'studio' | 'jsonld' | 'suche'
@@ -423,7 +423,7 @@ function aktualisiereCheck(studio) {
   letztePunkte.set(studio.id, punkte);
   badge.textContent = `${punkte}/${gesamt}`;
   badge.className = `badge badge-${schlechtester}`;
-  // Die mitgelieferten Studios dürfen Warnungen zeigen (Landhaus bewusst 7/9). Das Etikett gilt nur, solange
+  // Die mitgelieferten Studios dürfen Warnungen zeigen (Landhaus bewusst 9/11). Das Etikett gilt nur, solange
   // das Studio noch dem Original entspricht, sonst wäre es nach eigenen Änderungen falsch.
   const gewollt = punkte < gesamt && STUDIO_IDS.includes(studio.id)
     && JSON.stringify(studio) === JSON.stringify(originale.get(studio.id));
