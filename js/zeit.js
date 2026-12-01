@@ -235,3 +235,21 @@ export function zeitraumAllerStudios(studioListe, heute) {
   }
   return { start: tagPlusN(start, -21), ende: tagPlusN(ende, 21) };
 }
+
+// ---------- Anzeige für den Concierge-Chat ----------
+
+/** Date → Kürzel des Wochentags („di“). */
+export function tagKuerzel(datum) {
+  return TAG_SCHLUESSEL[datum.getDay()];
+}
+
+/** „2026-12-01“ → „01.12.2026“ */
+export function deDatum(iso) {
+  const [j, m, t] = iso.split('-');
+  return `${t}.${m}.${j}`;
+}
+
+/** Wie `deDatum`, aber ohne Jahr, wenn es dem Bezugsjahr entspricht: „24.12.“ */
+export function deKurz(iso, bezugsjahr) {
+  return Number(iso.slice(0, 4)) === bezugsjahr ? `${deDatum(iso).slice(0, 6)}` : deDatum(iso);
+}

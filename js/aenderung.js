@@ -25,6 +25,10 @@ const BEREICHE = {
   schliesstage: { name: 'Schließtage', abschnitte: ['besuch'] },
   kuechen: { name: 'Küchenbild', abschnitte: ['kuechen', 'hero-titel'] },
   nachbarorte: { name: 'Nachbarorte', abschnitte: ['orte'] },
+  team: { name: 'Team', abschnitte: ['team'] },
+  faq: { name: 'Häufige Fragen', abschnitte: ['faq-titel'] },
+  marken: { name: 'Marken', abschnitte: ['marken-titel'] },
+  slogan: { name: 'Slogan', abschnitte: ['hero-titel'] },
 };
 
 export function bereichFuer(pfad) {
@@ -144,9 +148,12 @@ const FELDER = {
   titel: 'Titel', text: 'Text', gueltigAb: 'Gültig ab', gueltigBis: 'Gültig bis', von: 'Von', bis: 'Bis',
   grund: 'Grund', telefon: 'Telefon', email: 'E-Mail', name: 'Name', km: 'Entfernung (km)', slug: 'Adresse',
   stil: 'Stil', front: 'Front', arbeitsplatte: 'Arbeitsplatte', wand: 'Wand', alt: 'Bildbeschreibung',
-  beschreibung: 'Beschreibung',
+  beschreibung: 'Beschreibung', rolle: 'Rolle', seit: 'Seit', frage: 'Frage', antwort: 'Antwort', slogan: 'Slogan',
 };
-const LISTEN = { aktionen: 'Aktion', schliesstage: 'Schließzeitraum', nachbarorte: 'Ort', kuechen: 'Küche' };
+const LISTEN = {
+  aktionen: 'Aktion', schliesstage: 'Schließzeitraum', nachbarorte: 'Ort', kuechen: 'Küche',
+  team: 'Teammitglied', faq: 'Frage', marken: 'Marke',
+};
 
 function datumKurz(text) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
@@ -160,7 +167,7 @@ function wertText(wert) {
 }
 
 function eintragName(liste, eintrag) {
-  const kopf = eintrag?.titel ?? eintrag?.name ?? eintrag?.grund;
+  const kopf = typeof eintrag === 'string' ? eintrag : (eintrag?.titel ?? eintrag?.name ?? eintrag?.grund ?? eintrag?.frage);
   return kopf ? `${LISTEN[liste] ?? 'Eintrag'} „${kopf}“` : (LISTEN[liste] ?? 'Eintrag');
 }
 
@@ -218,6 +225,12 @@ export function beschreibeAlle(ops, studio) {
 }
 
 // ---------- Entwurf sammeln ----------
+
+/** Urheber eines Entwurfs: wer Operationen hineingelegt hat („Editor“, „Concierge“ oder beide). */
+export function mischeUrheber(alt, neu) {
+  if (!alt || alt === neu) return neu;
+  return 'Editor und Concierge';
+}
 
 /** Tiefer Vergleich von JSON-Werten (Reihenfolge der Schlüssel egal). */
 export function gleich(a, b) {
