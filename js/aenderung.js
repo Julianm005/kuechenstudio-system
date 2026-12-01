@@ -7,6 +7,10 @@
 //   | {op:'add',liste:string,eintrag:object,position?:number}
 //   | {op:'remove',liste:string,position:number}} Op
 
+import { validiere } from './schema.js';
+import { pruefe } from './check.js';
+import { parseDatum } from './zeit.js';
+
 export const TAGNAMEN = {
   mo: 'Montag', di: 'Dienstag', mi: 'Mittwoch', do: 'Donnerstag', fr: 'Freitag', sa: 'Samstag', so: 'Sonntag',
 };
@@ -208,4 +212,151 @@ export function beschreibeAlle(ops, studio) {
     stand = wendeOpsAn(stand, [op]).daten;
   }
   return zeilen;
+}
+
+// ---------- Entwurf sammeln ----------
+
+/** Tiefer Vergleich von JSON-Werten (Reihenfolge der Schlüssel egal). */
+export function gleich(a, b) {
+  if (a === b) return true;
+  if (a == null || b == null || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  if (ka.length !== Object.keys(b).length) return false;
+  return ka.every((k) => Object.hasOwn(b, k) && gleich(a[k], b[k]));
+}
+
+/** Entfernt `set`-Operationen ohne Wirkung (Wert gleich dem Wert direkt davor). */
+export function bereinige(live, ops) {
+  const behalten = [];
+  let stand = live;
+  for (let i = 0; i < ops.length; i += 1) {
+    const op = ops[i];
+    if (op.op === 'set') {
+      const t = op.pfad.split('.');
+      const letzter = t.pop();
+      const eltern = t.length ? holePfad(stand, t.join('.')) : stand;
+      if (eltern != null && typeof eltern === 'object' && vorhanden(eltern, letzter) && gleich(eltern[letzter], op.wert)) continue;
+    }
+    behalten.push(op);
+    try {
+      stand = wendeOpsAn(stand, [op]).daten;
+    } catch {
+      // Ungültige Operation: Rest unverändert lassen, die Prüfung meldet den Fehler.
+      return [...behalten, ...ops.slice(i + 1)];
+    }
+  }
+  return behalten;
+}
+
+/**
+ * Hängt eine Operation an den Entwurf. Ein `set` auf denselben Pfad ersetzt ein früheres `set`/`unset`,
+ * solange dazwischen keine Strukturänderung (add/remove) lag; Operationen ohne Wirkung fallen weg.
+ */
+export function fuegeOpHinzu(live, ops, op) {
+  const neu = [...ops];
+  if (op.op === 'set') {
+    for (let i = neu.length - 1; i >= 0; i -= 1) {
+      const frueher = neu[i];
+      if (frueher.op === 'add' || frueher.op === 'remove') break;
+      if (frueher.pfad === op.pfad) {
+        neu.splice(i, 1);
+        break;
+      }
+    }
+  }
+  neu.push(op);
+  return bereinige(live, neu);
+}
+
+// ---------- Plausibilität und Prüfung ----------
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const minuten = (z) => { const [h, m] = z.split(':').map(Number); return h * 60 + m; };
+
+/** Zusammenhänge, die das Schema nicht prüft (Ende vor Beginn). */
+export function zusammenhang(daten) {
+  const funde = [];
+  (daten.aktionen ?? []).forEach((a, i) => {
+    if (ISO.test(a?.gueltigAb) && ISO.test(a?.gueltigBis) && parseDatum(a.gueltigBis) < parseDatum(a.gueltigAb)) {
+      funde.push({ pfad: `aktionen.${i}`, text: '„Bis“ darf nicht vor „Ab“ liegen.' });
+    }
+  });
+  (daten.schliesstage ?? []).forEach((p, i) => {
+    if (ISO.test(p?.von) && ISO.test(p?.bis) && parseDatum(p.bis) < parseDatum(p.von)) {
+      funde.push({ pfad: `schliesstage.${i}`, text: '„Bis“ darf nicht vor „Von“ liegen.' });
+    }
+  });
+  for (const [tag, z] of Object.entries(daten.oeffnungszeiten ?? {})) {
+    if (Array.isArray(z) && /^\d\d:\d\d$/.test(z[0]) && /^\d\d:\d\d$/.test(z[1]) && minuten(z[1]) <= minuten(z[0])) {
+      funde.push({ pfad: `oeffnungszeiten.${tag}`, text: 'Das Ende muss nach dem Beginn liegen.' });
+    }
+  }
+  return funde;
+}
+
+const fund = (stufe, regel, text) => ({ stufe, regel, text });
+const KEINE = 'Es liegt keine Änderung vor.';
+const GESPERRT = 'Dieser Bereich darf nicht geändert werden.';
+const FEHLT = 'Der Eintrag wurde nicht gefunden.';
+
+/** Strukturprüfung vor dem Anwenden. Gibt den ersten Fund oder null zurück. */
+function pruefeStruktur(live, ops) {
+  let stand = live;
+  for (const op of ops) {
+    if (op?.op === 'set' || op?.op === 'unset') {
+      const t = String(op.pfad).split('.');
+      if (t[0] === 'id' || t[t.length - 1] === 'id') return fund('fehler', 'Entwurf', GESPERRT);
+    } else if (op?.op === 'add' || op?.op === 'remove') {
+      if (!Array.isArray(holePfad(stand, op.liste))) return fund('fehler', 'Entwurf', GESPERRT);
+    } else {
+      return fund('fehler', 'Entwurf', GESPERRT);
+    }
+    try {
+      stand = wendeOpsAn(stand, [op]).daten;
+    } catch {
+      return fund('fehler', 'Entwurf', FEHLT);
+    }
+  }
+  return null;
+}
+
+/**
+ * Prüft einen Entwurf, bevor er freigegeben wird: Struktur, Schema auf dem Ergebnis, Zusammenhänge, Checks.
+ * Nur Warnungen, die durch diese Änderung neu entstehen, werden gezeigt.
+ * @returns {{daten, angewendet, funde, checks, checksVorher, gesperrt}}  checks ist null, wenn vorher abgebrochen wurde
+ */
+export function pruefeEntwurf(live, ops, heute, schema) {
+  const vorher = pruefe(live, heute);
+  const checksVorher = { punkte: vorher.punkte, gesamt: vorher.gesamt };
+  const abbruch = (funde, daten = live, angewendet = []) => (
+    { daten, angewendet, funde, checks: null, checksVorher, gesperrt: true });
+
+  if (!ops.length) return abbruch([fund('fehler', 'Entwurf', KEINE)]);
+  const strukturFund = pruefeStruktur(live, ops);
+  if (strukturFund) return abbruch([strukturFund]);
+
+  const { daten, angewendet } = wendeOpsAn(live, ops);
+  if (gleich(daten, live)) return abbruch([fund('fehler', 'Entwurf', KEINE)]);
+
+  const schemaFehler = validiere(daten, schema);
+  if (schemaFehler.length) {
+    return abbruch(schemaFehler.slice(0, 5).map((t) => fund('fehler', 'Schema', t)), daten, angewendet);
+  }
+  const zusammen = zusammenhang(daten);
+  if (zusammen.length) return abbruch(zusammen.map((z) => fund('fehler', 'Daten', z.text)), daten, angewendet);
+
+  const nachher = pruefe(daten, heute);
+  const bekannt = new Set(vorher.ergebnisse.map((e) => `${e.id}|${e.text}`));
+  const funde = [];
+  for (const e of nachher.ergebnisse) {
+    if (e.status === 'fehler') funde.push(fund('fehler', e.titel, e.text));
+    else if (e.status === 'warnung' && !bekannt.has(`${e.id}|${e.text}`)) funde.push(fund('warnung', e.titel, e.text));
+  }
+  const checks = { punkte: nachher.punkte, gesamt: nachher.gesamt };
+  const gesperrt = funde.some((f) => f.stufe === 'fehler');
+  if (!gesperrt) {
+    funde.push(fund('ok', 'Qualitäts-Check', `Qualitäts-Check: ${checks.punkte}/${checks.gesamt} (vorher ${checksVorher.punkte}/${checksVorher.gesamt}).`));
+  }
+  return { daten, angewendet, funde, checks, checksVorher, gesperrt };
 }

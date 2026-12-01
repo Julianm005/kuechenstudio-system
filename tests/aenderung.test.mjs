@@ -2,10 +2,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { wendeOpsAn, umkehren, beschreibe, beschreibeAlle, abschnitteVon } from '../js/aenderung.js';
+import {
+  wendeOpsAn, umkehren, beschreibe, beschreibeAlle, abschnitteVon,
+  fuegeOpHinzu, pruefeEntwurf,
+} from '../js/aenderung.js';
+import { pruefe } from '../js/check.js';
+import { parseDatum } from '../js/zeit.js';
 
 const laden = (id) => JSON.parse(fs.readFileSync(new URL(`../data/${id}.json`, import.meta.url), 'utf8'));
 const live = () => laden('kuechenwerk-elbtal');
+const schema = JSON.parse(fs.readFileSync(new URL('../data/studio.schema.json', import.meta.url), 'utf8'));
+const heute = parseDatum('2026-12-01');
+const AKTION = { titel: 'Neu', text: 'T', gueltigAb: '2026-12-01', gueltigBis: '2026-12-10' };
 
 test('set: ändert nur die Kopie und merkt den alten Wert', () => {
   const l = live();
@@ -86,4 +94,95 @@ test('abschnitteVon: kontakt und aktionen', () => {
     { op: 'set', pfad: 'kontakt.email', wert: 'a@b.example' },
   ];
   assert.deepEqual(abschnitteVon(ops), ['besuch', 'aktionen']);
+});
+
+// ---------- Entwurf sammeln ----------
+
+test('fuegeOpHinzu: gleicher Pfad ersetzt', () => {
+  const l = live();
+  let ops = fuegeOpHinzu(l, [], { op: 'set', pfad: 'seo.titel', wert: 'Meißen A' });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'seo.titel', wert: 'Meißen B' });
+  assert.equal(ops.length, 1);
+  assert.equal(ops[0].wert, 'Meißen B');
+});
+
+test('fuegeOpHinzu: Rücksetzen auf den Originalwert ergibt leeren Entwurf', () => {
+  const l = live();
+  let ops = fuegeOpHinzu(l, [], { op: 'set', pfad: 'seo.titel', wert: 'Anders' });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'seo.titel', wert: l.seo.titel });
+  assert.deepEqual(ops, []);
+});
+
+test('fuegeOpHinzu: Sets über eine Strukturänderung hinweg werden nicht verschmolzen', () => {
+  const l = live();
+  let ops = fuegeOpHinzu(l, [], { op: 'set', pfad: 'aktionen.0.titel', wert: 'A' });
+  ops = fuegeOpHinzu(l, ops, { op: 'remove', liste: 'aktionen', position: 0 });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'aktionen.0.titel', wert: 'B' });
+  assert.equal(ops.length, 3);
+});
+
+test('pruefeEntwurf: leer und netto leer sperren', () => {
+  const l = live();
+  const leer = pruefeEntwurf(l, [], heute, schema);
+  assert.equal(leer.gesperrt, true);
+  assert.equal(leer.funde[0].text, 'Es liegt keine Änderung vor.');
+  const netto = pruefeEntwurf(l, [
+    { op: 'add', liste: 'aktionen', eintrag: AKTION, position: l.aktionen.length },
+    { op: 'remove', liste: 'aktionen', position: l.aktionen.length },
+  ], heute, schema);
+  assert.equal(netto.gesperrt, true);
+  assert.equal(netto.funde[0].text, 'Es liegt keine Änderung vor.');
+});
+
+test('pruefeEntwurf: gesperrter Pfad id und unbekannte Teile', () => {
+  const l = live();
+  assert.equal(pruefeEntwurf(l, [{ op: 'set', pfad: 'id', wert: 'x' }], heute, schema).gesperrt, true);
+  assert.equal(pruefeEntwurf(l, [{ op: 'set', pfad: 'kuechen.0.id', wert: 'x' }], heute, schema).gesperrt, true);
+  assert.equal(pruefeEntwurf(l, [{ op: 'set', pfad: 'aktionen.9.titel', wert: 'x' }], heute, schema).funde[0].text, 'Der Eintrag wurde nicht gefunden.');
+  assert.equal(pruefeEntwurf(l, [{ op: 'remove', liste: 'aktionen', position: 9 }], heute, schema).funde[0].text, 'Der Eintrag wurde nicht gefunden.');
+  assert.equal(pruefeEntwurf(l, [{ op: 'add', liste: 'seo', eintrag: {} }], heute, schema).funde[0].text, 'Dieser Bereich darf nicht geändert werden.');
+  assert.equal(pruefeEntwurf(l, [{ op: 'kaputt' }], heute, schema).funde[0].text, 'Dieser Bereich darf nicht geändert werden.');
+});
+
+test('pruefeEntwurf: Schema auf dem Ergebnis', () => {
+  const r = pruefeEntwurf(live(), [{ op: 'set', pfad: 'kontakt.telefon', wert: 5 }], heute, schema);
+  assert.ok(r.funde.some((f) => f.regel === 'Schema' && f.stufe === 'fehler'));
+  assert.equal(r.gesperrt, true);
+});
+
+// Entfernen geht ebenfalls durch Schema und Check.
+test('pruefeEntwurf: Entfernen wird geprüft', () => {
+  const l = live();
+  const ops = l.kuechen.map(() => ({ op: 'remove', liste: 'kuechen', position: 0 }));
+  assert.equal(pruefeEntwurf(l, ops, heute, schema).gesperrt, true);
+  const orte = l.nachbarorte.map(() => ({ op: 'remove', liste: 'nachbarorte', position: 0 }));
+  assert.equal(pruefeEntwurf(l, orte, heute, schema).gesperrt, true);
+});
+
+test('pruefeEntwurf: Aktionsende vor Beginn', () => {
+  const r = pruefeEntwurf(live(), [{ op: 'set', pfad: 'aktionen.0.gueltigBis', wert: '2026-01-01' }], heute, schema);
+  assert.ok(r.funde.some((f) => f.regel === 'Daten'));
+  assert.equal(r.gesperrt, true);
+});
+
+test('pruefeEntwurf: Warnung sperrt nicht', () => {
+  const l = live();
+  assert.equal(pruefe(l, heute).ergebnisse.find((e) => e.id === 'titel').status, 'ok');
+  const r = pruefeEntwurf(l, [{ op: 'set', pfad: 'seo.titel', wert: 'Küchen' }], heute, schema);
+  assert.ok(r.funde.some((f) => f.stufe === 'warnung'));
+  assert.equal(r.gesperrt, false);
+  assert.ok(r.checks.punkte < r.checksVorher.punkte);
+});
+
+test('pruefeEntwurf: gültige Änderung ist frei und meldet Check-Stand', () => {
+  const r = pruefeEntwurf(live(), [{ op: 'set', pfad: 'oeffnungszeiten.sa', wert: ['09:00', '13:00'] }], heute, schema);
+  assert.equal(r.gesperrt, false);
+  assert.ok(r.funde.some((f) => f.stufe === 'ok' && /Qualitäts-Check/.test(f.text)));
+});
+
+test('pruefeEntwurf: Datum zählt', () => {
+  const ops = [{ op: 'set', pfad: 'aktionen.1.titel', wert: 'Winter-Aktion 2026' }];
+  const a = pruefeEntwurf(live(), ops, parseDatum('2026-12-01'), schema);
+  const b = pruefeEntwurf(live(), ops, parseDatum('2027-01-05'), schema);
+  assert.notEqual(a.checks.punkte, b.checks.punkte);
 });
