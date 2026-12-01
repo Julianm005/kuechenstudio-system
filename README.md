@@ -204,7 +204,12 @@ Claude Code hat das Projekt nicht in einem Durchgang erzeugt. Ich habe es in ein
 **3. Testen und Fehler finden**
 Nach jedem Schritt habe ich die Seite selbst im Browser geprüft, auf dem Desktop und in der Handy-Ansicht, in verschiedenen Kombinationen aus Studio und Design. Fehler wie falsche Umbrüche, überlappende Elemente oder Logikfehler bei Öffnungszeiten habe ich gesucht, beschrieben (oft mit Screenshot) und gezielt beheben lassen. Seit den Erweiterungen (Zeitstrahl, Editor usw.) ist jeder Stand als eigener Git-Commit gespeichert.
 
-**4. Was ich dabei gelernt habe**
+**4. Ziel und Ausbau**
+Gebaut habe ich das Projekt als Portfolio für eine Bewerbung als Webentwickler bei einem Anbieter, der Websites für Küchenstudios als Dauerservice betreibt. Es soll deren Arbeitsweise zeigen: Inhalt getrennt von Gestaltung, Änderungen klein und prüfbar, nichts geht live ohne Freigabe. Nach dem ersten Stand kamen in Phasen dazu: ein Änderungsmodell mit Entwurf, Vorschau, Freigabe und Rücknahme; der Concierge-Chat, der aus einem früheren eigenen Projekt hierher übernommen wurde; ein Build mit GitHub-Action für fertige statische Seiten; Fotos statt reiner Illustrationen; eine überarbeitete Design-Vorlage; gesetzliche Feiertage und zwei weitere Prüfungen im Qualitäts-Check. Jede Phase hatte einen schriftlichen Plan, den ich vor der Umsetzung freigegeben habe, Den fertigen Stand des ganzen Repositorys hat zum Schluss ein zweiter, frischer KI-Durchgang ohne den Kontext des Bauens geprüft.
+
+**Meine Entscheidungen:** der Concierge gehört in dieses Projekt und nicht in ein zweites Repository; alle Seiten bleiben `noindex`, weil die Studios erfunden sind; es darf nichts kosten (keine Dienste, keine Pakete); im Team stehen nur Initialen statt erfundener Gesichter; Zahlen aus der Marktstudie gibt es nur mit Quelle.
+
+**5. Was ich dabei gelernt habe**
 - Gute Ergebnisse mit KI entstehen durch klare Anforderungen, kleine Schritte und konsequentes Prüfen, nicht durch einen einzelnen Prompt.
 - Inhalt und Gestaltung zu trennen (JSON + Design-Layer) macht ein System skalierbar: Ein neues Studio ist nur eine neue Datei.
 - Die KI liegt öfter knapp daneben, besonders bei Layout-Details und Sonderfällen. Das zu erkennen und präzise zu beschreiben, ist der wichtigste Teil der Arbeit.
@@ -213,4 +218,4 @@ Nach jedem Schritt habe ich die Seite selbst im Browser geprüft, auf dem Deskto
 
 ## Nicht Teil dieses Projekts
 
-Kein echtes CMS, kein Backend, keine Formulare, die etwas senden, kein Cookie-Banner, kein Tracking. Ein Änderungs-Concierge (Vorschau und Freigabe) ist ein eigenes Projekt.
+Kein echtes CMS, kein Backend, keine Formulare, die etwas senden, kein Cookie-Banner, kein Tracking. Vorschau, Freigabe und der Concierge-Chat gehören zur Demo, arbeiten aber nur im Browser und speichern nichts auf einem Server. Das frühere eigene Concierge-Projekt ist hier aufgegangen.
