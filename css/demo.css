@@ -30,6 +30,9 @@ body {
 /* js/app.js (misseLeistenhoehe): belegt die Leiste mehr als 40 % der Fensterhöhe, klebt sie nicht mehr */
 #demo-leiste[data-fest="nein"] { position: static; }
 
+/* Offenes Handy-Menü: nie höher als das Fenster, der Rest scrollt in der Leiste (kein Wegspringen beim Aufklappen) */
+#demo-leiste:has(.leiste-menue[aria-expanded="true"]) { max-height: 100dvh; overflow-y: auto; }
+
 #demo-leiste *,
 #demo-leiste *::before,
 #demo-leiste *::after {
