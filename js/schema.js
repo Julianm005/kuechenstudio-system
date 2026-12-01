@@ -69,11 +69,11 @@ function pruefe(wert, schema, pfad, fehler) {
   if (typVon(wert) === 'object') {
     const props = schema.properties ?? {};
     for (const name of schema.required ?? []) {
-      if (!(name in wert)) fehler.push(`${pfad ? `${pfad}.` : ''}${name}: Pflichtfeld fehlt`);
+      if (!Object.hasOwn(wert, name)) fehler.push(`${pfad ? `${pfad}.` : ''}${name}: Pflichtfeld fehlt`);
     }
     for (const name of Object.keys(wert)) {
       const unterpfad = pfad ? `${pfad}.${name}` : name;
-      if (name in props) pruefe(wert[name], props[name], unterpfad, fehler);
+      if (Object.hasOwn(props, name)) pruefe(wert[name], props[name], unterpfad, fehler);
       else if (schema.additionalProperties === false) fehler.push(`${unterpfad}: unbekanntes Feld`);
     }
   }

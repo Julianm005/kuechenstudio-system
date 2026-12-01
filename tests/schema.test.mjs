@@ -56,3 +56,23 @@ test('Wurzel mit falschem Typ wird als (Wurzel) gemeldet', () => {
 test('unbekanntes Schema-Schlüsselwort wirft', () => {
   assert.throws(() => validiere({}, { format: 'email' }));
 });
+
+test('leere Küchenliste wird gemeldet (der Hero braucht eine Küche)', () => {
+  const d = elbtal();
+  d.kuechen = [];
+  const fehler = validiere(d, schema);
+  assert.ok(fehler.some((z) => z.includes('kuechen') && z.includes('mindestens 1')), fehler.join('\n'));
+});
+
+test('unmögliches Datum wird gemeldet, nicht still umgerollt', () => {
+  const d = elbtal();
+  d.aktionen[0].gueltigBis = '2026-13-45';
+  const fehler = validiere(d, schema);
+  assert.ok(fehler.some((z) => z.includes('aktionen[0].gueltigBis')), fehler.join('\n'));
+});
+
+test('geerbte Objekt-Schlüssel gelten als unbekannte Felder', () => {
+  const d = JSON.parse(JSON.stringify(elbtal()).replace('{"id"', '{"constructor":"x","id"'));
+  const fehler = validiere(d, schema);
+  assert.ok(fehler.some((z) => z.includes('constructor') && z.includes('unbekannt')), fehler.join('\n'));
+});
