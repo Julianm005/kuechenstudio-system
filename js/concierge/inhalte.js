@@ -3,6 +3,7 @@
 // Ergebnis: null (nicht zuständig) | { antwort, chips?, offen? } (Rückfrage/Hinweis) | { ops, antwort }.
 // Rückfragen liefern `offen(text)`: nimmt die nächste Nachricht als Antwort und gibt wieder ein Ergebnis
 // (oder null, wenn die Antwort nicht passt) zurück. Die Operationen beziehen sich auf den übergebenen Stand `daten`.
+import { slugFuer } from '../editor.js';
 import { aktionSichtbar, deKurz, isoDatum, tagPlusN } from '../zeit.js';
 
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -18,7 +19,12 @@ export function interpretiereInhalte(eingabe, text, daten, heute, findeDaten) {
     ?? telefon(orig, daten)
     ?? slogan(orig, daten)
     ?? aktionAnlegen(orig, h)
-    ?? aktionAendern(orig, text, h);
+    ?? aktionAendern(orig, text, h)
+    ?? teamHinzu(orig, h)
+    ?? teamWeg(text, daten)
+    ?? teamAendern(orig, daten)
+    ?? marken(orig, daten)
+    ?? orte(orig, daten);
 }
 
 // ---------- FAQ ----------
@@ -266,4 +272,138 @@ function slogan(orig, daten) {
   const neu = gross(m[1].trim().replace(/^[„"]|[“"]$/g, ''));
   if (neu === daten.slogan) return { antwort: 'Dieser Slogan steht bereits auf Ihrer Website.' };
   return { ops: [{ op: 'set', pfad: 'slogan', wert: neu }], antwort: `Ich habe den Slogan auf „${neu}“ geändert.${NACH}` };
+}
+
+// ---------- Team ----------
+
+function teamHinzu(orig, h) {
+  const m = /(?:neu(?:e|er)?\s+(?:im\s+team|bei\s+uns|in\s+unserem\s+team)|neues?\s+teammitglied)\s*[:,-]?\s*(.+)$/i.exec(orig);
+  if (!m) return null;
+  const teile = m[1].split(/\s*[,;]\s*|\s+als\s+/i).map((s) => s.trim()).filter(Boolean);
+  const woerter = (teile[0] ?? '').split(' ').filter(Boolean);
+  return teamErgebnis({ vorname: woerter[0] ?? '', nachname: woerter.slice(1).join(' '), rolle: teile.slice(1).join(', ') }, h);
+}
+
+/** Vollständig → Vorschlag, sonst Rückfrage, deren Antwort in den Zustand eingearbeitet wird. */
+function teamErgebnis(s, h) {
+  const { vorname, nachname, rolle } = s;
+  if (!vorname) return { antwort: 'Wer ist neu im Team? Zum Beispiel: „Neu im Team: Lisa Hoffmann, Küchenplanerin“.' };
+  if (nachname && rolle) {
+    const name = `${vorname} ${nachname}`;
+    if (h.daten.team.some((p) => p.name.toLowerCase() === name.toLowerCase())) return { antwort: `${name} ist schon im Team eingetragen.` };
+    const eintrag = { name, rolle: gross(rolle), seit: h.heute.getFullYear() };
+    return { ops: [{ op: 'add', liste: 'team', eintrag }], antwort: `Ich habe ${name} (${eintrag.rolle}) zum Team hinzugefügt.${NACH}` };
+  }
+  const frage = !nachname && !rolle ? `Welche Rolle hat ${vorname}? Und wie lautet ${/a$/i.test(vorname) ? 'ihr' : 'sein'} Nachname?`
+    : !nachname ? `Wie lautet der Nachname von ${vorname}?`
+    : `Welche Rolle hat ${vorname} ${nachname}?`;
+  return {
+    antwort: frage,
+    offen: (antwort) => {
+      if (antwort.length > 60 || /\d/.test(antwort)) return null;
+      const neu = { ...s };
+      for (let teil of antwort.split(/\s*[,;]\s*|\s+und\s+/i).map((x) => x.trim()).filter(Boolean)) {
+        if (teil.toLowerCase().startsWith(vorname.toLowerCase() + ' ')) teil = teil.slice(vorname.length + 1);
+        if (ROLLE.test(teil) || neu.nachname) neu.rolle = neu.rolle || teil;
+        else neu.nachname = teil;
+      }
+      return neu.nachname === s.nachname && neu.rolle === s.rolle ? null : teamErgebnis(neu, h);
+    },
+  };
+}
+
+function teamWeg(text, daten) {
+  const geht = /nicht mehr (?:bei uns|im team|da)|verlässt uns|ausgeschieden|arbeitet nicht mehr|\bgeht\b/.test(text);
+  if (!geht) return null;
+  const treffer = findeTeam(text, daten.team);
+  if (treffer.length === 1) return teamEntfernen(treffer[0], daten);
+  if (treffer.length === 0 && !/bei uns|im team|verlässt uns|ausgeschieden/.test(text)) return null;
+  const auswahl = treffer.length > 1 ? treffer : daten.team;
+  return {
+    antwort: treffer.length > 1 ? 'Wen meinen Sie genau?' : 'Diese Person finde ich nicht im Team. Wen meinen Sie?',
+    chips: auswahl.map((p) => ({ text: p.name })),
+    offen: (antwort) => {
+      const t = findeTeam(antwort.toLowerCase(), auswahl);
+      return t.length === 1 ? teamEntfernen(t[0], daten) : null;
+    },
+  };
+}
+
+/** „Sandra heißt jetzt Sandra Weber-Klein“, „Tom ist jetzt Teamleiter“. */
+function teamAendern(orig, daten) {
+  const name = /^(.+?)\s+heißt\s+(?:jetzt|nun|ab sofort)\s+(.+?)[.!]?$/i.exec(orig);
+  const rolle = /^(.+?)\s+ist\s+(?:jetzt|nun|ab sofort|neuerdings)\s+(?!nicht mehr)(.+?)[.!]?$/i.exec(orig);
+  const m = name ?? rolle;
+  if (!m) return null;
+  const t = findeTeam(m[1].toLowerCase(), daten.team);
+  if (t.length !== 1) return null;
+  const feld = name ? 'name' : 'rolle';
+  const wert = name ? m[2].trim() : gross(m[2].trim());
+  return {
+    ops: [{ op: 'set', pfad: `team.${daten.team.indexOf(t[0])}.${feld}`, wert }],
+    antwort: name ? `Ich habe den Namen von ${t[0].name} auf ${wert} geändert.${NACH}` : `Ich habe die Rolle von ${t[0].name} auf „${wert}“ geändert.${NACH}`,
+  };
+}
+
+const findeTeam = (text, liste) => liste.filter((p) => p.name.toLowerCase().split(' ').some((w) => w.length >= 3 && new RegExp(`\\b${w}\\b`).test(text)));
+const teamEntfernen = (p, daten) => ({
+  ops: [{ op: 'remove', liste: 'team', position: daten.team.indexOf(p) }],
+  antwort: `Ich habe ${p.name} aus dem Team entfernt.${NACH}`,
+});
+
+// ---------- Marken ----------
+
+const bereinigeName = (s) => gross(s.trim().replace(/^[„"]|[“"]$/g, '').replace(/[\s.!?,;:]+$/, ''));
+
+function marken(orig, daten) {
+  const weg = /^(?:wir\s+f(?:ü|ue)hren|f(?:ü|ue)hren\s+wir)\s+(.+?)\s+nicht\s+mehr\b|^marke\s+(.+?)\s+(?:entfernen|streichen|löschen)\b/i.exec(orig);
+  if (weg) {
+    const name = bereinigeName(weg[1] ?? weg[2]);
+    const position = daten.marken.findIndex((m) => m.toLowerCase() === name.toLowerCase());
+    if (position < 0) return { antwort: `Die Marke „${name}“ finde ich nicht in Ihrer Liste. Ich kann nur entfernen, was dort steht.` };
+    return { ops: [{ op: 'remove', liste: 'marken', position }], antwort: `Ich habe die Marke „${daten.marken[position]}“ entfernt.${NACH}` };
+  }
+  const dazu = /^(?:wir\s+f(?:ü|ue)hren\s+(?:jetzt\s+)?(?:auch\s+)?|neue\s+marke\s*[:,-]?\s*|marke\s+hinzuf(?:ü|ue)gen\s*[:,-]?\s*)(.+)$/i.exec(orig);
+  if (!dazu) return null;
+  const name = bereinigeName(dazu[1]);
+  if (name.length < 2 || name.length > 40) return { antwort: 'Wie heißt die Marke? Zum Beispiel: „Wir führen jetzt auch Gaggenau“.' };
+  if (daten.marken.some((m) => m.toLowerCase() === name.toLowerCase())) return { antwort: `Die Marke „${name}“ steht schon in Ihrer Liste.` };
+  return { ops: [{ op: 'add', liste: 'marken', eintrag: name }], antwort: `Ich habe die Marke „${name}“ hinzugefügt.${NACH}` };
+}
+
+// ---------- Einzugsorte ----------
+
+const KM = /(\d+(?:[.,]\d+)?)\s*(?:km|kilometer)?/i;
+
+function ortErgebnis(name, km, daten) {
+  const slug = slugFuer(name, daten.nachbarorte.map((o) => o.slug));
+  return {
+    ops: [{ op: 'add', liste: 'nachbarorte', eintrag: { name, slug, km } }],
+    antwort: `Ich habe ${name} (${String(km).replace('.', ',')} km) als Einzugsort hinzugefügt. Er bekommt eine eigene Seite.${NACH}`,
+  };
+}
+
+function orte(orig, daten) {
+  const weg = /^(?:lösch\w*|entfern\w*|streich\w*)\s+(?:den\s+)?(?:einzugs|nachbar)?ort\s+(.+)$/i.exec(orig);
+  if (weg) {
+    const name = bereinigeName(weg[1]);
+    const position = daten.nachbarorte.findIndex((o) => o.name.toLowerCase() === name.toLowerCase());
+    if (position < 0) return { antwort: `Den Ort „${name}“ finde ich nicht in Ihrer Liste.` };
+    return { ops: [{ op: 'remove', liste: 'nachbarorte', position }], antwort: `Ich habe den Ort „${daten.nachbarorte[position].name}“ entfernt.${NACH}` };
+  }
+  const dazu = /^(?:neuer?\s+(?:einzugs|nachbar)?ort|wir\s+liefern\s+jetzt\s+auch\s+nach)\s*[:,-]?\s*(.+)$/i.exec(orig);
+  if (!dazu) return null;
+  const [kopf, ...rest] = dazu[1].split(/\s*[,;]\s*/);
+  const name = bereinigeName(kopf.replace(KM, '').replace(/\bkm\b/i, ''));
+  const mKm = KM.exec(rest.join(' ') || (/\d/.test(kopf) ? kopf : ''));
+  if (name.length < 2) return { antwort: 'Wie heißt der Ort? Zum Beispiel: „Neuer Einzugsort: Großenhain, 22 km“.' };
+  if (daten.nachbarorte.some((o) => o.name.toLowerCase() === name.toLowerCase())) return { antwort: `Den Ort „${name}“ gibt es schon, er steht schon in Ihrer Liste.` };
+  if (mKm) return ortErgebnis(name, Number(mKm[1].replace(',', '.')), daten);
+  return {
+    antwort: `Wie viele Kilometer ist ${name} von Ihrem Studio entfernt?`,
+    offen: (antwort) => {
+      const m = /^\s*(\d+(?:[.,]\d+)?)\s*(?:km|kilometer)?\s*$/i.exec(antwort);
+      return m ? ortErgebnis(name, Number(m[1].replace(',', '.')), daten) : null;
+    },
+  };
 }
