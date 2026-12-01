@@ -14,16 +14,19 @@ let studio; // erst nach dem Laden gesetzt; solange bleiben Farbwähler und Wuns
 let optionen;
 
 function rendereInsel(huelle) {
+  if (!optionen) return; // Daten nicht geladen: die Seite bleibt im Stand des Builds
   huelle.innerHTML = renderInsel(huelle.dataset.insel, studio, optionen);
 }
 
 async function start() {
   const antwort = await fetch(seite.dataset.daten);
   if (!antwort.ok) return;
-  studio = await antwort.json();
+  const daten = await antwort.json();
   const { heute, minuten } = berlinJetzt(new Date());
-  const ort = studio.nachbarorte.find((o) => o.slug === seite.dataset.ort) ?? null;
-  optionen = { theme: studio.theme, heute, minuten, ort, routen: pfadRouten(Number(seite.dataset.tiefe)) };
+  const ort = daten.nachbarorte.find((o) => o.slug === seite.dataset.ort) ?? null;
+  // Erst setzen, wenn alles da ist: ein halber Zustand würde beim Neurendern werfen
+  optionen = { theme: daten.theme, heute, minuten, ort, routen: pfadRouten(Number(seite.dataset.tiefe)) };
+  studio = daten;
   for (const huelle of seite.querySelectorAll('[data-insel]')) rendereInsel(huelle);
   passeUeberschriftenAn(seite);
 }
