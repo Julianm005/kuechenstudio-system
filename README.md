@@ -147,6 +147,7 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 - **Der Concierge versteht nur geübte Sätze.** Er arbeitet mit Regeln, nicht mit einem Sprachmodell: Stichwörter, Datums- und Uhrzeitmuster, kleine Tippfehler und fehlende Umlaute gleicht er aus, freie Formulierungen versteht er nicht und sagt das dann, mit Beispielen. Jede Aktion braucht ein Enddatum (so verlangt es das Datenmodell). Neue Küchen entstehen nur als Illustration, ein Foto per Chat gibt es noch nicht. Der Chat-Verlauf wird nicht gespeichert.
 - **Die optionale KI läuft nur lokal.** Mit `?ki` in der Adresse und einer laufenden lokalen Ollama-Instanz (`localhost:11434`) lässt sich der Concierge auf ein lokales Sprachmodell umschalten. Auf GitHub Pages und ohne `?ki` fragt die Seite nie danach und zeigt keine Auswahl. Das Modell erzeugt nur Änderungsvorschläge, die dieselbe Prüfung durchlaufen; den Antworttext schreibt die Demo selbst. Ohne laufendes Ollama meldet Chrome bei `?ki` eine verweigerte Verbindung in der Konsole.
 - **Urheber im Verlauf** ist „Editor“, „Concierge“ oder „Editor und Concierge“, je nachdem, wer den Entwurf gefüllt hat.
+- **Die Hinweisleiste kann auf gebauten Seiten kurz aufblitzen.** Sie steht im fertigen HTML; hat jemand sie in der Sitzung schon geschlossen, blendet `seite.js` sie erst nach dem Laden aus, und die Seite rückt dabei etwas nach oben. Dasselbe passiert, wenn Bautag und echter Tag verschiedene Hinweise ergeben.
 - **Die Hinweisleiste kennt nur Schließzeiten.** Sie zeigt den Text zu aktuellen oder in 30 Tagen beginnenden Schließzeiträumen aus den Daten; ein freier Hinweistext (z. B. für eine Messe) ist im Datenmodell nicht vorgesehen. Geschlossen bleibt sie nur für die Browser-Sitzung (`sessionStorage`).
 - **Das Design ist ein eigener Entwurf nach Mustern, keine Kopie.** Die Küchenbilder sind SVG-Illustrationen aus den Farbwerten; der Look des Entwurfs „Küchenstudio Weimar“ (warm, hell, dunkler Hauptknopf) dient als Stimmung, nicht als 1:1-Vorlage. Echte Fotos fehlen noch.
 - **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät.
@@ -158,7 +159,7 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 
 - Semantisches HTML, Alt-Texte für alle Küchenbilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
 - Kontraste der Website wurden für alle 3 × 3 Studio-Design-Kombinationen per Skript geprüft (mindestens AA).
-- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen, die gebauten Seiten haben sich dadurch nicht geändert):
+- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen; **vor Phase 6 (Design-Vorlage) gemessen und seitdem nicht neu**, Farben, Kopf und Hinweisleiste haben sich geändert):
 
   | Seite | Gerät | Performance | Accessibility | Best Practices | SEO |
   |---|---|---|---|---|---|

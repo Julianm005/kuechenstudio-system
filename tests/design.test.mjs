@@ -214,3 +214,22 @@ test('Kein einseitiger Randstreifen an Kästen (base.css und Themes)', () => {
     assert.ok(!/border-left/.test(css), 'border-left gefunden');
   }
 });
+
+// ---------- Review-Fixes ----------
+
+test('demo.css: Statuswechsel-Blitz lässt Form und Farbe der Status-Pille in Ruhe', () => {
+  const demo = lese('css/demo.css');
+  const regel = demo.match(/\.website \.status-neu \{([^}]*)\}/);
+  assert.ok(regel, 'Regel ".website .status-neu" fehlt');
+  assert.ok(!/border-radius/.test(regel[1]), 'border-radius macht die Pille eckig');
+  const blitz = demo.match(/@keyframes status-blitz \{([\s\S]*?)\n\}/);
+  assert.ok(blitz, 'Keyframes status-blitz fehlen');
+  assert.ok(!/background[^;]*transparent/.test(blitz[1]), 'Blitz darf nicht auf transparent enden (Pille würde springen)');
+});
+
+test('Kopf: Demo-Warnung (Typische Website) hat einen festen Platz im Raster, auch unter 23rem und ab 64rem', () => {
+  const css = baseCss();
+  assert.match(css, /\.kopf-marke > \.demo-warnung \{[^}]*grid-row: 2/);
+  assert.match(css, /@container \(max-width: 23rem\) \{[^@]*\.demo-warnung \{[^}]*grid-row: 3/);
+  assert.match(css, /@container \(min-width: 64rem\) \{[^@]*\.demo-warnung \{[^}]*grid-column: 1/);
+});
