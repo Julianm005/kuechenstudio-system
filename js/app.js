@@ -19,16 +19,20 @@ import {
   editorHtml, leseEingabe, opsFuerTag, opsFuerListe, slugFuer,
 } from './editor.js';
 import {
-  bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich, beschreibeAlle, abschnitteVon, kannUmkehren, baueRuecknahme,
+  bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich, beschreibeAlle, abschnitteVon, kannUmkehren, baueRuecknahme, mischeUrheber,
 } from './aenderung.js';
 import { basisKennung, ladeStand, speichereStand, loescheStand } from './verlauf.js';
+import { baueChatPanel } from './concierge/panel.js';
+import { neuesGespraech, verarbeite as spricht } from './concierge/gespraech.js';
+import { szenarien, TEXTE } from './concierge/texte.js';
+import { findeOllama, interpretiereKI } from './concierge/ki.js';
 
 const ANSICHTEN = { desktop: 'Desktop', handy: 'Handy', alle: 'Alle Studios' };
 
 const studios = new Map(); // freigegebener Stand („live“): ändert sich nur durch Freigeben, die Dateien in data/ bleiben unberührt
 const originale = new Map(); // unveränderte Kopien zum Zurücksetzen
-const entwuerfe = new Map(); // Studio → {ops, undoVon}: gesammelte Änderungen, noch nicht freigegeben
-const PANELS = ['check', 'daten', 'editor', 'aenderungen', 'neu'];
+const entwuerfe = new Map(); // Studio → {ops, undoVon, urheber}: gesammelte Änderungen, noch nicht freigegeben
+const PANELS = ['check', 'daten', 'editor', 'chat', 'aenderungen', 'neu'];
 const buehne = document.getElementById('buehne');
 const website = document.getElementById('website');
 const einzelRahmen = document.getElementById('geraet-einzeln');
@@ -120,10 +124,19 @@ function angezeigt(live) {
 }
 
 /** Legt Operationen in den Entwurf des Studios. Eine Eingabe im Editor löst eine offene Rücknahme-Verknüpfung. */
-function legeInEntwurf(live, ops) {
+function legeInEntwurf(live, ops, urheber = 'Editor') {
   let neu = entwuerfe.get(live.id)?.ops ?? [];
   for (const op of ops) neu = fuegeOpHinzu(live, neu, op);
-  entwuerfe.set(live.id, { ops: neu, undoVon: null });
+  entwuerfe.set(live.id, { ops: neu, undoVon: null, urheber: mischeUrheber(entwuerfe.get(live.id)?.urheber ?? null, urheber) });
+}
+
+/** Ersetzt den ganzen Entwurf (der Chat liefert die fertige Operationenliste); leer löscht ihn. */
+function ersetzeEntwurf(live, ops, urheber) {
+  if (!ops.length) {
+    entwuerfe.delete(live.id);
+    return;
+  }
+  entwuerfe.set(live.id, { ops, undoVon: null, urheber: mischeUrheber(entwuerfe.get(live.id)?.urheber ?? null, urheber) });
 }
 
 /**
@@ -224,6 +237,9 @@ function baueLeiste() {
       <button type="button" class="leiste-knopf" id="wahl-editor" aria-expanded="false" aria-controls="panel-editor">
         Live-Editor
       </button>
+      <button type="button" class="leiste-knopf" id="wahl-chat" aria-expanded="false" aria-controls="panel-chat">
+        Chat
+      </button>
       <button type="button" class="leiste-knopf" id="wahl-aenderungen" aria-expanded="false" aria-controls="panel-aenderungen">
         Änderungen <span class="badge" id="aenderungen-zaehler">0</span>
       </button>
@@ -286,6 +302,13 @@ function baueLeiste() {
         schema.org-Daten passiert. Deine Änderungen sind ein Entwurf: Live geht erst, was du im Panel „Änderungen“ freigibst.</p>
       <div id="editor-inhalt"></div>
     </aside>
+    <aside class="panel panel-breit" id="panel-chat" aria-labelledby="panel-chat-titel" hidden>
+      <div class="panel-kopf">
+        <h2 id="panel-chat-titel">Chat mit dem Concierge</h2>
+        <button type="button" class="panel-zu" data-panel-zu="chat" aria-label="Chat schließen">×</button>
+      </div>
+      <div id="chat-inhalt"></div>
+    </aside>
     <aside class="panel panel-breit" id="panel-aenderungen" aria-labelledby="panel-aenderungen-titel" hidden>
       <div class="panel-kopf">
         <h2 id="panel-aenderungen-titel">Änderungen</h2>
@@ -343,6 +366,7 @@ function schaltePanel(name, offen) {
   }
   offenesPanel = neu ? name : null;
   if (neu && name === 'aenderungen') zeichneAenderungen(leseHash().live);
+  if (neu && name === 'chat') zeigeChat(leseHash().live);
   dockePanel();
   if (neu) panels.querySelector(`[data-panel-zu="${name}"]`).focus();
   else leiste.querySelector(`#wahl-${name}`).focus();
@@ -543,6 +567,7 @@ function entwurfHtml(live) {
   const undoEintrag = undo ? (verlauf.get(live.id) ?? []).find((x) => x.id === undo) : null;
   return `
     ${undoEintrag ? `<p class="aenderung-check">Rücknahme der Änderung vom ${esc(undoEintrag.zeit)}</p>` : ''}
+    <p class="aenderung-check">Eingegeben über: ${esc(entwuerfe.get(live.id)?.urheber ?? 'Editor')}</p>
     <ul class="aenderung-liste">${zeilen.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>
     <fieldset class="modus-wahl">
       <legend>Vorschau</legend>
@@ -685,6 +710,7 @@ function zuruecksetzen() {
   studios.set(live.id, structuredClone(originale.get(live.id)));
   verlauf.delete(live.id);
   entwuerfe.delete(live.id);
+  chats.delete(live.id);
   loescheStand(speicher, live.id);
   speicherFehler = false;
   letztesPanelHtml = { entwurf: '', verlauf: '' };
@@ -726,7 +752,7 @@ function freigeben() {
   const neuerEintrag = {
     id: `v${liste.length + 1}`,
     zeit: `${isoDatum(simuliertesDatum)} ${zweistellig(Math.floor(minuten / 60))}:${zweistellig(minuten % 60)}`,
-    urheber: 'Editor',
+    urheber: entwurf.urheber ?? 'Editor',
     zeilen,
     ops: stand.angewendet,
     checksVorher: stand.checksVorher,
@@ -809,6 +835,7 @@ function zeigeInLeiste({ studio, live, theme, ort: zustandOrt }) {
   aktualisiereCheck(studio);
   aktualisiereDaten(studio);
   zeichneAenderungen(live);
+  if (offenesPanel === 'chat') zeigeChat(live);
   const wahlStudio = leiste.querySelector('#wahl-studio');
   const wahlTheme = leiste.querySelector('#wahl-theme');
   wahlStudio.value = studio.id;
@@ -1180,6 +1207,8 @@ function leistenKlick(ereignis) {
     schaltePanel('daten');
   } else if (ereignis.target.closest('#wahl-editor')) {
     schaltePanel('editor');
+  } else if (ereignis.target.closest('#wahl-chat')) {
+    schaltePanel('chat');
   } else if (ereignis.target.closest('#wahl-aenderungen')) {
     schaltePanel('aenderungen');
   } else if (ereignis.target.closest('#wahl-neu')) {
@@ -1413,6 +1442,74 @@ function beobachteLeistenhoehe() {
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(misseLeistenhoehe).observe(leiste);
 }
 
+// ---------- Panel „Chat“: Concierge als zweiter Eingang in den Entwurf ----------
+
+const chats = new Map(); // Studio → {zeilen, chips, g, kiVerlauf}; nur im Speicher, nicht im localStorage
+let chatPanel = null;
+let chatKi = null; // Name des lokalen Modells, wenn gewählt
+let chatWarte = Promise.resolve(); // Nachrichten nacheinander abarbeiten (die KI braucht Zeit)
+
+function chatVon(studioId) {
+  if (!chats.has(studioId)) {
+    chats.set(studioId, { zeilen: [{ von: 'concierge', text: TEXTE.begruessung }], chips: [], g: neuesGespraech(), kiVerlauf: [] });
+  }
+  return chats.get(studioId);
+}
+
+function zeigeChat(live) {
+  if (!chatPanel) return;
+  const c = chatVon(live.id);
+  chatPanel.zeigeZeilen(c.zeilen);
+  chatPanel.setzeChips(c.chips);
+  chatPanel.setzeBeispiele(szenarien(live));
+}
+
+function chatKontext(id) {
+  const live = studios.get(id);
+  const entwurf = entwuerfe.get(id);
+  return { live, ops: entwurf?.ops ?? [], undoVon: entwurf?.undoVon ?? null, heute: simuliertesDatum, schema: schemaObjekt };
+}
+
+async function chatArbeite(id, text) {
+  const c = chatVon(id);
+  c.zeilen.push({ von: 'du', text });
+  let vorgabe = null;
+  if (chatKi && text.length <= 500 && !chatKontext(id).undoVon) {
+    zeigeChat(studios.get(id));
+    chatPanel.tippt(true);
+    vorgabe = await interpretiereKI(text, entwurfStand(studios.get(id)).daten, simuliertesDatum, chatKi, c.kiVerlauf, schemaObjekt);
+    chatPanel.tippt(false);
+    if (vorgabe) c.kiVerlauf.push({ role: 'user', content: text }, { role: 'assistant', content: vorgabe.antwort });
+    else c.zeilen.push({ von: 'concierge', text: 'Die lokale KI hat keine brauchbare Antwort geliefert. Ich versuche es mit den Regeln.' });
+  }
+  const k = chatKontext(id); // erst nach dem Warten lesen: Entwurf, Datum und Studio können sich geändert haben
+  const e = spricht(c.g, text, k, vorgabe);
+  c.g = e.g;
+  c.chips = e.chips;
+  c.zeilen.push({ von: 'concierge', text: e.antwort, entwurfAnzahl: e.entwurf?.length });
+  if (e.entwurf) {
+    zeigeEntwurf();
+    ersetzeEntwurf(k.live, e.entwurf, 'Concierge');
+    letztesPanelHtml = { entwurf: '', verlauf: '' };
+    baueEditorInhalt(k.live);
+    const erste = e.entwurf[0] ?? {};
+    if (erste.pfad || erste.liste) nachAenderung(erste.pfad ?? erste.liste, k.live); else zeige('datum');
+  }
+  if (leseHash().live.id === id) zeigeChat(studios.get(id));
+}
+
+function baueChat() {
+  chatPanel = baueChatPanel(document.getElementById('chat-inhalt'), {
+    onSenden: (text) => {
+      const id = leseHash().live.id;
+      chatWarte = chatWarte.then(() => chatArbeite(id, text)).catch((fehler) => console.error(fehler));
+    },
+    onEntwurfAnsehen: () => { schaltePanel('aenderungen', true); },
+    onKi: (modell) => { chatKi = modell || null; },
+  });
+  findeOllama().then((modelle) => chatPanel.setzeKi(modelle));
+}
+
 async function start() {
   for (const studio of await Promise.all(STUDIO_IDS.map(ladeStudio))) {
     studios.set(studio.id, studio);
@@ -1421,6 +1518,7 @@ async function start() {
   schemaObjekt = await schema;
   ladeGespeichertes();
   baueLeiste();
+  baueChat();
   beobachteLeistenhoehe();
   window.addEventListener('hashchange', () => zeige());
   await zeige();
