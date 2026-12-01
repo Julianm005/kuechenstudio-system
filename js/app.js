@@ -16,8 +16,9 @@ import { STUDIO_IDS, THEMES } from './studios.js';
 import { validiere } from './schema.js';
 import { pruefe, STATUS_ZEICHEN } from './check.js';
 import {
-  editorHtml, wendeAn, aendereListe, benenneOrt, setzeTagGeoeffnet, bereichFuer, slugFuer,
+  editorHtml, wendeAn, aendereListe, benenneOrt, setzeTagGeoeffnet, slugFuer,
 } from './editor.js';
+import { bereichFuer } from './aenderung.js';
 
 const ANSICHTEN = { desktop: 'Desktop', handy: 'Handy', alle: 'Alle Studios' };
 

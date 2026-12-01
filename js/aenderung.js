@@ -1,0 +1,211 @@
+// aenderung.js – Änderungsmodell: Operationen anwenden, umkehren und in Kundensprache beschreiben.
+// Reine Funktionen ohne DOM. Operationen adressieren per Pfad und Listenindex, weil die meisten Listen
+// in den Studiodaten keine `id` haben.
+//
+// @typedef {{op:'set',pfad:string,wert:any}
+//   | {op:'unset',pfad:string}
+//   | {op:'add',liste:string,eintrag:object,position?:number}
+//   | {op:'remove',liste:string,position:number}} Op
+
+export const TAGNAMEN = {
+  mo: 'Montag', di: 'Dienstag', mi: 'Mittwoch', do: 'Donnerstag', fr: 'Freitag', sa: 'Samstag', so: 'Sonntag',
+};
+
+/** Welcher Teil der Website ändert sich bei welchem Feld? (Beschriftung für die Meldung, Abschnitte zum Markieren) */
+const BEREICHE = {
+  seo: { name: 'Seitentitel', abschnitte: [] },
+  hero: { name: 'Hero-Text', abschnitte: ['hero-titel'] },
+  kontakt: { name: 'Kontaktdaten', abschnitte: ['besuch'] },
+  oeffnungszeiten: { name: 'Öffnungszeiten', abschnitte: ['besuch'] },
+  aktionen: { name: 'Aktionen', abschnitte: ['aktionen'] },
+  schliesstage: { name: 'Schließtage', abschnitte: ['besuch'] },
+  kuechen: { name: 'Küchenbild', abschnitte: ['kuechen', 'hero-titel'] },
+  nachbarorte: { name: 'Nachbarorte', abschnitte: ['orte'] },
+};
+
+export function bereichFuer(pfad) {
+  return BEREICHE[pfad.split('.')[0]] ?? { name: 'Daten', abschnitte: [] };
+}
+
+/** Eindeutige Vereinigung der Website-Abschnitte, die von den Operationen berührt werden. */
+export function abschnitteVon(ops) {
+  const alle = [];
+  for (const op of ops) {
+    for (const a of bereichFuer(op.pfad ?? op.liste).abschnitte) {
+      if (!alle.includes(a)) alle.push(a);
+    }
+  }
+  return alle;
+}
+
+// ---------- Pfade ----------
+
+export function holePfad(obj, pfad) {
+  return pfad.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+/** Elternobjekt und letzter Schlüssel; wirft, wenn der Elternpfad fehlt. */
+function elternVon(daten, pfad) {
+  const teile = pfad.split('.');
+  const schluessel = teile.pop();
+  const eltern = teile.length ? holePfad(daten, teile.join('.')) : daten;
+  if (eltern == null || typeof eltern !== 'object') throw new Error(`Pfad nicht vorhanden: ${pfad}`);
+  return { eltern, schluessel };
+}
+
+function holeListe(daten, liste) {
+  const l = holePfad(daten, liste);
+  if (!Array.isArray(l)) throw new Error(`Liste nicht vorhanden: ${liste}`);
+  return l;
+}
+
+const vorhanden = (eltern, schluessel) => (Array.isArray(eltern)
+  ? Number(schluessel) < eltern.length
+  : Object.prototype.hasOwnProperty.call(eltern, schluessel));
+
+// ---------- Anwenden und Umkehren ----------
+
+/**
+ * Wendet Operationen der Reihe nach auf eine tiefe Kopie an. Die Eingabe bleibt unverändert.
+ * Angewendete Operationen tragen den alten Zustand (alt, altFehlt, position), damit man sie umkehren kann.
+ * @returns {{daten: object, angewendet: object[]}}
+ */
+export function wendeOpsAn(studio, ops) {
+  const daten = structuredClone(studio);
+  const angewendet = ops.map((op) => {
+    switch (op.op) {
+      case 'set': {
+        const { eltern, schluessel } = elternVon(daten, op.pfad);
+        const fehlt = !vorhanden(eltern, schluessel);
+        const alt = eltern[schluessel];
+        eltern[schluessel] = structuredClone(op.wert);
+        return fehlt
+          ? { op: 'set', pfad: op.pfad, wert: structuredClone(op.wert), altFehlt: true }
+          : { op: 'set', pfad: op.pfad, wert: structuredClone(op.wert), alt: structuredClone(alt) };
+      }
+      case 'unset': {
+        const { eltern, schluessel } = elternVon(daten, op.pfad);
+        if (!vorhanden(eltern, schluessel)) throw new Error(`Pfad nicht vorhanden: ${op.pfad}`);
+        const alt = eltern[schluessel];
+        delete eltern[schluessel];
+        return { op: 'unset', pfad: op.pfad, alt: structuredClone(alt) };
+      }
+      case 'add': {
+        const l = holeListe(daten, op.liste);
+        const position = op.position ?? l.length;
+        if (!Number.isInteger(position) || position < 0 || position > l.length) {
+          throw new Error(`Position nicht vorhanden: ${op.liste} ${position}`);
+        }
+        l.splice(position, 0, structuredClone(op.eintrag));
+        return { op: 'add', liste: op.liste, eintrag: structuredClone(op.eintrag), position };
+      }
+      case 'remove': {
+        const l = holeListe(daten, op.liste);
+        if (!Number.isInteger(op.position) || op.position < 0 || op.position >= l.length) {
+          throw new Error(`Position nicht vorhanden: ${op.liste} ${op.position}`);
+        }
+        const [alt] = l.splice(op.position, 1);
+        return { op: 'remove', liste: op.liste, position: op.position, alt: structuredClone(alt) };
+      }
+      default:
+        throw new Error(`Unbekannte Operation: ${op.op}`);
+    }
+  });
+  return { daten, angewendet };
+}
+
+/** Kehrt angewendete Operationen um (umgekehrte Reihenfolge). */
+export function umkehren(angewendet) {
+  return [...angewendet].reverse().map((op) => {
+    switch (op.op) {
+      case 'set':
+        return op.altFehlt
+          ? { op: 'unset', pfad: op.pfad }
+          : { op: 'set', pfad: op.pfad, wert: structuredClone(op.alt) };
+      case 'unset':
+        return { op: 'set', pfad: op.pfad, wert: structuredClone(op.alt) };
+      case 'add':
+        return { op: 'remove', liste: op.liste, position: op.position };
+      case 'remove':
+        return { op: 'add', liste: op.liste, eintrag: structuredClone(op.alt), position: op.position };
+      default:
+        throw new Error(`Unbekannte Operation: ${op.op}`);
+    }
+  });
+}
+
+// ---------- Beschreiben ----------
+
+const FELDER = {
+  titel: 'Titel', text: 'Text', gueltigAb: 'Gültig ab', gueltigBis: 'Gültig bis', von: 'Von', bis: 'Bis',
+  grund: 'Grund', telefon: 'Telefon', email: 'E-Mail', name: 'Name', km: 'Entfernung (km)', slug: 'Adresse',
+  stil: 'Stil', front: 'Front', arbeitsplatte: 'Arbeitsplatte', wand: 'Wand', alt: 'Bildbeschreibung',
+  beschreibung: 'Beschreibung',
+};
+const LISTEN = { aktionen: 'Aktion', schliesstage: 'Schließzeitraum', nachbarorte: 'Ort', kuechen: 'Küche' };
+
+function datumKurz(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : text;
+}
+
+function wertText(wert) {
+  if (wert == null) return 'nicht gesetzt';
+  if (Array.isArray(wert)) return `${wert[0]}–${wert[1]} Uhr`;
+  return `„${datumKurz(String(wert))}“`;
+}
+
+function eintragName(liste, eintrag) {
+  const kopf = eintrag?.titel ?? eintrag?.name ?? eintrag?.grund;
+  return kopf ? `${LISTEN[liste] ?? 'Eintrag'} „${kopf}“` : (LISTEN[liste] ?? 'Eintrag');
+}
+
+/** Lesbare Bezeichnung eines Pfades, z. B. „Aktion „Winter“ – Titel“. `stand` liefert Namen von Listeneinträgen. */
+export function bezeichnung(pfad, stand) {
+  const t = pfad.split('.');
+  if (t[0] === 'oeffnungszeiten') return `Öffnungszeiten ${TAGNAMEN[t[1]] ?? t[1]}`;
+  if (LISTEN[t[0]] && t.length >= 3) {
+    const eintrag = stand ? holePfad(stand, `${t[0]}.${t[1]}`) : null;
+    return `${eintragName(t[0], eintrag)} – ${FELDER[t[2]] ?? t[2]}`;
+  }
+  if (t[0] === 'seo' && t[1] === 'titel') return 'Seitentitel';
+  if (t[0] === 'hero' && t[1] === 'titel') return 'Überschrift der Startseite';
+  if (t[0] === 'kontakt') return FELDER[t[1]] ?? t[1];
+  return pfad;
+}
+
+/** Ein deutscher Satz zur Operation. `stand` = Daten direkt vor der Operation. */
+export function beschreibe(op, stand) {
+  switch (op.op) {
+    case 'set': {
+      const alt = holePfad(stand, op.pfad);
+      const t = op.pfad.split('.');
+      const name = t[0] === 'oeffnungszeiten' && t.length === 2
+        ? `${TAGNAMEN[t[1]] ?? t[1]}`
+        : bezeichnung(op.pfad, stand);
+      const f = (w) => (t[0] === 'oeffnungszeiten' && w == null ? 'geschlossen' : wertText(w));
+      return `${name}: bisher ${f(alt)}, neu ${f(op.wert)}`;
+    }
+    case 'unset':
+      return `Entfernt: ${bezeichnung(op.pfad, stand)} (bisher ${wertText(holePfad(stand, op.pfad))})`;
+    case 'add':
+      return `Neu: ${eintragName(op.liste, op.eintrag)}`;
+    case 'remove': {
+      const eintrag = op.alt ?? holePfad(stand, op.liste)?.[op.position];
+      return `Entfernt: ${eintragName(op.liste, eintrag)}`;
+    }
+    default:
+      return `Unbekannte Änderung (${op.op})`;
+  }
+}
+
+/** Beschreibt alle Operationen; jede gegen den Stand direkt vor ihr. */
+export function beschreibeAlle(ops, studio) {
+  const zeilen = [];
+  let stand = studio;
+  for (const op of ops) {
+    zeilen.push(beschreibe(op, stand));
+    stand = wendeOpsAn(stand, [op]).daten;
+  }
+  return zeilen;
+}

@@ -4,34 +4,12 @@
 
 import { esc } from './render.js';
 import { parseDatum, isoDatum, tagPlusN } from './zeit.js';
+import { holePfad, TAGNAMEN } from './aenderung.js';
 
-const TAGE = [
-  ['mo', 'Montag'], ['di', 'Dienstag'], ['mi', 'Mittwoch'], ['do', 'Donnerstag'],
-  ['fr', 'Freitag'], ['sa', 'Samstag'], ['so', 'Sonntag'],
-];
+const TAGE = Object.entries(TAGNAMEN);
 const STILE = { grifflos: 'Grifflos', landhaus: 'Landhaus', insel: 'Insel' };
 
-/** Welcher Teil der Website ändert sich bei welchem Feld? (Beschriftung für die Meldung, Abschnitt zum Aufblitzen) */
-const BEREICHE = {
-  seo: { name: 'Seitentitel', abschnitte: [] },
-  hero: { name: 'Hero-Text', abschnitte: ['hero-titel'] },
-  kontakt: { name: 'Kontaktdaten', abschnitte: ['besuch'] },
-  oeffnungszeiten: { name: 'Öffnungszeiten', abschnitte: ['besuch'] },
-  aktionen: { name: 'Aktionen', abschnitte: ['aktionen'] },
-  schliesstage: { name: 'Schließtage', abschnitte: ['besuch'] },
-  kuechen: { name: 'Küchenbild', abschnitte: ['kuechen', 'hero-titel'] },
-  nachbarorte: { name: 'Nachbarorte', abschnitte: ['orte'] },
-};
-
-export function bereichFuer(pfad) {
-  return BEREICHE[pfad.split('.')[0]] ?? { name: 'Daten', abschnitte: [] };
-}
-
 // ---------- Pfade ----------
-
-export function holePfad(obj, pfad) {
-  return pfad.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
-}
 
 function setzePfad(obj, pfad, wert) {
   const teile = pfad.split('.');
