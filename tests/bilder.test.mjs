@@ -93,6 +93,13 @@ function webpMasse(buf) {
   throw new Error(`WebP-Art ${art} nicht unterstützt`);
 }
 
+test('alle drei Studios nutzen Fotos in Hero und in jeder Küche', () => {
+  for (const s of studios()) {
+    assert.ok(s.hero.bild, `${s.id}: hero.bild fehlt`);
+    for (const k of s.kuechen) assert.ok(k.bild, `${s.id}/${k.id}: bild fehlt`);
+  }
+});
+
 test('jedes Foto liegt in allen drei Breiten auf der Platte, mit richtigem Maß und Seitenverhältnis', () => {
   for (const f of fotos()) {
     for (const breite of BREITEN) {
@@ -107,7 +114,7 @@ test('jedes Foto liegt in allen drei Breiten auf der Platte, mit richtigem Maß 
   }
 });
 
-test('jede WebP-Datei im Ordner img/ gehört zu einem Foto (keine Waisen)', { skip: 'bis die Daten Fotos nutzen (Task 8)' }, () => {
+test('jede WebP-Datei im Ordner img/ gehört zu einem Foto (keine Waisen)', () => {
   const benutzt = new Set(fotos().flatMap((f) => BREITEN.map((b) => `${f.datei}-${b}.webp`)));
   const ordner = (dir) => readdirSync(new URL(dir, WURZEL), { withFileTypes: true }).flatMap((e) => (
     e.isDirectory() ? ordner(`${dir}${e.name}/`) : e.name.endsWith('.webp') ? [`${dir}${e.name}`] : []));

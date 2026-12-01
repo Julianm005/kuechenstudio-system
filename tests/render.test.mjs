@@ -117,8 +117,14 @@ test('Hinweisleiste: steht in der Insel kopf, vor dem Kopf, und sonst nirgends',
 });
 
 // Phase 7: Fotos in Hero und Galerie
-const mitFotos = () => {
+const ohneFotos = () => {
   const s = elbtal();
+  delete s.hero.bild;
+  for (const k of s.kuechen) delete k.bild;
+  return s;
+};
+const mitFotos = () => {
+  const s = ohneFotos();
   s.hero.bild = { datei: 'img/elbtal/hero', credit: 'Fotografin, Unsplash', alt: 'Helle Küche mit Esstisch' };
   s.kuechen[0].bild = { datei: 'img/elbtal/salbei', credit: 'Fotograf, Unsplash' };
   return s;
@@ -134,7 +140,7 @@ test('Hero mit Foto: img statt svg, kein Farbwähler, eager', () => {
 });
 
 test('Hero ohne Foto: svg und Farbwähler wie bisher', () => {
-  const hero = heroTeil(renderSeite(elbtal(), basis));
+  const hero = heroTeil(renderSeite(ohneFotos(), basis));
   assert.ok(hero.includes('<svg') && hero.includes('class="konfig"') && !hero.includes('<img '), hero);
 });
 

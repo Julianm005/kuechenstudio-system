@@ -18,7 +18,12 @@
   "hero": {
     "titel": "Küchen wie Architektur.",
     "text": "Wir planen Küchen als Teil Ihres Raums: klare Linien, edle Materialien und ein Lichtkonzept, das den Abend inszeniert.",
-    "kueche": "schwarz-grifflos"
+    "kueche": "schwarz-grifflos",
+    "bild": {
+      "datei": "img/atelier/hero",
+      "credit": "KI-generiert (Gemini), kein echtes Foto",
+      "alt": "Tiefschwarze grifflose Küche mit Insel, dunkler Steinplatte, Wand aus dunkler Eiche, Messinghahn und Eichenboden"
+    }
   },
   "vorteile": [
     {
@@ -44,7 +49,11 @@
       "wand": "#17191a",
       "marke": "Leicht",
       "beschreibung": "Mattschwarze Fronten mit Natursteinplatte: reduziert, ruhig und besonders hochwertig.",
-      "alt": "Grifflose Küche mit mattschwarzen Fronten, heller Natursteinplatte und Hochschrank mit Backofen"
+      "alt": "Grifflose Küche in Mattschwarz in L-Form mit dunkler Arbeitsplatte, Dunstabzug und Holzboden",
+      "bild": {
+        "datei": "img/atelier/tiefschwarz",
+        "credit": "Sven Brandsma, Unsplash"
+      }
     },
     {
       "id": "anthrazit-insel",
@@ -54,19 +63,27 @@
       "arbeitsplatte": "#d6d0c4",
       "wand": "#222527",
       "marke": "Leicht",
-      "beschreibung": "Anthrazitfarbene Küchenzeile mit frei stehender Insel und drei Pendelleuchten.",
-      "alt": "Anthrazitfarbene Küche mit frei stehender Insel, heller Arbeitsplatte, drei Pendelleuchten und Barhockern"
+      "beschreibung": "Küche in Anthrazit mit Insel aus schwarzem Marmor und schlanken Pendelleuchten.",
+      "alt": "Anthrazitfarbene Küche mit Insel aus schwarzem Marmor mit heller Maserung und schwarzen Pendelleuchten",
+      "bild": {
+        "datei": "img/atelier/anthrazit",
+        "credit": "Monaz Hastam, Unsplash"
+      }
     },
     {
       "id": "bronze-grifflos",
-      "titel": "Grifflos in Bronze",
+      "titel": "Grifflos in dunkler Eiche",
       "stil": "grifflos",
       "front": "#6b5a48",
       "arbeitsplatte": "#cfc7b8",
       "wand": "#2a2623",
       "marke": "Schüller",
-      "beschreibung": "Warme Bronzetöne und eine helle Arbeitsplatte schaffen einen Raum, in dem man gern bleibt.",
-      "alt": "Grifflose Küche mit bronzefarbenen Fronten, heller Arbeitsplatte und dunkler Wand"
+      "beschreibung": "Dunkle Eichenfronten, helle Marmorrückwand und schwarze Armaturen schaffen einen Raum, in dem man gern bleibt.",
+      "alt": "Küche mit Fronten in dunkler Eiche, heller Marmorrückwand, schwarzem Hahn und beleuchteten Glasfächern",
+      "bild": {
+        "datei": "img/atelier/eiche",
+        "credit": "Franco Debartolo, Unsplash"
+      }
     }
   ],
   "marken": ["Leicht", "Schüller", "Gaggenau", "Miele", "Quooker", "Dornbracht"],

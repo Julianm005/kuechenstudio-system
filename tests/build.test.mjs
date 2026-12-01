@@ -138,3 +138,21 @@ test('doppelte Studio-ID bricht ab', async () => {
   const r = await baue({ ziel: join(tmp(), 'aus'), datum: '2026-12-01', studios: [studio('kuechenwerk-elbtal'), studio('kuechenwerk-elbtal')] });
   assert.ok(r.fehler.some((f) => f.includes('doppelt')), r.fehler.join('\n'));
 });
+
+test('Fotos: Startseite und Ortsseite verweisen auf vorhandene Dateien, Originale fehlen in _site', async () => {
+  const ziel = tmp();
+  await baue({ ziel, datum: '2026-12-01' });
+  for (const id of IDS) {
+    const s = studio(id);
+    const start = readFileSync(join(ziel, id, 'index.html'), 'utf8');
+    assert.ok(start.includes(`src="../${s.hero.bild.datei}-1280.webp"`), `${id}: Hero-Bild auf der Startseite`);
+    assert.ok(start.includes(`srcset="../${s.hero.bild.datei}-640.webp 640w`), id);
+    const ort = readdirSync(join(ziel, id)).find((n) => n.startsWith('kuechenstudio-'));
+    const ortHtml = readFileSync(join(ziel, id, ort, 'index.html'), 'utf8');
+    assert.ok(ortHtml.includes(`src="../../${s.kuechen[0].bild.datei}-1280.webp"`), `${id}: Küchenbild auf der Ortsseite`);
+    for (const b of [s.hero.bild, ...s.kuechen.map((k) => k.bild)]) {
+      for (const breite of [640, 1280, 2000]) assert.ok(existsSync(join(ziel, `${b.datei}-${breite}.webp`)), `${b.datei}-${breite}.webp fehlt in _site`);
+    }
+  }
+  assert.ok(!existsSync(join(ziel, 'bilder-quellen')));
+});
