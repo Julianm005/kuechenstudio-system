@@ -122,3 +122,17 @@ test('unbekanntes Feld in bild wird abgelehnt', () => {
   d.kuechen[0].bild.url = 'x';
   assert.ok(validiere(d, schema).some((z) => z.includes('kuechen[0].bild')));
 });
+
+test('bundesland SN ist gültig, BY nicht, fehlendes Feld bleibt gültig', () => {
+  const d = elbtal();
+  d.bundesland = 'SN';
+  assert.deepEqual(validiere(d, schema), []);
+  d.bundesland = 'BY';
+  assert.ok(validiere(d, schema).some((z) => z.includes('bundesland')));
+  delete d.bundesland;
+  assert.deepEqual(validiere(d, schema), []);
+});
+
+test('alle mitgelieferten Studios haben bundesland SN', () => {
+  for (const id of IDS) assert.equal(lies(`../data/${id}.json`).bundesland, 'SN', id);
+});

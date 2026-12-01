@@ -3,7 +3,7 @@
 // im Schema nicht gibt, kann der Chat nie anfassen. Dazu kommen Bereiche, die bewusst das Team pflegt.
 
 /** Bereiche, die der Chat nicht ändert (Antwort: „Das macht das Noonu-Team“). */
-export const TEAM_BEREICHE = ['id', 'theme', 'akzent', 'seo', 'hero', 'vorteile', 'stimmen'];
+export const TEAM_BEREICHE = ['id', 'theme', 'akzent', 'bundesland', 'seo', 'hero', 'vorteile', 'stimmen'];
 
 /** Schema-Knoten zu einem Pfad („team.1.rolle“) oder null, wenn der Pfad im Schema nicht vorkommt. */
 function knotenFuer(schema, pfad) {

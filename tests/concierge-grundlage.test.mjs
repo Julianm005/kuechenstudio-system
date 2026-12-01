@@ -33,6 +33,7 @@ test('erlaubtImChat: Team-Bereiche und erfundene Pfade gesperrt', () => {
     { op: 'set', pfad: 'seo.titel', wert: 'x' },
     { op: 'add', liste: 'stimmen', eintrag: {} },
     { op: 'set', pfad: 'akzent', wert: '#000000' },
+    { op: 'set', pfad: 'bundesland', wert: 'SN' },
     { op: 'set', pfad: 'kontakt.fax', wert: '1' },
     { op: 'remove', liste: 'kuechen', position: 0 },
     { op: 'set', pfad: 'kuechen.0.front', wert: '#000000' },
