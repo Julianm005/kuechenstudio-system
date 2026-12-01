@@ -34,6 +34,7 @@ data/<studio>.json ──► js/render.js ──► HTML-Bausteine ──► css
 - **Design-Layer:** `base.css` benutzt ausschließlich CSS-Variablen. Jedes Theme (`modern`, `landhaus`, `atelier`) setzt nur diese Variablen plus wenige gezielte Überschreibungen. Die Studio-Farbe aus dem JSON gilt nur im Standard-Design des Studios, damit fremde Kombinationen lesbar bleiben.
 - **Bilder:** Hero und Küchenkarten zeigen Fotos (`hero.bild`, `kuechen[].bild` im JSON: Pfad ohne Breite und Endung, Urheber, beim Hero der Alt-Text). Aus jedem Original entstehen einmalig lokal (`werkzeuge/bilder.py`) drei WebP-Dateien (640, 1280, 2000 Pixel breit); das Markup bekommt `srcset`, `sizes`, `width` und `height`, der Hero lädt sofort (`fetchpriority="high"`), die übrigen Bilder verzögert. Hat ein Eintrag kein Foto, springt das SVG ein (`js/kitchen-art.js`, aus den Farbwerten im JSON, Stile *grifflos*, *landhaus*, *insel*); nur dort gibt es den Farbwähler „Probieren Sie es aus“. Der Alt-Text steht bei Küchen in `alt`, beim Hero in `hero.bild.alt`; Qualitäts-Check 5 prüft beides.
 - **Responsiv:** über CSS Container Queries statt Media Queries. Deshalb stimmt das Mobil-Layout auch in der Handy-Vorschau und in „Alle Studios“, ganz ohne iframes.
+- **Änderungen und Concierge:** Nichts geht live, ohne geprüft und freigegeben zu sein. Eingaben im Editor und Wünsche im Chat landen als Entwurf (Operationen auf der JSON-Struktur), werden gegen Schema und Qualitäts-Check geprüft, als Vorher/Nachher gezeigt und erst mit „Freigeben“ übernommen; jede Freigabe steht im Verlauf und lässt sich zurücknehmen. Der Concierge arbeitet mit Regeln statt mit einem Sprachmodell und erzeugt nur solche Entwürfe. In der Demo bleibt das im Browser (`localStorage`); die Dateien in `data/` schreibt sie nie.
 
 ## Die Probleme aus der Marktstudie und wie die Demo sie löst
 
@@ -136,7 +137,7 @@ js/suche.js           „So sieht die Suche dich“
 js/kitchen-art.js     SVG-Küchen aus Farbwerten
 js/jsonld.js          schema.org-Daten
 js/check.js           Qualitäts-Check
-tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstexte der Leiste, Schema, Zeit, Render, JSON-LD, Build, Änderungsmodell, Verlauf, Editor)
+tests/                22 Testdateien, Aufruf `node --test tests/*.test.mjs` (u. a. Schema, Zeit, Feiertage, Render, JSON-LD, Qualitäts-Check, Design/Kontrast, Build, Änderungsmodell, Verlauf, Editor, Concierge, Bilder)
 ```
 
 ## Ehrliche Grenzen der Demo
