@@ -2,6 +2,7 @@
 // Reine Funktionen: Datum und Design kommen von außen (app.js), hier gibt es kein „new Date()“ ohne Argumente.
 
 import { kuechenSVG } from './kitchen-art.js';
+import { esc } from './text.js';
 import {
   TAG_SCHLUESSEL, parseDatum, tageZwischen, kurzDatum, oeffnungsStatus, schliessHinweis, schliessung,
 } from './zeit.js';
@@ -11,17 +12,13 @@ import { terminAuswahl, ersterTerminTag, fruehesterTag, isoDatum } from './termi
 // können („Alle Studios“), ohne dass IDs doppelt vorkommen. Wird in renderSeite gesetzt.
 let idp = '';
 
+// esc wohnt in text.js; render.js reicht es weiter, weil viele Module es von hier importieren.
+export { esc };
+
 const TAGE = [
   ['mo', 'Montag'], ['di', 'Dienstag'], ['mi', 'Mittwoch'], ['do', 'Donnerstag'],
   ['fr', 'Freitag'], ['sa', 'Samstag'], ['so', 'Sonntag'],
 ];
-
-/** HTML-Sonderzeichen entschärfen (alle Texte aus dem JSON laufen hier durch). */
-export function esc(text) {
-  return String(text).replace(/[&<>"']/g, (z) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]
-  ));
-}
 
 function nochText(tage) {
   if (tage <= 0) return 'nur noch heute';
