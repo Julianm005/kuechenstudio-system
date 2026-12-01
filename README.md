@@ -79,7 +79,7 @@ Dann `http://localhost:8000` öffnen.
 
 1. Eine bestehende Datei aus `data/` kopieren, z. B. `kuechenwerk-elbtal.json` nach `data/mein-studio.json`.
 2. Darin `id` (gleich dem Dateinamen), `name`, `theme` (`modern`, `landhaus` oder `atelier`), `akzent`, Kontakt, Texte, Küchen (Farben und Stil), Team, Aktionen, Öffnungszeiten, Schließtage und Nachbarorte anpassen.
-3. Die ID in `js/app.js` in die Liste `STUDIO_IDS` eintragen.
+3. Die ID in `js/studios.js` in die Liste `STUDIO_IDS` eintragen.
 
 Fertig: Das Studio erscheint in der Auswahl und in „Alle Studios“, bekommt Ortsseiten, schema.org-Daten und einen Qualitäts-Check.
 
@@ -87,11 +87,13 @@ Fertig: Das Studio erscheint in der Auswahl und in „Alle Studios“, bekommt O
 
 ```
 index.html
-data/                 eine JSON-Datei pro Studio
+data/                 eine JSON-Datei pro Studio, dazu studio.schema.json (Form der Daten)
 css/base.css          Layout und Bausteine (nur CSS-Variablen)
 css/themes/           modern.css, landhaus.css, atelier.css
 css/demo.css          Demo-Leiste, Panels, Geräterahmen (getrennt von der Website)
 js/app.js             Laden, Zustand (URL-Hash), Demo-Leiste, Panels
+js/studios.js         Liste der Studios und Themes
+js/schema.js          prüft die Daten gegen das Schema (Browser und Node)
 js/render.js          Website aus JSON rendern
 js/zeit.js            Datum, Öffnungsstatus, Schließtage, Änderungen zwischen zwei Daten
 js/zeitstrahl.js      Balken für den Zeitstrahl
@@ -103,7 +105,7 @@ js/suche.js           „So sieht die Suche dich“
 js/kitchen-art.js     SVG-Küchen aus Farbwerten
 js/jsonld.js          schema.org-Daten
 js/check.js           Qualitäts-Check
-tests/                Tests mit `node --test tests/*.test.mjs` (derzeit: Ankündigungstexte der Leiste)
+tests/                Tests mit `node --test tests/*.test.mjs` (derzeit: Ankündigungstexte der Leiste, Schema-Prüfung)
 ```
 
 ## Ehrliche Grenzen der Demo

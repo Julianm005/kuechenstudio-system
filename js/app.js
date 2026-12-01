@@ -1,6 +1,6 @@
 // Einstiegspunkt: lädt die Studio-Daten, hält den Zustand (URL-Hash + Ansicht + simuliertes Datum),
 // baut die Demo-Leiste und die Seitenpanels.
-// Neues Studio anlegen: JSON-Datei in data/ ablegen und die ID hier eintragen.
+// Neues Studio anlegen: JSON-Datei in data/ ablegen und die ID in js/studios.js eintragen.
 
 import { esc, kontrastVerhaeltnis, renderSeite, seitenAttribute } from './render.js';
 import {
@@ -13,22 +13,12 @@ import { kuechenSVG } from './kitchen-art.js';
 import { passeUeberschriftenAn, beobachteBreite } from './passend.js';
 import { terminAuswahl, langesDatum } from './termin.js';
 import { erzeugeJsonLd, setzeJsonLd } from './jsonld.js';
+import { STUDIO_IDS, THEMES } from './studios.js';
+import { validiere } from './schema.js';
 import { pruefe, STATUS_ZEICHEN } from './check.js';
 import {
   editorHtml, wendeAn, aendereListe, benenneOrt, setzeTagGeoeffnet, bereichFuer, slugFuer,
 } from './editor.js';
-
-export const STUDIO_IDS = [
-  'kuechenwerk-elbtal',
-  'landhaus-moritzburg',
-  'atelier-kochraum',
-];
-
-export const THEMES = {
-  modern: 'Modern',
-  landhaus: 'Landhaus',
-  atelier: 'Atelier',
-};
 
 const ANSICHTEN = { desktop: 'Desktop', handy: 'Handy', alle: 'Alle Studios' };
 
@@ -42,9 +32,26 @@ const alleStudios = document.getElementById('alle-studios');
 const leiste = document.getElementById('demo-leiste');
 const panels = document.getElementById('demo-panels');
 
+let schema; // Versprechen des Schemas, einmal geladen, gilt für alle Studios
+
+/** Lädt ein Studio und prüft die Form gegen data/studio.schema.json. Bei Fehlern kommt eine verständliche Meldung statt halber Seiten. */
 async function ladeStudio(id) {
   const antwort = await fetch(`data/${id}.json`);
   if (!antwort.ok) throw new Error(`Studio „${id}“ konnte nicht geladen werden.`);
+  const daten = await antwort.json();
+  schema ??= ladeSchema(); // Versprechen merken, damit parallele Aufrufe nicht dreimal laden
+  const fehler = validiere(daten, await schema);
+  if (fehler.length) {
+    const meldung = new Error(`Die Daten von „${id}“ sind fehlerhaft:\n${fehler.slice(0, 3).join('\n')}`);
+    meldung.datenfehler = true;
+    throw meldung;
+  }
+  return daten;
+}
+
+async function ladeSchema() {
+  const antwort = await fetch('data/studio.schema.json');
+  if (!antwort.ok) throw new Error('Das Schema der Studiodaten konnte nicht geladen werden.');
   return antwort.json();
 }
 
@@ -1103,6 +1110,9 @@ function zeigeLadefehler(fehler) {
     link.style.color = '#8ab4f8';
     kasten.append('Diese Demo braucht einen kleinen Server. Im Projektordner ', code,
       ' starten und ', url, ' öffnen. Oder die Live-Version: ', link);
+  } else if (fehler?.datenfehler) {
+    kasten.style.whiteSpace = 'pre-line';
+    kasten.textContent = fehler.message;
   } else {
     kasten.textContent = 'Die Studiodaten konnten nicht geladen werden. Bitte Seite neu laden.';
   }
