@@ -112,3 +112,29 @@ test('Sonderzeichen im Studionamen bleiben im HTML und im JSON-LD harmlos', asyn
   assert.ok(!html.includes('A</script>'));
   assert.ok(!html.includes('<b>&"x'));
 });
+
+test('ungültiges Datum bricht ab, statt Invalid Date zu bauen', async () => {
+  const ziel = join(tmp(), 'aus');
+  const r = await baue({ ziel, datum: '01.12.2026' });
+  assert.ok(r.fehler.some((f) => f.includes('Datum')), r.fehler.join('\n'));
+  assert.equal(existsSync(ziel), false);
+});
+
+test('unmögliches Datum (30. Februar) bricht ab', async () => {
+  const r = await baue({ ziel: join(tmp(), 'aus'), datum: '2026-02-30' });
+  assert.ok(r.fehler.some((f) => f.includes('Datum')), r.fehler.join('\n'));
+});
+
+test('doppelter Ortsslug bricht ab, statt eine Ortsseite zu überschreiben', async () => {
+  const ziel = join(tmp(), 'aus');
+  const s = studio('kuechenwerk-elbtal');
+  s.nachbarorte[1].slug = s.nachbarorte[0].slug;
+  const r = await baue({ ziel, datum: '2026-12-01', studios: [s] });
+  assert.ok(r.fehler.some((f) => f.includes('Slug') && f.includes(s.nachbarorte[0].slug)), r.fehler.join('\n'));
+  assert.equal(existsSync(ziel), false);
+});
+
+test('doppelte Studio-ID bricht ab', async () => {
+  const r = await baue({ ziel: join(tmp(), 'aus'), datum: '2026-12-01', studios: [studio('kuechenwerk-elbtal'), studio('kuechenwerk-elbtal')] });
+  assert.ok(r.fehler.some((f) => f.includes('doppelt')), r.fehler.join('\n'));
+});

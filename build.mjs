@@ -74,12 +74,33 @@ function sitemap(adressen, datum) {
  */
 export async function baue({ ziel = '_site', datum, studios } = {}) {
   datum ??= isoDatum(berlinJetzt(new Date()).heute);
-  const schema = lies('data/studio.schema.json');
-  const liste = studios ?? STUDIO_IDS.map((id) => lies(`data/${id}.json`));
-  const heute = parseDatum(datum);
   const fehler = [];
   const warnungen = [];
   const zusammenfassung = [];
+  // Ein kaputtes Datum würde „Invalid Date“ in Seiten, Sitemap und Checks schreiben: lieber vorher abbrechen
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || isoDatum(parseDatum(datum)) !== datum) {
+    return { seiten: [], warnungen, fehler: [`Datum „${datum}“ ist ungültig, erwartet wird ein echter Tag als YYYY-MM-DD.`], zusammenfassung };
+  }
+  const schema = lies('data/studio.schema.json');
+  const liste = studios ?? STUDIO_IDS.map((id) => lies(`data/${id}.json`));
+  const heute = parseDatum(datum);
+
+  // Zuordnung: Dateiname = ID (sonst findet seite.js die Daten nicht), IDs und Ortsslugs eindeutig
+  if (!studios) {
+    STUDIO_IDS.forEach((id, i) => {
+      if (liste[i].id !== id) fehler.push(`data/${id}.json: id „${liste[i].id}“ passt nicht zum Dateinamen.`);
+    });
+  }
+  const ids = new Set();
+  for (const studio of liste) {
+    if (ids.has(studio.id)) fehler.push(`${studio.id}: Studio-ID kommt doppelt vor.`);
+    ids.add(studio.id);
+    const slugs = new Set();
+    for (const ort of studio.nachbarorte ?? []) {
+      if (slugs.has(ort.slug)) fehler.push(`${studio.id}: Slug „${ort.slug}“ kommt bei den Nachbarorten doppelt vor, eine Ortsseite würde die andere überschreiben.`);
+      slugs.add(ort.slug);
+    }
+  }
 
   // 1. Prüfen: erst wenn alles in Ordnung ist, wird geschrieben
   for (const studio of liste) {
