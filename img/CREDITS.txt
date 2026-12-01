@@ -1,0 +1,44 @@
+Bildnachweis
+============
+
+Die Fotos stammen von Unsplash (Ausnahme: atelier/hero, siehe unten) und stehen unter der Unsplash-Lizenz
+(https://unsplash.com/license): kostenlose Nutzung, auch kommerziell, keine
+Genehmigung nötig, Namensnennung nicht Pflicht, wird hier aber gemacht.
+Bearbeitung: auf 3:2 (Hero) oder 4:3 (Galerie) zugeschnitten und als WebP in
+640, 1280 und 2000 Pixel Breite gespeichert (werkzeuge/bilder.py).
+Abruf: 01.12.2026.
+
+Die Menschen und Orte auf den Fotos haben nichts mit den fiktiven Demo-Studios
+zu tun. Die Studios, Namen und Daten bleiben erfunden.
+
+ELBTAL (img/elbtal/)
+--------------------
+hero      Aleksandra Dementeva (https://unsplash.com/@alexphotogram)
+          https://unsplash.com/photos/modern-kitchen-with-light-wood-cabinets-and-a-dining-table-9zfcMAo6m-o
+salbei    Decima Athens, Foto „A kitchen with green cabinets and a gold faucet“
+          https://unsplash.com/photos/a-kitchen-with-green-cabinets-and-a-gold-faucet-e_J73qui2bo
+insel     GoodLifeConstruction (https://unsplash.com/@goodlifeconstruction)
+          https://unsplash.com/photos/modern-kitchen-with-light-wood-cabinets-and-island-Jl5BfxX089Q
+eiche     Alex Tyson, Foto „A large open kitchen with a center island“
+          https://unsplash.com/photos/a-large-open-kitchen-with-a-center-island-LR1C7QZRWJo
+
+MORITZBURG (img/moritzburg/)
+----------------------------
+hero        Clay Banks, Foto „Kitchen with island and autumn view“
+            https://unsplash.com/photos/kitchen-with-island-and-autumn-view-ZTGO2CpU3CA
+cremeweiss  Clay Banks, Foto „Kitchen with cream cabinets and range“
+            https://unsplash.com/photos/kitchen-with-cream-cabinets-and-range-gJOi9vPBIt8
+graublau    Jennie Wilson, Foto „A kitchen with a center island and two stools“
+            https://unsplash.com/photos/a-kitchen-with-a-center-island-and-two-stools-ItvZqtoDjgc
+holzinsel   Clay Banks, Foto „A kitchen with a wooden counter top next to a stove top oven“
+            https://unsplash.com/photos/a-kitchen-with-a-wooden-counter-top-next-to-a-stove-top-oven-FPhpVpwUviA
+
+ATELIER (img/atelier/)
+----------------------
+hero         KI-generiert mit Gemini (Google), kein echtes Foto.
+tiefschwarz  Sven Brandsma, Foto „Modern kitchen with black cabinets“
+             https://unsplash.com/photos/modern-kitchen-with-black-cabinets-3hEGHI4b4gg
+anthrazit    Monaz Hastam, Foto „Modern kitchen with black marble countertops“
+             https://unsplash.com/photos/modern-kitchen-with-black-marble-countertops-lkgWqhHbhwI
+eiche        Franco Debartolo (https://unsplash.com/@francotheshooter)
+             https://unsplash.com/photos/modern-kitchen-with-wood-cabinets-and-marble-backsplash-PkV2k48-N6E

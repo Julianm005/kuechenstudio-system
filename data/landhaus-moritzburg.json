@@ -18,7 +18,12 @@
   "hero": {
     "titel": "Die Küche, in der alle zusammenkommen.",
     "text": "Landhausküchen mit Charakter: gemütlich, langlebig und passgenau vom Tischlermeister eingebaut. Kommen Sie vorbei und fühlen Sie das Holz.",
-    "kueche": "cremeweiss-landhaus"
+    "kueche": "cremeweiss-landhaus",
+    "bild": {
+      "datei": "img/moritzburg/hero",
+      "credit": "Clay Banks, Unsplash",
+      "alt": "Landhausküche mit Spülbecken am Fenster, Hängelampe, Insel mit Hockern und Blick in eine Herbstlandschaft"
+    }
   },
   "vorteile": [
     {
@@ -43,8 +48,12 @@
       "arbeitsplatte": "#8a6a4a",
       "wand": "#f6efe0",
       "marke": "Häcker",
-      "beschreibung": "Kassettentüren in Cremeweiß mit Eichenarbeitsplatte: der Klassiker für gemütliche Wohnküchen.",
-      "alt": "Landhausküche mit cremeweißen Kassettentüren, Eichenarbeitsplatte, offenem Tellerregal und Dunstabzug als Kaminhaube"
+      "beschreibung": "Kassettentüren in Cremeweiß mit heller Steinplatte und Metrofliesen: der Klassiker für gemütliche Wohnküchen.",
+      "alt": "Landhausküche mit cremeweißen Kassettentüren, Metrofliesen, Profiherd mit Dunstabzug und Fenster",
+      "bild": {
+        "datei": "img/moritzburg/cremeweiss",
+        "credit": "Clay Banks, Unsplash"
+      }
     },
     {
       "id": "graublau-landhaus",
@@ -55,18 +64,26 @@
       "wand": "#efe9dc",
       "marke": "Nobilia",
       "beschreibung": "Ein zurückhaltendes Graublau auf Holzdielen: frisch, ruhig und trotzdem warm.",
-      "alt": "Landhausküche mit graublauen Kassettenfronten, heller Arbeitsplatte und Holzdielenboden"
+      "alt": "Küche mit graublauer Kochinsel, zwei Barhockern, Pendelleuchten aus Rattan und Holzdielenboden",
+      "bild": {
+        "datei": "img/moritzburg/graublau",
+        "credit": "Jennie Wilson, Unsplash"
+      }
     },
     {
       "id": "eiche-insel",
-      "titel": "Landhausinsel in Eiche natur",
+      "titel": "Landhausinsel mit Nussbaumplatte",
       "stil": "insel",
       "front": "#b89b72",
       "arbeitsplatte": "#f0ebe1",
       "wand": "#f3ecdd",
       "marke": "Schüller",
-      "beschreibung": "Große Insel in Eiche natur mit Platz für die ganze Familie am Küchentisch.",
-      "alt": "Küche in Eiche natur mit großer Kochinsel, heller Arbeitsplatte, drei Pendelleuchten und Barhockern"
+      "beschreibung": "Weiße Landhausfronten, offene Regale für das Geschirr und eine Insel mit Arbeitsplatte aus dunklem Nussbaumholz.",
+      "alt": "Weiße Landhausküche mit offenen Regalen, Herd und Kochinsel mit dunkler Holzplatte",
+      "bild": {
+        "datei": "img/moritzburg/holzinsel",
+        "credit": "Clay Banks, Unsplash"
+      }
     }
   ],
   "marken": ["Häcker", "Nobilia", "Schüller", "Siemens", "Bosch", "Neff"],

@@ -76,3 +76,49 @@ test('geerbte Objekt-Schlüssel gelten als unbekannte Felder', () => {
   const fehler = validiere(d, schema);
   assert.ok(fehler.some((z) => z.includes('constructor') && z.includes('unbekannt')), fehler.join('\n'));
 });
+
+// Phase 7: Fotos (hero.bild, kuechen[].bild)
+const mitFotos = () => {
+  const d = elbtal();
+  d.hero.bild = { datei: 'img/elbtal/hero', credit: 'Fotografin, Unsplash', alt: 'Helle Küche mit Esstisch' };
+  d.kuechen[0].bild = { datei: 'img/elbtal/salbei', credit: 'Fotograf, Unsplash' };
+  return d;
+};
+
+test('Foto im Hero und in einer Küche ist gültig', () => {
+  assert.deepEqual(validiere(mitFotos(), schema), []);
+});
+
+test('bild ohne credit wird abgelehnt', () => {
+  const d = mitFotos();
+  delete d.kuechen[0].bild.credit;
+  const fehler = validiere(d, schema);
+  assert.ok(fehler.some((z) => z.includes('kuechen[0].bild.credit') && z.includes('Pflichtfeld')), fehler.join('\n'));
+});
+
+test('credit nur aus Leerzeichen wird abgelehnt', () => {
+  const d = mitFotos();
+  d.kuechen[0].bild.credit = '   ';
+  assert.ok(validiere(d, schema).some((z) => z.includes('kuechen[0].bild.credit')));
+});
+
+test('hero.bild ohne alt wird abgelehnt', () => {
+  const d = mitFotos();
+  delete d.hero.bild.alt;
+  const fehler = validiere(d, schema);
+  assert.ok(fehler.some((z) => z.includes('hero.bild.alt') && z.includes('Pflichtfeld')), fehler.join('\n'));
+});
+
+test('datei mit .., Endung oder Protokoll wird abgelehnt', () => {
+  for (const datei of ['img/../geheim', 'img/elbtal/hero.webp', 'https://example.test/hero', '/img/elbtal/hero', 'bilder/elbtal/hero']) {
+    const d = mitFotos();
+    d.kuechen[0].bild.datei = datei;
+    assert.ok(validiere(d, schema).some((z) => z.includes('kuechen[0].bild.datei')), datei);
+  }
+});
+
+test('unbekanntes Feld in bild wird abgelehnt', () => {
+  const d = mitFotos();
+  d.kuechen[0].bild.url = 'x';
+  assert.ok(validiere(d, schema).some((z) => z.includes('kuechen[0].bild')));
+});

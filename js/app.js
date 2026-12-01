@@ -11,6 +11,7 @@ import { zeigeMeldungen } from './meldungen.js';
 import { sucheVorschauHtml } from './suche.js';
 import { passeUeberschriftenAn, beobachteBreite } from './passend.js';
 import { verbindeWebsite } from './website.js';
+import { entferneFotos } from './bild.js';
 import { erzeugeJsonLd, setzeJsonLd } from './jsonld.js';
 import { STUDIO_IDS, THEMES } from './studios.js';
 import { validiere } from './schema.js';
@@ -1336,7 +1337,8 @@ buehne.addEventListener('click', (ereignis) => {
 // ---------- Neues Studio ----------
 
 function erzeugeStudio({ name, ort, theme, akzent }) {
-  const vorlage = structuredClone(originale.get('kuechenwerk-elbtal') ?? [...originale.values()][0]);
+  // Ohne Fotos: Das neue Studio hat keine eigenen Bilder, also zeigt es SVG mit Farbwähler.
+  const vorlage = entferneFotos(structuredClone(originale.get('kuechenwerk-elbtal') ?? [...originale.values()][0]));
   const id = slugFuer(name, [...studios.keys()]);
   Object.assign(vorlage, { id, name, theme, akzent });
   vorlage.kontakt = {

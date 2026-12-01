@@ -75,12 +75,18 @@ function pruefeJahreszahlen(studio, datum) {
 }
 
 function pruefeAltTexte(studio) {
-  const titel = 'Alle Küchenbilder haben Alt-Texte';
-  const fehlen = studio.kuechen.filter((k) => !k.alt || !k.alt.trim());
-  const ersteFehlende = studio.kuechen.findIndex((k) => !k.alt || !k.alt.trim());
+  const titel = 'Alle Bilder haben Alt-Texte';
+  const leer = (text) => !text || !text.trim();
+  const fotoHeroOhneAlt = studio.hero.bild && leer(studio.hero.bild.alt);
+  const fehlen = studio.kuechen.filter((k) => leer(k.alt));
+  const ersteFehlende = studio.kuechen.findIndex((k) => leer(k.alt));
+  const anzahl = studio.kuechen.length + (studio.hero.bild ? 1 : 0);
+  if (fotoHeroOhneAlt) {
+    return ergebnis('alt', titel, 'fehler', `Das Hero-Foto hat keinen Alt-Text (${fehlen.length + 1} von ${anzahl} Bildern ohne Beschreibung).`, 'hero.bild.alt');
+  }
   return fehlen.length
-    ? ergebnis('alt', titel, 'fehler', `${fehlen.length} von ${studio.kuechen.length} Küchenbildern ohne Alt-Text (zum Beispiel „${fehlen[0].titel}“).`, `kuechen.${ersteFehlende}.alt`)
-    : ergebnis('alt', titel, 'ok', `Alle ${studio.kuechen.length} Küchenbilder sind für Screenreader beschrieben.`);
+    ? ergebnis('alt', titel, 'fehler', `${fehlen.length} von ${anzahl} Bildern ohne Alt-Text (zum Beispiel „${fehlen[0].titel}“).`, `kuechen.${ersteFehlende}.alt`)
+    : ergebnis('alt', titel, 'ok', `Alle ${anzahl} Bilder sind für Screenreader beschrieben.`);
 }
 
 function pruefeOeffnungszeiten(studio) {

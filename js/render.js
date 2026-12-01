@@ -2,6 +2,8 @@
 // Reine Funktionen: Datum und Design kommen von außen (app.js), hier gibt es kein „new Date()“ ohne Argumente.
 
 import { kuechenSVG } from './kitchen-art.js';
+import { esc } from './text.js';
+import { bildHtml } from './bild.js';
 import {
   TAG_SCHLUESSEL, parseDatum, tageZwischen, kurzDatum, oeffnungsStatus, schliessHinweis, schliessung,
 } from './zeit.js';
@@ -11,17 +13,13 @@ import { terminAuswahl, ersterTerminTag, fruehesterTag, isoDatum } from './termi
 // können („Alle Studios“), ohne dass IDs doppelt vorkommen. Wird in renderSeite gesetzt.
 let idp = '';
 
+// esc wohnt in text.js; render.js reicht es weiter, weil viele Module es von hier importieren.
+export { esc };
+
 const TAGE = [
   ['mo', 'Montag'], ['di', 'Dienstag'], ['mi', 'Mittwoch'], ['do', 'Donnerstag'],
   ['fr', 'Freitag'], ['sa', 'Samstag'], ['so', 'Sonntag'],
 ];
-
-/** HTML-Sonderzeichen entschärfen (alle Texte aus dem JSON laufen hier durch). */
-export function esc(text) {
-  return String(text).replace(/[&<>"']/g, (z) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]
-  ));
-}
 
 function nochText(tage) {
   if (tage <= 0) return 'nur noch heute';
@@ -97,6 +95,7 @@ export function hashRouten(studio, theme) {
     ort: (slug) => `${start}/ort/${slug}`,
     anker: (id) => `href="${start}" data-scroll="${id}"`,
     demo: null,
+    wurzel: '',
   };
 }
 
@@ -108,6 +107,7 @@ export function pfadRouten(tiefe) {
     ort: (slug) => `${hoch}kuechenstudio-${slug}/`,
     anker: (id) => `href="#${id}"`,
     demo: `${tiefe ? '../../' : '../'}index.html`,
+    wurzel: tiefe ? '../../' : '../',
   };
 }
 
@@ -176,13 +176,15 @@ function hero(studio, routen, tel, ort) {
         </div>
       </div>
       <div class="hero-bild">
-        ${kuechenSVG(kueche)}
+        ${studio.hero.bild
+    ? bildHtml({ bild: studio.hero.bild, alt: studio.hero.bild.alt, rolle: 'hero', wurzel: routen.wurzel })
+    : `${kuechenSVG(kueche)}
         <div class="konfig" data-studio="${esc(studio.id)}" data-kueche="${esc(kueche.id)}" role="group" aria-label="Küche anpassen">
           <span class="konfig-titel">Probieren Sie es aus:</span>
           <label>Front <input type="color" data-farbe="front" value="${esc(kueche.front)}"></label>
           <label>Arbeitsplatte <input type="color" data-farbe="arbeitsplatte" value="${esc(kueche.arbeitsplatte)}"></label>
           <label>Wand <input type="color" data-farbe="wand" value="${esc(kueche.wand)}"></label>
-        </div>
+        </div>`}
       </div>
     </div>
   </section>`;
@@ -245,7 +247,7 @@ function vorteile(studio) {
   </section>`;
 }
 
-function galerie(studio) {
+function galerie(studio, routen) {
   return `
   <section class="sektion" id="${idp}kuechen" tabindex="-1" aria-labelledby="${idp}kuechen-titel">
     <div class="inhalt">
@@ -253,7 +255,7 @@ function galerie(studio) {
       <div class="raster raster-kuechen">
         ${studio.kuechen.map((k) => `
         <article class="karte kueche" data-kueche="${esc(k.id)}">
-          <div class="kueche-bild">${kuechenSVG(k)}</div>
+          <div class="kueche-bild">${k.bild ? bildHtml({ bild: k.bild, alt: k.alt, rolle: 'galerie', wurzel: routen.wurzel }) : kuechenSVG(k)}</div>
           <div class="karte-text">
             <h3>${esc(k.titel)}</h3>
             <p class="marke">${esc(k.marke)}</p>
@@ -512,7 +514,7 @@ export function renderSeite(studio, optionen) {
     ortAnfahrt(ort),
     insel('aktionen', INSELN.aktionen(k)),
     vorteile(studio),
-    galerie(studio),
+    galerie(studio, routen),
     marken(studio),
     team(studio),
     stimmen(studio),

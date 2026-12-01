@@ -18,7 +18,12 @@
   "hero": {
     "titel": "Ihre neue Küche. Geplant in Meißen, gebaut für Ihren Alltag.",
     "text": "Wir hören zu, messen genau aus und planen mit Ihnen eine Küche, die zu Ihrem Zuhause passt. Von der ersten Skizze bis zum letzten Handgriff aus einer Hand.",
-    "kueche": "salbei-grifflos"
+    "kueche": "salbei-grifflos",
+    "bild": {
+      "datei": "img/elbtal/hero",
+      "credit": "Aleksandra Dementeva, Unsplash",
+      "alt": "Helle Küche mit Fronten in heller Eiche, Esstisch mit dunklem Sockel und grauen Stühlen"
+    }
   },
   "vorteile": [
     {
@@ -37,36 +42,48 @@
   "kuechen": [
     {
       "id": "salbei-grifflos",
-      "titel": "Grifflos in Salbeigrün",
+      "titel": "Küche in Salbeigrün mit Messing",
       "stil": "grifflos",
       "front": "#8aa595",
       "arbeitsplatte": "#e9e4da",
       "wand": "#f3f1ec",
       "marke": "Nobilia",
-      "beschreibung": "Ruhige Fronten ohne Griffe, helle Arbeitsplatte und viel Stauraum in breiten Schubladen.",
-      "alt": "Grifflose Küche mit salbeigrünen Fronten, heller Arbeitsplatte und Hochschrank mit Backofen"
+      "beschreibung": "Kassettenfronten in ruhigem Salbeigrün, helle Steinplatte und warme Messingarmaturen unter dem Fenster.",
+      "alt": "Küche mit salbeigrünen Kassettenfronten, heller Steinplatte, Messinghahn und Fenster über der Spüle",
+      "bild": {
+        "datei": "img/elbtal/salbei",
+        "credit": "Decima Athens, Unsplash"
+      }
     },
     {
       "id": "weiss-insel",
-      "titel": "Kochinsel in Weiß und Stein",
+      "titel": "Kochinsel in heller Eiche und Schwarz",
       "stil": "insel",
       "front": "#f1f1ee",
       "arbeitsplatte": "#5b5f62",
       "wand": "#e6e8ea",
       "marke": "Schüller",
-      "beschreibung": "Küche mit großer Insel als Mittelpunkt: zum Kochen, Essen und Zusammensein.",
-      "alt": "Weiße Küchenzeile an der Wand mit großer Kochinsel, dunkler Steinarbeitsplatte und drei Pendelleuchten"
+      "beschreibung": "Küche mit großer Insel als Mittelpunkt: Fronten in heller Eiche, Messinggriffe und eine schwarze Steinplatte, zum Kochen, Essen und Zusammensein.",
+      "alt": "Offene Küche mit Fronten in heller Eiche, Messinggriffen, Kochinsel mit schwarzer Platte und Kristallleuchter",
+      "bild": {
+        "datei": "img/elbtal/insel",
+        "credit": "GoodLifeConstruction, Unsplash"
+      }
     },
     {
       "id": "eiche-landhaus",
-      "titel": "Landhausstil in heller Eiche",
+      "titel": "Küche in heller Eiche",
       "stil": "landhaus",
       "front": "#c8b592",
       "arbeitsplatte": "#efe9dd",
       "wand": "#f7f3ea",
       "marke": "Häcker",
-      "beschreibung": "Kassettenfronten in heller Eiche, offenes Tellerregal und runde Knöpfe: modern interpretiert.",
-      "alt": "Landhausküche mit Kassettenfronten in heller Eiche, offenem Tellerregal und Dunstabzug als Kaminhaube"
+      "beschreibung": "Offene Küche mit Insel in heller Eiche, schwarzer Arbeitsplatte und viel Platz zum Kochen und Wohnen.",
+      "alt": "Offene Küche mit Kochinsel aus heller Eiche, schwarzer Arbeitsplatte, Holzboden und dunkler Wand",
+      "bild": {
+        "datei": "img/elbtal/eiche",
+        "credit": "Alex Tyson, Unsplash"
+      }
     }
   ],
   "marken": ["Nobilia", "Schüller", "Häcker", "Bosch", "Miele", "Blanco"],
