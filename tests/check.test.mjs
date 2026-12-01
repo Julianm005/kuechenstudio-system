@@ -98,3 +98,9 @@ test('THEME_FARBEN stimmt mit --bg und --surface der Theme-Dateien überein', ()
   assert.deepEqual(Object.keys(THEME_FARBEN).sort(), ['atelier', 'landhaus', 'modern']);
   assert.ok(kontrastVerhaeltnis('#000000', THEME_FARBEN.modern.bg) > 4.5);
 });
+
+test('Platzhalter: Hex-Farbwerte wie #a00000 sind keine Platzhalter', () => {
+  const s = lade('kuechenwerk-elbtal');
+  s.kuechen[0].front = '#a00000';
+  assert.equal(check(s, 'platzhalter').status, 'ok');
+});

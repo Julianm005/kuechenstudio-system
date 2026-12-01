@@ -134,3 +134,10 @@ test('Termine: Betriebsferien behalten ihren Text, normaler Werktag hat Slots', 
   assert.ok(ferien.hinweis.includes('wegen „Betriebsferien“ geschlossen'), ferien.hinweis);
   assert.ok(terminAuswahl(elbtal, parseDatum('2026-12-02'), parseDatum('2026-12-01')).slots.length > 0);
 });
+
+test('aenderungen: Hinweis-Meldung nennt bei Feiertag nicht „30 Tage“', () => {
+  const liste = aenderungen(elbtal, parseDatum('2026-11-03'), parseDatum('2026-11-10'));
+  const hinweis = liste.find((a) => a.icon === '📢');
+  assert.ok(hinweis, JSON.stringify(liste));
+  assert.ok(!hinweis.text.includes('30 Tage'), hinweis.text);
+});

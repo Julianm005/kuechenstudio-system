@@ -93,9 +93,11 @@ function pruefeAltTexte(studio) {
 // Platzhalter, die nie auf eine fertige Seite gehören (ohne Beachtung der Groß-/Kleinschreibung)
 const PLATZHALTER = /\bTODO\b|\bLorem\b|\[[^\]]*ergänzt[^\]]*\]|Musterstra(?:ß|ss)e|(?<!\d)00000(?!\d)/i;
 
+const FARBWERT = /^#[0-9a-f]{6}$/i; // Farben (akzent, Küchenfarben) können „00000“ enthalten
+
 function pruefePlatzhalter(studio) {
   const titel = 'Keine Platzhaltertexte';
-  const treffer = [...alleTexte(studio)].filter(({ text }) => PLATZHALTER.test(text));
+  const treffer = [...alleTexte(studio)].filter(({ text }) => !FARBWERT.test(text) && PLATZHALTER.test(text));
   if (!treffer.length) return ergebnis('platzhalter', titel, 'ok', 'Kein „TODO“, „Lorem“, „[… wird ergänzt]“, „Musterstraße“ oder „00000“ in den Texten.');
   const t = treffer[0];
   const mehr = treffer.length > 1 ? ` (und ${treffer.length - 1} weitere)` : '';

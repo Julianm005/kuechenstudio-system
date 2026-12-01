@@ -210,7 +210,7 @@ export function aenderungen(studio, von, nach) {
       text: `${pauseVor.grund} vorbei: Der Status folgt wieder den normalen Öffnungszeiten.`,
     });
   } else if (!pauseNach && !schliessHinweis(studio, von) && schliessHinweis(studio, nach)) {
-    liste.push({ icon: '📢', text: 'Ein Hinweis auf kommende Schließtage erscheint automatisch (30 Tage vorher).' });
+    liste.push({ icon: '📢', text: 'Ein Hinweis auf kommende Schließtage oder Feiertage erscheint automatisch (30 bzw. 14 Tage vorher).' });
   }
   return liste;
 }
