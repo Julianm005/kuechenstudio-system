@@ -40,7 +40,8 @@ export function korrigiere(text) {
     if (EXAKT.has(wort.toLowerCase())) return wort;
     const f = fold(wort);
     let ziel = FOLD_ZIEL.get(f);
-    if (!ziel && f.length >= 7) ziel = FUZZY.find(([k]) => nah(f, k))?.[1];
+    // Fortsetzungen wie „Ausstellungsküchen“ (Mehrzahl) sind keine Tippfehler von „Ausstellungsküche“.
+    if (!ziel && f.length >= 7) ziel = FUZZY.find(([k]) => nah(f, k) && !f.startsWith(k) && !k.startsWith(f))?.[1];
     if (!ziel) return wort;
     const gross = wort[0] !== wort[0].toLowerCase();
     return gross ? ziel[0].toUpperCase() + ziel.slice(1) : ziel;
