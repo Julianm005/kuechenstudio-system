@@ -80,6 +80,28 @@
         },
         "kueche": {
           "type": "string"
+        },
+        "bild": {
+          "type": "object",
+          "properties": {
+            "datei": {
+              "type": "string",
+              "pattern": "^img/[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$"
+            },
+            "credit": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "alt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "datei",
+            "credit",
+            "alt"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -148,6 +170,24 @@
           },
           "alt": {
             "type": "string"
+          },
+          "bild": {
+            "type": "object",
+            "properties": {
+              "datei": {
+                "type": "string",
+                "pattern": "^img/[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$"
+              },
+              "credit": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "datei",
+              "credit"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
