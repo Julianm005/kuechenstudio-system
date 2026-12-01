@@ -334,13 +334,20 @@
 .hero-lead { max-width: 38rem; color: var(--muted); font-size: var(--text-lead); }
 
 .hero-bild svg,
-.kueche-bild svg {
+.hero-bild img,
+.kueche-bild svg,
+.kueche-bild img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.hero-bild svg { border-radius: var(--radius-gross); }
+/* Fotos: festes Seitenverhältnis (Hero 3:2, Galerie 4:3), passend zu width/height im Markup */
+.hero-bild img { aspect-ratio: 3 / 2; object-fit: cover; }
+.kueche-bild img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+.hero-bild svg,
+.hero-bild img { border-radius: var(--radius-gross); }
 
 /* Aufbau pro Theme über Variablen: --hero-spalten, --hero-bild-order, --hero-text-ausrichtung, --galerie-min */
 .hero-text { text-align: var(--hero-text-ausrichtung, start); }
