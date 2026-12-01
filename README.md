@@ -137,7 +137,7 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 - **Kundenstimmen sind erfunden** und stehen nur als Text auf der Seite. Sie sind absichtlich nicht Teil der schema.org-Daten, denn erfundene Bewertungen in strukturierten Daten wären ein Verstoß gegen die Richtlinien der Suchmaschinen.
 - **Das Terminformular sendet nichts.** Es zeigt nur, wie Öffnungszeiten und Schließtage die Auswahl steuern.
 - **Der Live-Editor speichert nichts.** Änderungen leben im Speicher der Seite, ein Neuladen stellt die Originaldaten wieder her.
-- **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät. Die Lighthouse-Werte unten stammen noch aus der Messung vor den letzten Umbauten an Leiste, Hinweis und Panels und sind nicht neu gemessen.
+- **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät.
 - **Panels überlagern bei wenig Platz.** Unter etwa 1170 px (schmales Panel) bzw. 1430 px (breites Panel) Fensterbreite liegt ein offenes Panel über der Website, statt daneben zu stehen.
 - **Tab-Reihenfolge der Leiste:** Am Desktop folgt sie der Anordnung auf dem Bildschirm (Auswahl, Zeit, Werkzeuge). Auf dem Handy stehen „Steuerung“ und die Auswahl im Quelltext vor „Heute“ und „Zeitraffer“, weil die Zeitsteuerung dort oben sichtbar bleibt und die übrigen Gruppen hinter „Steuerung“ aufklappen.
 - **Der Zeitraffer baut die Seite bei jedem Schritt neu auf.** Das ist auf einem normalen Rechner flüssig, kostet aber pro Schritt einige Millisekunden Layout-Arbeit.
@@ -146,17 +146,21 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 
 - Semantisches HTML, Alt-Texte für alle Küchenbilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
 - Kontraste der Website wurden für alle 3 × 3 Studio-Design-Kombinationen per Skript geprüft (mindestens AA).
-- Lighthouse (gemessen mit PageSpeed Insights auf der Live-Seite, 27.11.2026, Lighthouse 13.6, nach Ergänzung von Zeitstrahl, Editor und Terminformular):
+- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`):
 
-  | | Performance | Accessibility | Best Practices | SEO |
-  |---|---|---|---|---|
-  | Mobil | 99 | 100 | 100 | 100 |
-  | Desktop | 100 | 100 | 100 | 100 |
+  | Seite | Gerät | Performance | Accessibility | Best Practices | SEO |
+  |---|---|---|---|---|---|
+  | Demo | Mobil | 99 | 100 | 100 | 60 |
+  | Demo | Desktop | 100 | 100 | 100 | 60 |
+  | Elbtal-Startseite | Mobil | 100 | 100 | 100 | 63 |
+  | Elbtal-Startseite | Desktop | 100 | 100 | 100 | 63 |
+  | Ortsseite Dresden | Mobil | 99 | 100 | 100 | 63 |
+  | Ortsseite Dresden | Desktop | 99 | 100 | 100 | 63 |
 
-  Hinweis: Diese Werte stammen aus der Messung **vor** `noindex` und dem Vorab-Build. Seitdem sind alle Seiten bewusst `noindex`, das SEO-Audit „is-crawlable“ besteht nicht mehr, SEO liegt also unter 95. Eine Neumessung folgt.
+  Beim SEO-Wert fällt ausschließlich das Audit „Page is blocked from indexing“ (`is-crawlable`) durch, und zwar mit Absicht wegen `noindex` (siehe „Ehrliche Grenzen“). Alle anderen SEO-Prüfungen bestehen.
 
   <!-- TODO: Lighthouse-Screenshot ergänzen -->
-- Bei der ersten Messung lag der Desktop-Wert bei 97, weil die per Skript eingefügte Demo-Leiste die Seite verschob (Layout-Versatz 0,101). Mit einem Overlay-Hinweis und reservierter Leistenhöhe sank er auf 0,025. Seit der Hinweis als eigene Zeile die Seite nach unten schiebt (statt sie zu überdecken), lag er bei 0,058, also weiter im grünen Bereich (unter 0,1). Der Hinweis steht inzwischen unter der Leiste statt in ihr und hat Schnellwahl-Knöpfe bekommen. Dieser Stand ist nicht neu gemessen.
+- Bei der ersten Messung lag der Desktop-Wert bei 97, weil die per Skript eingefügte Demo-Leiste die Seite verschob (Layout-Versatz 0,101). Mit einem Overlay-Hinweis und reservierter Leistenhöhe sank er auf 0,025. Seit der Hinweis als eigene Zeile die Seite nach unten schiebt (statt sie zu überdecken), lag er bei 0,058, also weiter im grünen Bereich (unter 0,1). Der Hinweis steht inzwischen unter der Leiste statt in ihr und hat Schnellwahl-Knöpfe bekommen. Der Layout-Versatz wurde nach den Umbauten nicht einzeln neu erfasst; die Performance-Werte oben liegen mit 99 bis 100 weiter im grünen Bereich.
 
 ## Wie dieses Projekt entstanden ist
 
