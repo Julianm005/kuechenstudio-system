@@ -32,7 +32,7 @@ data/<studio>.json ──► js/render.js ──► HTML-Bausteine ──► css
 - **Inhalt:** Eine JSON-Datei pro Studio (Adresse, Küchen, Team, Aktionen, Öffnungszeiten, Schließtage, Nachbarorte, FAQ).
 - **Bausteine:** `render.js` erzeugt daraus Header, Hero, Aktionen, Vorteile, Galerie, Marken, Team, Öffnungszeiten, FAQ, Nachbarorte und Footer.
 - **Design-Layer:** `base.css` benutzt ausschließlich CSS-Variablen. Jedes Theme (`modern`, `landhaus`, `atelier`) setzt nur diese Variablen plus wenige gezielte Überschreibungen. Die Studio-Farbe aus dem JSON gilt nur im Standard-Design des Studios, damit fremde Kombinationen lesbar bleiben.
-- **Bilder:** Die Küchen-Illustrationen entstehen als SVG aus den Farbwerten im JSON (`js/kitchen-art.js`), in den Stilen *grifflos*, *landhaus* und *insel*. Jedes Bild ist winzig, einzigartig und frei von Urheberrechtsfragen.
+- **Bilder:** Hero und Küchenkarten zeigen Fotos (`hero.bild`, `kuechen[].bild` im JSON: Pfad ohne Breite und Endung, Urheber, beim Hero der Alt-Text). Aus jedem Original entstehen einmalig lokal (`werkzeuge/bilder.py`) drei WebP-Dateien (640, 1280, 2000 Pixel breit); das Markup bekommt `srcset`, `sizes`, `width` und `height`, der Hero lädt sofort (`fetchpriority="high"`), die übrigen Bilder verzögert. Hat ein Eintrag kein Foto, springt das SVG ein (`js/kitchen-art.js`, aus den Farbwerten im JSON, Stile *grifflos*, *landhaus*, *insel*); nur dort gibt es den Farbwähler „Probieren Sie es aus“. Der Alt-Text steht bei Küchen in `alt`, beim Hero in `hero.bild.alt`; Qualitäts-Check 5 prüft beides.
 - **Responsiv:** über CSS Container Queries statt Media Queries. Deshalb stimmt das Mobil-Layout auch in der Handy-Vorschau und in „Alle Studios“, ganz ohne iframes.
 
 ## Die Probleme aus der Marktstudie und wie die Demo sie löst
@@ -108,6 +108,8 @@ index.html
 build.mjs             baut die fertigen Seiten nach _site/ (Schema + Check als Tor)
 .github/workflows/    GitHub Action: Tests, Build, Veröffentlichung, Nachtbau
 data/                 eine JSON-Datei pro Studio, dazu studio.schema.json (Form der Daten)
+img/                  Fotos als WebP (3 Breiten je Foto) und CREDITS.txt (Bildnachweis)
+werkzeuge/            bilder.py und bilder.json: Originale zuschneiden und in WebP umwandeln (nur lokal)
 DESIGN.md             Design-Vorlage: Tokens (Farben, Typo, Abstände, Radien, Schatten) und Bausteinregeln
 css/base.css          Layout und Bausteine (nur Tokens; Standardwerte im Block oben)
 css/themes/           modern.css, landhaus.css, atelier.css
@@ -117,6 +119,7 @@ js/studios.js         Liste der Studios und Themes
 js/seite.js           läuft auf den fertigen Seiten: zeitabhängige Teile mit echtem Datum neu rendern
 js/schema.js          prüft die Daten gegen das Schema (Browser und Node)
 js/render.js          Website aus JSON rendern (Routen und zeitabhängige Inseln)
+js/bild.js            Foto als <img> mit srcset, sizes, width und height
 js/website.js         Verhalten der Website: Sprünge, Farbwähler, Terminformular, Hinweisleiste schließen
 js/zeit.js            Datum, Öffnungsstatus, Schließtage, Änderungen zwischen zwei Daten
 js/zeitstrahl.js      Balken für den Zeitstrahl
@@ -136,6 +139,11 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 
 ## Ehrliche Grenzen der Demo
 
+- **Eines der zwölf Bilder ist kein Foto.** Der Hero des Studios „Atelier Kochraum“ ist mit Gemini erzeugt (KI-generiert, kein echtes Foto); es steht so im Bildnachweis und im Feld `credit`. Auf der Seite selbst steht kein sichtbarer Hinweis neben dem Bild.
+- **Foto und Küchenfarben können sich widersprechen.** Bei Küchen mit Foto sind `front`, `arbeitsplatte` und `wand` nur Ersatz (SVG) und Farbpunkte der Karte; Titel, Beschreibung und Alt-Text wurden an das Foto angepasst, die IDs der Küchen (zum Beispiel `weiss-insel`) nicht. Die Herstellernamen der Karten sind Text und gehören nicht zu den Fotos.
+- **Fotos sind weder im Editor noch im Chat änderbar.** Neue Küchen, die im Chat oder Editor entstehen, haben kein Foto und zeigen das SVG.
+- **Der Farbwähler gibt es nur ohne Foto.** In den drei Demo-Studios erscheint er nicht mehr, weil alle Heroes Fotos haben; ein neues Studio über „+ Studio“ ohne Foto zeigt ihn.
+- **Die Bildwahl (`sizes`) schätzt über die Fensterbreite.** Container Queries gibt es bei `sizes` nicht; im Handyrahmen der Demo auf einem großen Bildschirm lädt der Browser deshalb eine größere Datei als nötig.
 - **Alle Seiten sind `noindex`.** Die Studios sind erfunden; indexierbare Seiten mit Adresse, Telefonnummer und LocalBusiness-Daten könnten als echte Firmen in Suchergebnissen auftauchen. Darum stehen `<meta name="robots" content="noindex">` auf den fertigen Seiten und in der Demo. Folge: Das Lighthouse-Audit „is-crawlable“ fällt bewusst durch, SEO liegt unter 95. Alle übrigen SEO-Prüfungen bestehen. Im echten Betrieb gäbe es kein `noindex`. Die `sitemap.xml` entsteht trotzdem, um das Prinzip zu zeigen.
 - **Ortsseiten sind jetzt echte Seiten, wirken in der Suche aber wegen `noindex` nicht:** Der Build erzeugt sie als eigene HTML-Dateien (`/<studio>/kuechenstudio-<ort>/`). In der Demo leben sie weiter hinter dem `#`. Die Texte je Ort sind kurz; echte Ortsseiten bräuchten mehr eigenen Inhalt.
 - **Der Nachtbau stoppt nach 60 Tagen ohne Aktivität im Repository** (GitHub deaktiviert geplante Workflows). Dann bleibt das HTML im Stand des letzten Builds; mit JavaScript korrigiert `seite.js` die zeitabhängigen Teile weiter, ohne JavaScript wirkt die Seite veraltet.
@@ -149,17 +157,21 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 - **Urheber im Verlauf** ist „Editor“, „Concierge“ oder „Editor und Concierge“, je nachdem, wer den Entwurf gefüllt hat.
 - **Die Hinweisleiste kann auf gebauten Seiten kurz aufblitzen.** Sie steht im fertigen HTML; hat jemand sie in der Sitzung schon geschlossen, blendet `seite.js` sie erst nach dem Laden aus, und die Seite rückt dabei etwas nach oben. Dasselbe passiert, wenn Bautag und echter Tag verschiedene Hinweise ergeben.
 - **Die Hinweisleiste kennt nur Schließzeiten.** Sie zeigt den Text zu aktuellen oder in 30 Tagen beginnenden Schließzeiträumen aus den Daten; ein freier Hinweistext (z. B. für eine Messe) ist im Datenmodell nicht vorgesehen. Geschlossen bleibt sie nur für die Browser-Sitzung (`sessionStorage`).
-- **Das Design ist ein eigener Entwurf nach Mustern, keine Kopie.** Die Küchenbilder sind SVG-Illustrationen aus den Farbwerten; der Look des Entwurfs „Küchenstudio Weimar“ (warm, hell, dunkler Hauptknopf) dient als Stimmung, nicht als 1:1-Vorlage. Echte Fotos fehlen noch.
+- **Das Design ist ein eigener Entwurf nach Mustern, keine Kopie.** Die Küchenbilder sind SVG-Illustrationen aus den Farbwerten; der Look des Entwurfs „Küchenstudio Weimar“ (warm, hell, dunkler Hauptknopf) dient als Stimmung, nicht als 1:1-Vorlage. Die Fotos in Hero und Karten sind echte Fotos (und ein KI-Bild, siehe unten).
 - **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät.
 - **Panels überlagern bei wenig Platz.** Unter etwa 1170 px (schmales Panel) bzw. 1430 px (breites Panel) Fensterbreite liegt ein offenes Panel über der Website, statt daneben zu stehen.
 - **Tab-Reihenfolge der Leiste:** Am Desktop folgt sie der Anordnung auf dem Bildschirm (Auswahl, Zeit, Werkzeuge). Auf dem Handy stehen „Steuerung“ und die Auswahl im Quelltext vor „Heute“ und „Zeitraffer“, weil die Zeitsteuerung dort oben sichtbar bleibt und die übrigen Gruppen hinter „Steuerung“ aufklappen.
 - **Der Zeitraffer baut die Seite bei jedem Schritt neu auf.** Das ist auf einem normalen Rechner flüssig, kostet aber pro Schritt einige Millisekunden Layout-Arbeit.
 
+## Bildnachweis
+
+Fotos von Unsplash (Unsplash-Lizenz: kostenlos, auch kommerziell, ohne Genehmigung; Namensnennung ist nicht Pflicht, wird hier aber gemacht). Zugeschnitten und verkleinert (WebP). Fotografin oder Fotograf, Quelle und Lizenz je Datei: [img/CREDITS.txt](img/CREDITS.txt). Die Menschen und Orte auf den Fotos haben nichts mit den erfundenen Studios zu tun. Ausnahme: Der Hero von „Atelier Kochraum“ ist KI-generiert (Gemini).
+
 ## Qualität
 
-- Semantisches HTML, Alt-Texte für alle Küchenbilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
+- Semantisches HTML, Alt-Texte für alle Bilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
 - Kontraste der Website wurden für alle 3 × 3 Studio-Design-Kombinationen per Skript geprüft (mindestens AA).
-- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen; **vor Phase 6 (Design-Vorlage) gemessen und seitdem nicht neu**, Farben, Kopf und Hinweisleiste haben sich geändert):
+- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen; **vor Phase 6 (Design-Vorlage) und Phase 7 (Fotos) gemessen und seitdem nicht neu**, Farben, Kopf, Hinweisleiste und Bilder haben sich geändert):
 
   | Seite | Gerät | Performance | Accessibility | Best Practices | SEO |
   |---|---|---|---|---|---|
@@ -197,4 +209,4 @@ Nach jedem Schritt habe ich die Seite selbst im Browser geprüft, auf dem Deskto
 
 ## Nicht Teil dieses Projekts
 
-Kein echtes CMS, kein Backend, keine Formulare, die etwas senden, keine echten Fotos, kein Cookie-Banner, kein Tracking. Ein Änderungs-Concierge (Vorschau und Freigabe) ist ein eigenes Projekt.
+Kein echtes CMS, kein Backend, keine Formulare, die etwas senden, kein Cookie-Banner, kein Tracking. Ein Änderungs-Concierge (Vorschau und Freigabe) ist ein eigenes Projekt.

@@ -6,7 +6,7 @@ Alle Studios, Namen und Orte sind erfunden. Referenzen (ein eigener Entwurf und 
 
 ## Haltung
 
-Warm, hell, viel Weißraum, klare serifenlose Systemschrift, ein dunkler Hauptknopf, ein kleiner Farbtupfer für Status und Fokus. Die Seite wirkt ruhig und vertrauenswürdig, die Küchen sind das Bunteste darauf. Keine externen Schriften, keine Bilder aus fremden Quellen; Küchenbilder sind SVG aus den Farbwerten der Studiodatei, bis echte Fotos kommen.
+Warm, hell, viel Weißraum, klare serifenlose Systemschrift, ein dunkler Hauptknopf, ein kleiner Farbtupfer für Status und Fokus. Die Seite wirkt ruhig und vertrauenswürdig, die Küchen sind das Bunteste darauf. Keine externen Schriften, keine Bilder aus fremden Quellen; Küchenbilder sind Fotos (WebP aus dem Ordner `img/`); ohne Foto zeigt die Seite ein SVG aus den Farbwerten der Studiodatei.
 
 Drei Themes teilen sich dieselben Bausteine und Tokens:
 
@@ -113,7 +113,7 @@ Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder 
 
 ### Hero
 
-Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein SVG aus den Küchenfarben; der Farbwähler wirkt nur darauf.
+Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (3:2, `hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler.
 
 ### Karten
 
