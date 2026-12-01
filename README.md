@@ -50,7 +50,7 @@ Grundlage: die Marktstudie von Noonu (Juli 2026, <https://www.noonu.ai/marktstud
 
 ## Die Demo ausprobieren
 
-Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, + Studio). Auf Fenstern ab 1000 px belegt sie höchstens drei Zeilen. Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf.
+Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, Änderungen, + Studio). Auf Fenstern ab 1000 px belegt sie höchstens drei Zeilen. Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf.
 
 Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Knöpfe: **Nächste Änderung** springt auf das Datum, an dem sich auf der Seite als Nächstes etwas ändert, **Daten ansehen** öffnet das JSON, **Neues Studio** das Formular zum Anlegen. Der Hinweis verschwindet nach der ersten Benutzung und kommt nur wieder, wenn der Browser-Speicher gesperrt ist.
 
@@ -58,8 +58,9 @@ Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Kn�
 - **Zeitstrahl und Zeitraffer:** Ein Regler über den Zeitraum aller Aktionen und Schließzeiträume (mit Puffer, derzeit etwa August 2026 bis Februar 2027) mit Balken für Aktionen (blau) und Schließzeiträume (rot). Ziehen oder „Zeitraffer“ drücken, und die Seite altert live: Aktionen verschwinden und erscheinen, der Öffnungsstatus wechselt. Jede Änderung meldet die Demo in Worten („… ist abgelaufen und wurde automatisch ausgeblendet“). Die Zeile „Nächste Änderung“ nennt das nächste Ereignis, in „Alle Studios“ mit Studioname. Weicht das Datum vom echten Heute ab, steht dort zusätzlich, in wie vielen Punkten sich die Seite gegenüber heute unterscheidet („Simuliert 05.01.2027: 2 Änderungen gegenüber heute …“). Eine Aktion, die zwischen heute und dem Datum beginnt und endet, zählt dabei nicht. Die Uhrzeit bleibt die echte. Alternativ das Datumsfeld, z. B. 16.11.2026, 28.12.2026 oder 05.01.2027.
 - **Ansicht:** Desktop, Handy (390 px) oder alle Studios nebeneinander.
 - **Vergleich: typische Website:** Zeigt dasselbe Studio so, wie die Marktstudie typische Seiten beschreibt: abgelaufene Aktion noch sichtbar, kein Live-Status, keine Ortsseiten. Rote Markierungen zählen die Probleme.
-- **Seitenpanels:** Qualitäts-Check, Daten, Live-Editor und „+ Studio“ öffnen als Spalte rechts. Wo neben dem Panel mindestens 720 px für die Website bleiben (ab etwa 1170 px Fensterbreite beim schmalen, ab 1430 px beim breiten Panel), steht es neben der Website und die Seite bricht um. Bei weniger Platz überlagert es die Seite. Mit Escape schließt es.
-- **Live-Editor:** Öffnungszeiten, Aktionen, Schließzeiträume, Küchenfarben und Nachbarorte ändern, und Website, Qualitäts-Check und schema.org-Daten reagieren sofort. Nichts wird gespeichert, „Zurücksetzen“ stellt das Original wieder her, das JSON lässt sich kopieren oder herunterladen.
+- **Seitenpanels:** Qualitäts-Check, Daten, Live-Editor, Änderungen und „+ Studio“ öffnen als Spalte rechts. Wo neben dem Panel mindestens 720 px für die Website bleiben (ab etwa 1170 px Fensterbreite beim schmalen, ab 1430 px beim breiten Panel), steht es neben der Website und die Seite bricht um. Bei weniger Platz überlagert es die Seite. Mit Escape schließt es.
+- **Live-Editor:** Öffnungszeiten, Aktionen, Schließzeiträume, Küchenfarben und Nachbarorte ändern, und Website, Qualitäts-Check und schema.org-Daten reagieren sofort. Der Editor ändert nichts direkt: Seine Eingaben sammeln sich als **Entwurf**. Live ist erst, was im Panel „Änderungen“ freigegeben wird.
+- **Änderungen (Entwurf, Vorschau, Freigabe, Verlauf):** Das Panel listet den Entwurf in Klartext („Samstag (bis): bisher 14:00, neu 15:30“) und prüft ihn, bevor etwas live geht: Schema auf dem Ergebnis, Zusammenhänge (Ende nach Beginn, Titel nicht leer) und der Qualitäts-Check; Fehler sperren „Freigeben“ und nennen den Grund, neue Warnungen werden angezeigt. Die Vorschau lässt sich auf **Vorher** (live), **Nachher** (Entwurf, geänderte Abschnitte sind markiert) oder **Beide** nebeneinander stellen. „Freigeben“ übernimmt den Entwurf und schreibt einen Eintrag in den **Verlauf** (Zeit, Urheber, Änderungen, Qualitäts-Check vorher/nachher). „Rücknehmen“ macht eine freigegebene Änderung als neuen Entwurf rückgängig, aber nur, wenn die Stelle seitdem nicht erneut geändert wurde; sonst ist der Knopf gesperrt und erklärt warum. Die freigegebene Fassung lässt sich als JSON herunterladen oder kopieren, „Auf Ausgangsstand zurücksetzen“ (mit Bestätigung) verwirft alles. Stand und Verlauf der drei mitgelieferten Studios bleiben im Browser (`localStorage`) erhalten; gelingt das Speichern nicht, steht das dauerhaft im Verlauf.
 - **Qualitäts-Check:** 9 Prüfungen mit ✅ in Ordnung, ⚙️ automatisch gelöst, ⚠️ Warnung, ❌ Fehler. Küchenwerk Elbtal erreicht 9/9, Landhausküchen Moritzburg zeigt bewusst zwei Warnungen. Bei jeder Warnung springt „Im Editor beheben“ direkt zum passenden Feld.
 - **Daten (JSON):** das Studio-JSON, das daraus erzeugte JSON-LD und „So sieht die Suche dich“, eine neutrale Vorschau, wie Suchmaschinen Name, Status, Öffnungszeiten und Einzugsgebiet aus den strukturierten Daten lesen.
 - **+ Studio:** Ein neues Studio entsteht aus einer Vorlage in Sekunden. Der Check zeigt danach, was noch fehlt. Hat die gewählte Akzentfarbe als Textfarbe zu wenig Kontrast zum Hintergrund (unter 4,5:1), meldet die Demo das einmal.
@@ -119,13 +120,15 @@ js/zeit.js            Datum, Öffnungsstatus, Schließtage, Änderungen zwischen
 js/zeitstrahl.js      Balken für den Zeitstrahl
 js/passend.js         Überschriften so verkleinern, dass lange Wörter nicht mitten im Wort brechen
 js/meldungen.js       Meldungen der Demo (Live-Region)
-js/editor.js          Live-Editor: Formular, Prüfen, Setzen
+js/editor.js          Live-Editor: Formular, Eingaben in Operationen umwandeln
+js/aenderung.js       Änderungsmodell: Operationen anwenden, umkehren, beschreiben, Entwurf prüfen, Konfliktprüfung
+js/verlauf.js         Stand und Verlauf je Studio im Browser speichern
 js/termin.js          mögliche Beratungstermine
 js/suche.js           „So sieht die Suche dich“
 js/kitchen-art.js     SVG-Küchen aus Farbwerten
 js/jsonld.js          schema.org-Daten
 js/check.js           Qualitäts-Check
-tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstexte der Leiste, Schema, Zeit, Render, JSON-LD, Build)
+tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstexte der Leiste, Schema, Zeit, Render, JSON-LD, Build, Änderungsmodell, Verlauf, Editor)
 ```
 
 ## Ehrliche Grenzen der Demo
@@ -136,7 +139,9 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 - **Der Validator prüft nur eine Teilmenge von JSON Schema** (`type`, `required`, `properties`, `additionalProperties`, `items`, `enum`, `pattern`, `minimum`, `maximum`, `minItems`, `maxItems`). Ein unbekanntes Schlüsselwort im Schema wirft einen Fehler, statt still ignoriert zu werden. Das Schema prüft die Form, der Qualitäts-Check den Inhalt.
 - **Kundenstimmen sind erfunden** und stehen nur als Text auf der Seite. Sie sind absichtlich nicht Teil der schema.org-Daten, denn erfundene Bewertungen in strukturierten Daten wären ein Verstoß gegen die Richtlinien der Suchmaschinen.
 - **Das Terminformular sendet nichts.** Es zeigt nur, wie Öffnungszeiten und Schließtage die Auswahl steuern.
-- **Der Live-Editor speichert nichts.** Änderungen leben im Speicher der Seite, ein Neuladen stellt die Originaldaten wieder her.
+- **Die Freigabe wirkt nur im Browser, und nur in diesem Browser.** In der Demo wirkt die Freigabe im Browser; im echten Betrieb würde daraus ein Commit in `data/`, den die Pipeline prüft und baut. Die Dateien in `data/` schreibt die Demo nie; der Export ist eine heruntergeladene JSON-Datei. Ändern sich die Originaldaten (neuer Build), wird ein gespeicherter Stand verworfen. Neu angelegte Studios („+ Studio“) werden nicht gespeichert, und ein offener Entwurf geht beim Neuladen verloren.
+- **Markierungen der Änderungen sind abschnittsweise,** nicht pro Eintrag; gelöschte Einträge sieht man nur in der Ansicht „Beide“. „Alle Studios“ zeigt nur den freigegebenen Stand. Bei „Beide“ ist die linke Seite (Vorher) nur zum Ansehen.
+- **Urheber im Verlauf ist immer „Editor“.** Einen zweiten Eingang gibt es noch nicht.
 - **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät.
 - **Panels überlagern bei wenig Platz.** Unter etwa 1170 px (schmales Panel) bzw. 1430 px (breites Panel) Fensterbreite liegt ein offenes Panel über der Website, statt daneben zu stehen.
 - **Tab-Reihenfolge der Leiste:** Am Desktop folgt sie der Anordnung auf dem Bildschirm (Auswahl, Zeit, Werkzeuge). Auf dem Handy stehen „Steuerung“ und die Auswahl im Quelltext vor „Heute“ und „Zeitraffer“, weil die Zeitsteuerung dort oben sichtbar bleibt und die übrigen Gruppen hinter „Steuerung“ aufklappen.
