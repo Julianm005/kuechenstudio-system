@@ -52,7 +52,7 @@ body {
 
 /* Der Hinweis steht direkt unter #demo-leiste (nicht in ihr) und scrollt mit der Seite weg. Er schiebt die
    Website nach unten, statt sie zu überdecken, erbt aber die Schrift der Leiste nicht und setzt sie selbst.
-   Nach „Verstanden“ ist er `hidden` (display: none) und nimmt keinen Platz mehr ein. */
+   Nach „Schließen“ ist er `hidden` (display: none) und nimmt keinen Platz mehr ein. */
 .leiste-hinweis,
 .leiste-hinweis *,
 .leiste-hinweis *::before,
@@ -76,7 +76,7 @@ body {
 .leiste-hinweis[hidden] { display: none; }
 .leiste-hinweis p { flex: 1 1 18rem; margin: 0; text-wrap: pretty; }
 
-/* Schnellwahl im Hinweis: dunkle Knöpfe wie in der Leiste, nur „Verstanden“ bleibt hell */
+/* Schnellwahl im Hinweis: dunkle Knöpfe wie in der Leiste */
 .hinweis-wahl { display: flex; flex: none; flex-wrap: wrap; gap: 0.4rem; }
 
 .leiste-hinweis .hinweis-wahl .leiste-knopf {
