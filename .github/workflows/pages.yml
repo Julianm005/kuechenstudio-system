@@ -14,10 +14,6 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   pruefen-und-bauen:
     runs-on: ubuntu-latest
@@ -43,6 +39,11 @@ jobs:
     needs: pruefen-und-bauen
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Nur das Veröffentlichen läuft nacheinander. Auf Workflow-Ebene würde ein Branch-Push einen wartenden
+    # main-Lauf (oder den Nachtbau) aus derselben Gruppe verdrängen.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

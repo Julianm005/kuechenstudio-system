@@ -131,7 +131,7 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 ## Ehrliche Grenzen der Demo
 
 - **Alle Seiten sind `noindex`.** Die Studios sind erfunden; indexierbare Seiten mit Adresse, Telefonnummer und LocalBusiness-Daten könnten als echte Firmen in Suchergebnissen auftauchen. Darum stehen `<meta name="robots" content="noindex">` auf den fertigen Seiten und in der Demo. Folge: Das Lighthouse-Audit „is-crawlable“ fällt bewusst durch, SEO liegt unter 95. Alle übrigen SEO-Prüfungen bestehen. Im echten Betrieb gäbe es kein `noindex`. Die `sitemap.xml` entsteht trotzdem, um das Prinzip zu zeigen.
-- **Ortsseiten sind jetzt echte Seiten, aber ohne Besucher-Wirkung:** Der Build erzeugt sie als eigene HTML-Dateien (`/<studio>/kuechenstudio-<ort>/`). In der Demo leben sie weiter hinter dem `#`. Die Texte je Ort sind kurz; echte Ortsseiten bräuchten mehr eigenen Inhalt.
+- **Ortsseiten sind jetzt echte Seiten, wirken in der Suche aber wegen `noindex` nicht:** Der Build erzeugt sie als eigene HTML-Dateien (`/<studio>/kuechenstudio-<ort>/`). In der Demo leben sie weiter hinter dem `#`. Die Texte je Ort sind kurz; echte Ortsseiten bräuchten mehr eigenen Inhalt.
 - **Der Nachtbau stoppt nach 60 Tagen ohne Aktivität im Repository** (GitHub deaktiviert geplante Workflows). Dann bleibt das HTML im Stand des letzten Builds; mit JavaScript korrigiert `seite.js` die zeitabhängigen Teile weiter, ohne JavaScript wirkt die Seite veraltet.
 - **Der Validator prüft nur eine Teilmenge von JSON Schema** (`type`, `required`, `properties`, `additionalProperties`, `items`, `enum`, `pattern`, `minimum`, `maximum`, `minItems`, `maxItems`). Ein unbekanntes Schlüsselwort im Schema wirft einen Fehler, statt still ignoriert zu werden. Das Schema prüft die Form, der Qualitäts-Check den Inhalt.
 - **Kundenstimmen sind erfunden** und stehen nur als Text auf der Seite. Sie sind absichtlich nicht Teil der schema.org-Daten, denn erfundene Bewertungen in strukturierten Daten wären ein Verstoß gegen die Richtlinien der Suchmaschinen.
@@ -152,6 +152,8 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
   |---|---|---|---|---|
   | Mobil | 99 | 100 | 100 | 100 |
   | Desktop | 100 | 100 | 100 | 100 |
+
+  Hinweis: Diese Werte stammen aus der Messung **vor** `noindex` und dem Vorab-Build. Seitdem sind alle Seiten bewusst `noindex`, das SEO-Audit „is-crawlable“ besteht nicht mehr, SEO liegt also unter 95. Eine Neumessung folgt.
 
   <!-- TODO: Lighthouse-Screenshot ergänzen -->
 - Bei der ersten Messung lag der Desktop-Wert bei 97, weil die per Skript eingefügte Demo-Leiste die Seite verschob (Layout-Versatz 0,101). Mit einem Overlay-Hinweis und reservierter Leistenhöhe sank er auf 0,025. Seit der Hinweis als eigene Zeile die Seite nach unten schiebt (statt sie zu überdecken), lag er bei 0,058, also weiter im grünen Bereich (unter 0,1). Der Hinweis steht inzwischen unter der Leiste statt in ihr und hat Schnellwahl-Knöpfe bekommen. Dieser Stand ist nicht neu gemessen.
