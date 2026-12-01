@@ -31,6 +31,8 @@ Ein Theme setzt mindestens diese zehn Tokens. Alles andere hat einen Standardwer
 | `--accent-contrast` | Text auf Flächen in `--accent` (Nummern, Avatare, Marke „heute“) |
 | `--knopf-bg` | Fläche des Hauptknopfs; Standard `--accent`, in `modern` dunkles Schiefergrau |
 | `--knopf-text` | Text auf dem Hauptknopf; Standard `--accent-contrast` |
+| `--knopf-rand` | Rand des Zweitknopfs (mindestens 3 : 1 zur Fläche); Standard `--text` |
+| `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün |
 | `--status-offen` | Punkt der Status-Pille bei „geöffnet“ |
 | `--status-zu` | Punkt der Status-Pille bei „geschlossen“ |
 | `--flaeche-alt` | abgesetzte Abschnitte (Besuch, Termin); Standard `--surface` |
@@ -101,7 +103,7 @@ Jeder Baustein liest nur Tokens. Ein Theme darf seine Form ändern, ohne Markup 
 
 ### Kopf mit Status-Pille
 
-Name als Wortmarke links, Navigation, Hauptknopf „Beratung vereinbaren“. Der Status („Jetzt geöffnet · bis 18:00“) ist eine Pille: Punkt in `--status-offen` oder `--status-zu`, Text in `--text-klein`, getönte Fläche, `--radius-pille`. Breit steht die Pille in der Navigationszeile, schmal unter dem Namen. Der Status liest immer die echte oder simulierte Zeit und gehört zur Insel `kopf`.
+Name als Wortmarke links, Navigation, Hauptknopf „Beratung vereinbaren“. Der Status („Jetzt geöffnet · bis 18:00“) ist eine Pille: Punkt in `--status-offen` oder `--status-zu`, Text in `--text-klein`, getönte Fläche, `--radius-pille`. Die Pille steht in jeder Breite unter dem Namen (nie in einer schmalen Spalte neben dem Knopf), die Navigation darunter oder, breit, neben dem Namen. Der Status liest immer die echte oder simulierte Zeit und gehört zur Insel `kopf`.
 
 ### Hinweisleiste
 

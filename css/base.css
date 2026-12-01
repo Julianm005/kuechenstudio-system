@@ -11,8 +11,10 @@
   /* Hauptknopf und Status */
   --knopf-bg: var(--accent);
   --knopf-text: var(--accent-contrast);
-  --status-offen: #2e9e62;
+  --pille-bg: var(--bg);
+  --status-offen: #238a52;
   --status-zu: #b4533c;
+  --knopf-rand: var(--text);
 
   /* Flächen: abgesetzte Abschnitte und Fuß */
   --flaeche-alt: var(--surface);
@@ -161,7 +163,7 @@
 .website .btn-zweit {
   background: transparent;
   color: var(--text);
-  border-color: var(--text);
+  border-color: var(--knopf-rand);
 }
 
 .btn-klein { min-height: 2.5rem; padding: 0.4em 1em; font-size: var(--text-mittel); }
@@ -192,14 +194,24 @@
   text-decoration: none;
 }
 
-.kopf-marke { min-width: 0; }
+/* Name, Status und Knopf liegen im selben Raster: Name und Knopf oben, der Status als Pille darunter (nie
+   in der schmalen Spalte neben dem Knopf gequetscht), danach die Navigation. */
+.kopf-marke { display: contents; }
+.kopf-zeile > .btn { grid-column: 2; grid-row: 1; }
 
 .website .status {
   display: flex;
+  width: fit-content;
+  max-width: 100%;
   align-items: center;
   gap: var(--abstand-2);
   margin: var(--abstand-1) 0 0;
-  color: var(--muted);
+  padding: var(--abstand-1) var(--abstand-3);
+  border-radius: var(--radius-pille);
+  grid-column: 1 / -1;
+  grid-row: 2;
+  background: var(--pille-bg);
+  color: var(--text);
   font-family: var(--font-body);
   font-size: var(--text-klein);
   line-height: 1.3;
@@ -217,7 +229,7 @@
 
 .status-offen::before { background: var(--status-offen); }
 
-.hauptnav { grid-column: 1 / -1; grid-row: 2; }
+.hauptnav { grid-column: 1 / -1; grid-row: 3; }
 
 .hauptnav ul {
   display: flex;
@@ -244,6 +256,8 @@
 @container (min-width: 64rem) {
   .kopf-zeile { grid-template-columns: auto 1fr auto; }
   .hauptnav { grid-column: 2; grid-row: 1; justify-self: end; }
+  .kopf-zeile > .btn { grid-column: 3; }
+  .website .status { grid-column: 1; }
 }
 
 /* ---------- Hero ---------- */

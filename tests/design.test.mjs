@@ -126,13 +126,18 @@ const TEXTPAARE = [
   ['--knopf-text', '--knopf-bg'], ['--accent-contrast', '--accent'],
   ['--fuss-text', '--fuss-bg'], ['--fuss-muted', '--fuss-bg'],
 ];
-const FLAECHENPAARE = [['--status-offen', '--surface'], ['--status-zu', '--surface'], ['--accent', '--surface']];
+const TEXTPAARE_PILLE = [['--text', '--pille-bg']];
+// Statuspunkte liegen in der Pille, Zweitknopf-Rand und Akzent auf Seite und Fläche
+const FLAECHENPAARE = [
+  ['--status-offen', '--pille-bg'], ['--status-zu', '--pille-bg'], ['--accent', '--surface'],
+  ['--knopf-rand', '--bg'], ['--knopf-rand', '--surface'],
+];
 
 for (const name of THEMES) {
   test(`Kontrast ${name}: Text 4,5:1, Punkte und Linien 3:1`, () => {
     const t = themeTokens(name);
     const schlecht = [];
-    for (const [a, b] of TEXTPAARE) {
+    for (const [a, b] of [...TEXTPAARE, ...TEXTPAARE_PILLE]) {
       const k = kontrastVerhaeltnis(farbe(t, a), farbe(t, b));
       if (k < 4.5) schlecht.push(`${a} auf ${b}: ${k.toFixed(2)}`);
     }
@@ -161,8 +166,26 @@ test('Studio-Akzent im eigenen Standard-Theme: Linie 3:1, Text auf Akzent 4,5:1'
     const t = themeTokens(studio.theme);
     const flaeche = farbe(t, '--surface');
     assert.ok(kontrastVerhaeltnis(studio.akzent, flaeche) >= 3, `${id}: Akzent auf Fläche`);
+    // Sterne und Beschriftungen setzen den Akzent als Text: gleiche Schwelle wie die Warnung in der Demo
+    for (const grund of ['--bg', '--surface']) {
+      assert.ok(kontrastVerhaeltnis(studio.akzent, farbe(t, grund)) >= 4.5, `${id}: Akzent als Text auf ${grund}`);
+    }
     assert.ok(kontrastVerhaeltnis(studio.akzent, kontrastfarbe(studio.akzent)) >= 4.5, `${id}: Text auf Akzent`);
   }
+});
+
+test('Status-Pille: Regel nutzt Tokens statt fester Farben', () => {
+  const regel = baseCss().match(/\.website \.status \{([^}]*)\}/);
+  assert.ok(regel, 'Regel ".website .status" fehlt');
+  assert.match(regel[1], /var\(--pille-bg\)/);
+  assert.match(regel[1], /var\(--radius-pille\)/);
+  assert.ok(!/#[0-9a-f]{3,8}/i.test(regel[1]));
+});
+
+test('modern: Hauptknopf hat eigene Farbe, folgt nicht dem Akzent', () => {
+  const t = themeTokens('modern');
+  assert.notEqual(t.get('--knopf-bg'), 'var(--accent)');
+  assert.notEqual(farbe(t, '--knopf-bg').toLowerCase(), farbe(t, '--accent').toLowerCase());
 });
 
 test('Demo-Chrome getrennt: demo.css benutzt keines der Website-Tokens', () => {
