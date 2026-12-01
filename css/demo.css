@@ -793,22 +793,7 @@ html:has(#buehne.ansicht-desktop) {
 
 .website .typisch-banner p { margin: 0; }
 
-.website .konfig {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.website .konfig-titel { font-weight: 600; }
-.website .konfig label { display: inline-flex; align-items: center; gap: 0.4rem; }
-/* Farbwähler: Der Browser setzt um das Farbfeld einen Innenabstand und einen eigenen Rand, dadurch sah es
-   aus wie ein Ring um einen Block mit anderen Ecken. Hier füllt die Farbe das ganze Feld, die Ecken
-   gibt der Rahmen vor (overflow: hidden schneidet die Farbfläche passend zu). */
-.website .konfig input[type="color"],
+/* Farbwähler im Editor und im Neu-Formular (die Hero-Variante steht in base.css) */
 .editor-block input[type="color"],
 .neu-formular input[type="color"] {
   appearance: none;
@@ -818,17 +803,12 @@ html:has(#buehne.ansicht-desktop) {
   cursor: pointer;
 }
 
-.website .konfig input[type="color"] { width: 2.75rem; height: 2.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-
-.website .konfig input[type="color"]::-webkit-color-swatch-wrapper,
 .editor-block input[type="color"]::-webkit-color-swatch-wrapper,
 .neu-formular input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 
-.website .konfig input[type="color"]::-webkit-color-swatch,
 .editor-block input[type="color"]::-webkit-color-swatch,
 .neu-formular input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
 
-.website .konfig input[type="color"]::-moz-color-swatch,
 .editor-block input[type="color"]::-moz-color-swatch,
 .neu-formular input[type="color"]::-moz-color-swatch { border: 0; border-radius: 0; }
 

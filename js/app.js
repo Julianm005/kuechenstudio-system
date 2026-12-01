@@ -9,9 +9,8 @@ import {
 import { spurenHtml, tageImBereich } from './zeitstrahl.js';
 import { zeigeMeldungen } from './meldungen.js';
 import { sucheVorschauHtml } from './suche.js';
-import { kuechenSVG } from './kitchen-art.js';
 import { passeUeberschriftenAn, beobachteBreite } from './passend.js';
-import { terminAuswahl, langesDatum } from './termin.js';
+import { verbindeWebsite } from './website.js';
 import { erzeugeJsonLd, setzeJsonLd } from './jsonld.js';
 import { STUDIO_IDS, THEMES } from './studios.js';
 import { validiere } from './schema.js';
@@ -898,27 +897,8 @@ document.addEventListener('keydown', (ereignis) => {
   if (ereignis.key === 'Escape' && offenesPanel) schaltePanel(offenesPanel, false);
 });
 
-// Navigation innerhalb der Seite: scrollt zum Abschnitt, ohne den Hash (= Zustand) zu ändern.
+// „Alle Studios“ ist eine reine Vorschau: Links auf andere Seiten sind dort ohne Wirkung
 buehne.addEventListener('click', (ereignis) => {
-  const link = ereignis.target.closest('[data-scroll]');
-  if (link) {
-    ereignis.preventDefault();
-    const ziel = document.getElementById(link.dataset.scroll);
-    if (!ziel) return;
-    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behaelter = ziel.closest('.website');
-    const scrollt = getComputedStyle(behaelter).overflowY === 'auto';
-    if (scrollt) {
-      // Handy-Rahmen: nur im Rahmen scrollen, nicht die ganze Seite
-      const oben = ziel.getBoundingClientRect().top - behaelter.getBoundingClientRect().top + behaelter.scrollTop;
-      behaelter.scrollTo({ top: oben, behavior: ruhig ? 'auto' : 'smooth' });
-    } else {
-      ziel.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });
-    }
-    ziel.focus({ preventScroll: true });
-    return;
-  }
-  // „Alle Studios“ ist eine reine Vorschau: Links auf andere Seiten sind dort ohne Wirkung
   if (ansicht === 'alle' && ereignis.target.closest('a[href^="#/"]')) ereignis.preventDefault();
 });
 
@@ -967,75 +947,22 @@ panels.addEventListener('submit', (ereignis) => {
 
 // ---------- Konfigurator im Hero und Ansicht „Typische Website“ ----------
 
-buehne.addEventListener('input', (ereignis) => {
-  const eingabe = ereignis.target.closest('.konfig input[data-farbe]');
-  if (!eingabe) return;
-  const konfig = eingabe.closest('.konfig');
-  const studio = studios.get(konfig.dataset.studio);
-  const index = studio.kuechen.findIndex((k) => k.id === konfig.dataset.kueche);
-  const kueche = studio.kuechen[index];
-  kueche[eingabe.dataset.farbe] = eingabe.value;
-  // Nur die Bilder neu zeichnen, damit der Farbwähler nicht verschwindet
-  const wurzel = eingabe.closest('.website');
-  const heroBild = wurzel.querySelector('.hero-bild > svg');
-  if (heroBild) heroBild.outerHTML = kuechenSVG(kueche);
-  const galerieBild = wurzel.querySelector(`.kueche[data-kueche="${CSS.escape(kueche.id)}"] .kueche-bild`);
-  if (galerieBild) galerieBild.innerHTML = kuechenSVG(kueche);
-  const editorFeld = panels.querySelector(`[data-pfad="kuechen.${index}.${eingabe.dataset.farbe}"]`);
-  if (editorFeld) editorFeld.value = eingabe.value;
-  aktualisiereDaten(studio);
+// Verhalten der Website (Sprünge, Farbwähler, Termin): js/website.js, gemeinsam mit den fertigen Seiten.
+// Hier nur, was die Demo zusätzlich braucht: Editor abgleichen, Ansicht neu zeichnen.
+verbindeWebsite(buehne, {
+  studioFuer: (id) => studios.get(id),
+  nachFarbe: (studio, index, feld, wert) => {
+    const editorFeld = panels.querySelector(`[data-pfad="kuechen.${index}.${feld}"]`);
+    if (editorFeld) editorFeld.value = wert;
+    aktualisiereDaten(studio);
+  },
+  nachTerminNeu: () => zeige('datum'),
 });
 
 buehne.addEventListener('click', (ereignis) => {
   if (!ereignis.target.closest('[data-typisch-aus]')) return;
   typisch = false;
   zeige();
-});
-
-// ---------- Terminanfrage (nur Demo) ----------
-
-// Wunschtag geändert: passende Uhrzeiten und Hinweise (Ruhetag, Betriebsferien) neu berechnen
-buehne.addEventListener('change', (ereignis) => {
-  const datumFeld = ereignis.target.closest('.termin-datum');
-  if (!datumFeld) return;
-  const formular = datumFeld.closest('form');
-  const studio = studios.get(formular.dataset.studio);
-  const zeitFeld = formular.querySelector('.termin-zeit');
-  const hinweis = formular.querySelector('.termin-hinweis');
-  if (!datumFeld.value) {
-    zeitFeld.innerHTML = '';
-    hinweis.textContent = 'Bitte einen Wunschtag wählen.';
-    return;
-  }
-  const auswahl = terminAuswahl(studio, parseDatum(datumFeld.value), parseDatum(formular.dataset.heute));
-  zeitFeld.innerHTML = auswahl.slots.map((z) => `<option>${esc(z)} Uhr</option>`).join('');
-  hinweis.textContent = auswahl.hinweis;
-});
-
-// Abschicken: es wird nichts gesendet, die Bestätigung zeigt nur den Ablauf
-buehne.addEventListener('submit', (ereignis) => {
-  const formular = ereignis.target.closest('.termin-formular');
-  if (!formular) return;
-  ereignis.preventDefault();
-  const daten = new FormData(formular);
-  formular.innerHTML = `
-    <div class="termin-danke" role="status" tabindex="-1">
-      <h3>Vielen Dank, ${esc(daten.get('name'))}!</h3>
-      <p>Ihre Anfrage für <strong>${esc(langesDatum(daten.get('tag')))}, ${esc(daten.get('zeit'))}</strong>
-        wäre jetzt bei uns eingegangen. Sie würden eine Bestätigung per E-Mail erhalten.</p>
-      <ul class="termin-zusammenfassung">
-        <li>Beratung: ${esc(daten.get('beratung'))}</li>
-        <li>Thema: ${esc(daten.get('projekt'))}</li>
-        <li>Küche gewünscht: ${esc(daten.get('zeitraum'))}</li>
-      </ul>
-      <p class="klein-hinweis">Demo: Es wurde nichts gesendet oder gespeichert.</p>
-      <button type="button" class="btn btn-zweit" data-termin-neu>Neue Anfrage</button>
-    </div>`;
-  formular.querySelector('.termin-danke').focus();
-});
-
-buehne.addEventListener('click', (ereignis) => {
-  if (ereignis.target.closest('[data-termin-neu]')) zeige('datum');
 });
 
 /** Faktor, mit dem alle Handy-Rahmen nebeneinander auf die Fensterbreite passen. Bei schmalen Fenstern

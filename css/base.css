@@ -537,6 +537,40 @@
 .termin-danke h3 { margin-top: 0; }
 .termin-danke:focus { outline: none; }
 
+/* ---------- Küchen-Konfigurator im Hero ---------- */
+
+.website .konfig {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.website .konfig-titel { font-weight: 600; }
+.website .konfig label { display: inline-flex; align-items: center; gap: 0.4rem; }
+/* Farbwähler: Der Browser setzt um das Farbfeld einen Innenabstand und einen eigenen Rand, dadurch sah es
+   aus wie ein Ring um einen Block mit anderen Ecken. Hier füllt die Farbe das ganze Feld, die Ecken
+   gibt der Rahmen vor (overflow: hidden schneidet die Farbfläche passend zu). */
+.website .konfig input[type="color"] {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  width: 2.75rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.website .konfig input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.website .konfig input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
+.website .konfig input[type="color"]::-moz-color-swatch { border: 0; border-radius: 0; }
+
 /* ---------- Schnellzugriff am Handy ---------- */
 
 .mobilleiste { display: none; }
