@@ -125,7 +125,7 @@ build.mjs             baut die fertigen Seiten nach _site/ (Schema + Check als T
 .github/workflows/    GitHub Action: Tests, Build, Veröffentlichung, Nachtbau
 data/                 eine JSON-Datei pro Studio, dazu studio.schema.json (Form der Daten)
 img/                  Fotos als WebP (3 Breiten je Foto) und CREDITS.txt (Bildnachweis)
-readme-bilder/       Screenshots und GIF für diese README (nicht Teil der Seite)
+readme-bilder/        Screenshots und GIF für diese README (nicht Teil der Seite)
 werkzeuge/            bilder.py und bilder.json: Originale zuschneiden und in WebP umwandeln (nur lokal, braucht Python mit Pillow)
 DESIGN.md             Design-Vorlage: Tokens (Farben, Typo, Abstände, Radien, Schatten) und Bausteinregeln
 css/base.css          Layout und Bausteine (nur Tokens; Standardwerte im Block oben)
