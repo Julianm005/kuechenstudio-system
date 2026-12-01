@@ -126,7 +126,7 @@ const TEXTPAARE = [
   ['--knopf-text', '--knopf-bg'], ['--accent-contrast', '--accent'],
   ['--fuss-text', '--fuss-bg'], ['--fuss-muted', '--fuss-bg'],
 ];
-const TEXTPAARE_PILLE = [['--text', '--pille-bg']];
+const TEXTPAARE_PILLE = [['--text', '--pille-bg'], ['--hinweis-text', '--hinweis-bg']];
 // Statuspunkte liegen in der Pille, Zweitknopf-Rand und Akzent auf Seite und Fläche
 const FLAECHENPAARE = [
   ['--status-offen', '--pille-bg'], ['--status-zu', '--pille-bg'], ['--accent', '--surface'],

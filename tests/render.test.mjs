@@ -70,3 +70,48 @@ test('Sonderzeichen im Namen werden maskiert', () => {
   assert.ok(html.includes('A&lt;b&gt;&amp;'));
 });
 
+
+// ---------- Hinweisleiste oben (Phase 6) ----------
+
+const leiste = (html) => html.match(/<aside class="hinweisleiste"[\s\S]*?<\/aside>/)?.[0] ?? null;
+const kopfInsel = (studio, datum, extra = {}) =>
+  renderInsel('kopf', studio, { ...basis, heute: parseDatum(datum), ...extra });
+
+test('Hinweisleiste: während der Betriebsferien mit Text, Link und Schließen-Knopf', () => {
+  const s = elbtal();
+  const html = leiste(kopfInsel(s, '2026-12-28'));
+  assert.ok(html, 'Leiste fehlt');
+  assert.ok(html.includes('Aktuell geschlossen (Betriebsferien)'));
+  assert.ok(html.includes('data-scroll="kuechenwerk-elbtal-besuch"'), 'Link zu den Öffnungszeiten');
+  assert.ok(html.includes('Öffnungszeiten ansehen'));
+  assert.match(html, /<button type="button" class="hinweisleiste-zu" aria-label="Hinweis schließen">/);
+});
+
+test('Hinweisleiste: Vorlauf von 30 Tagen vor den Betriebsferien', () => {
+  const html = leiste(kopfInsel(elbtal(), '2026-12-01'));
+  assert.ok(html && html.includes('Bitte beachten: Betriebsferien'));
+});
+
+test('Hinweisleiste: ohne Schließzeit in Sicht keine Leiste', () => {
+  assert.equal(leiste(kopfInsel(elbtal(), '2027-03-01')), null);
+});
+
+test('Hinweisleiste: im Modus „Typische Website“ keine Leiste', () => {
+  assert.equal(leiste(kopfInsel(elbtal(), '2026-12-28', { typisch: true })), null);
+});
+
+test('Hinweisleiste: Schlüssel enthält Studio und Text, Sonderzeichen werden maskiert', () => {
+  const s = elbtal();
+  s.schliesstage[0].grund = '<b>Ferien</b> & mehr';
+  const html = leiste(kopfInsel(s, '2026-12-28'));
+  assert.ok(!html.includes('<b>'), 'Grund wurde nicht maskiert');
+  assert.match(html, /data-hinweis="kuechenwerk-elbtal\|[^"]*&lt;b&gt;/);
+});
+
+test('Hinweisleiste: steht in der Insel kopf, vor dem Kopf, und sonst nirgends', () => {
+  const s = elbtal();
+  const seite = renderSeite(s, { ...basis, heute: parseDatum('2026-12-28') });
+  assert.equal((seite.match(/class="hinweisleiste"/g) ?? []).length, 1);
+  const insel = seite.match(/<div class="insel" data-insel="kopf">([\s\S]*?)<header class="kopf">/);
+  assert.ok(insel && insel[1].includes('hinweisleiste'));
+});

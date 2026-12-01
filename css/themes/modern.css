@@ -22,6 +22,10 @@
   /* Status-Pille in sanftem Salbeigrün */
   --pille-bg: #e6eee4;
 
+  /* Hinweisleiste in warmem Sand */
+  --hinweis-bg: #e3d6bd;
+  --hinweis-text: #1b2420;
+
   /* Überschriften: mittleres Gewicht, enge Laufweite, große Seitenüberschrift */
   --head-weight: 600;
   --head-spacing: -0.02em;

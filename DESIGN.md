@@ -31,6 +31,8 @@ Ein Theme setzt mindestens diese zehn Tokens. Alles andere hat einen Standardwer
 | `--accent-contrast` | Text auf Flächen in `--accent` (Nummern, Avatare, Marke „heute“) |
 | `--knopf-bg` | Fläche des Hauptknopfs; Standard `--accent`, in `modern` dunkles Schiefergrau |
 | `--knopf-text` | Text auf dem Hauptknopf; Standard `--accent-contrast` |
+| `--hinweis-bg` | Fläche der Hinweisleiste; Standard `--text` (Leiste in Textfarbe), in `modern` warmer Sand, in `atelier` Gold |
+| `--hinweis-text` | Text auf der Hinweisleiste; Standard `--bg` |
 | `--knopf-rand` | Rand des Zweitknopfs (mindestens 3 : 1 zur Fläche); Standard `--text` |
 | `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün |
 | `--status-offen` | Punkt der Status-Pille bei „geöffnet“ |
@@ -107,7 +109,7 @@ Name als Wortmarke links, Navigation, Hauptknopf „Beratung vereinbaren“. Der
 
 ### Hinweisleiste
 
-Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten, Link zu den Öffnungszeiten und einem Schließen-Knopf. Der Text kommt aus den Daten (Schließtage), nie aus dem HTML. Die Farben dafür legt Aufgabe 5 der Phase 6 fest.
+Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder in den nächsten 30 Tagen), Link zu den Öffnungszeiten und einem Schließen-Knopf. Der Text kommt aus den Daten (Schließtage), nie aus dem HTML; ohne Schließzeit in Sicht gibt es keine Leiste. Fläche `--hinweis-bg`, Text `--hinweis-text`, Fokusring in Textfarbe. Geschlossen bleibt sie für die Sitzung zu (`sessionStorage`), ein neuer Hinweistext erscheint wieder. Der Fokus springt nach dem Schließen zum Namen.
 
 ### Hero
 
