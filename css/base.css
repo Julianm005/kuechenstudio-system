@@ -168,7 +168,7 @@
   border-color: var(--knopf-rand);
 }
 
-.btn-klein { min-height: 2.5rem; padding: 0.4em 1em; font-size: var(--text-mittel); }
+.btn-klein { min-height: 2.5rem; padding: 0.4em 0.85em; font-size: var(--text-mittel); }
 
 .buttons { display: flex; flex-wrap: wrap; gap: var(--abstand-3); }
 
@@ -223,7 +223,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: var(--abstand-2) var(--abstand-4);
+  gap: var(--abstand-2) var(--abstand-3);
   padding-block: var(--abstand-3);
 }
 
@@ -239,6 +239,7 @@
 /* Name, Status und Knopf liegen im selben Raster: Name und Knopf oben, der Status als Pille darunter (nie
    in der schmalen Spalte neben dem Knopf gequetscht), danach die Navigation. */
 .kopf-marke { display: contents; }
+.kopf-zeile > .logo { min-width: 0; } /* lange Namen dürfen umbrechen statt die Zeile zu sprengen */
 .kopf-zeile > .btn { grid-column: 2; grid-row: 1; }
 
 .website .status {
@@ -295,6 +296,14 @@
 
 /* Die einzeilige Navigation neben dem Namen braucht Platz: Landhaus und Atelier (breitere, gesperrte Schrift)
    brechen sie unter etwa 64rem um, deshalb steht sie darunter in einer eigenen Zeile */
+/* Sehr schmal (unter 23rem, z. B. 360 px): ein langer Name in Versalien (Atelier) und der Knopf passen nicht
+   mehr nebeneinander. Dann bekommt der Knopf eine eigene Zeile, damit nichts über den Rand läuft. */
+@container (max-width: 23rem) {
+  .kopf-zeile > .btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .website .status { grid-row: 3; }
+  .hauptnav { grid-row: 4; }
+}
+
 @container (min-width: 64rem) {
   .kopf-zeile { grid-template-columns: auto 1fr auto; }
   .hauptnav { grid-column: 2; grid-row: 1; justify-self: end; }
