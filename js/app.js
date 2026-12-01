@@ -16,14 +16,15 @@ import { STUDIO_IDS, THEMES } from './studios.js';
 import { validiere } from './schema.js';
 import { pruefe, STATUS_ZEICHEN } from './check.js';
 import {
-  editorHtml, wendeAn, aendereListe, benenneOrt, setzeTagGeoeffnet, slugFuer,
+  editorHtml, leseEingabe, opsFuerTag, opsFuerListe, slugFuer,
 } from './editor.js';
-import { bereichFuer } from './aenderung.js';
+import { bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich } from './aenderung.js';
 
 const ANSICHTEN = { desktop: 'Desktop', handy: 'Handy', alle: 'Alle Studios' };
 
-const studios = new Map(); // Arbeitskopien: der Editor verändert diese, die Dateien in data/ bleiben unberührt
+const studios = new Map(); // freigegebener Stand („live“): ändert sich nur durch Freigeben, die Dateien in data/ bleiben unberührt
 const originale = new Map(); // unveränderte Kopien zum Zurücksetzen
+const entwuerfe = new Map(); // Studio → {ops, undoVon}: gesammelte Änderungen, noch nicht freigegeben
 const PANELS = ['check', 'daten', 'editor', 'neu'];
 const buehne = document.getElementById('buehne');
 const website = document.getElementById('website');
@@ -33,6 +34,7 @@ const leiste = document.getElementById('demo-leiste');
 const panels = document.getElementById('demo-panels');
 
 let schema; // Versprechen des Schemas, einmal geladen, gilt für alle Studios
+let schemaObjekt = null; // dasselbe Schema, sobald geladen (für die Prüfung des Entwurfs)
 
 /** Lädt ein Studio und prüft die Form gegen data/studio.schema.json. Bei Fehlern kommt eine verständliche Meldung statt halber Seiten. */
 async function ladeStudio(id) {
@@ -80,16 +82,55 @@ const letzteMeldung = new Map(); // Bereich → Zeitpunkt, damit Meldungen nicht
 const DATEN_TABS = ['studio', 'jsonld', 'suche'];
 let datenTab = 'studio'; // 'studio' | 'jsonld' | 'suche'
 const datenTexte = { studio: '', jsonld: '' };
+let vorschauModus = 'nachher'; // 'vorher' (live) | 'nachher' (Entwurf) | 'beide'
+
+// ---------- Entwurf ----------
+
+const ohneEntwurf = (live) => ({
+  ops: [], daten: live, angewendet: [], funde: [], checks: null, checksVorher: null, gesperrt: true, leer: true,
+});
+const entwurfCache = new Map(); // Studio → {ops, live, tag, stand}: gleicher Entwurf, Stand und Tag brauchen keine neue Prüfung
+
+/**
+ * Geprüfter Entwurf eines Studios gegen den freigegebenen Stand und das simulierte Datum.
+ * leer = keine Operationen oder netto keine Änderung; dann ist daten der freigegebene Stand selbst.
+ */
+function entwurfStand(live) {
+  const entwurf = entwuerfe.get(live.id);
+  if (!entwurf || !entwurf.ops.length) return ohneEntwurf(live);
+  const tag = simuliertesDatum.getTime();
+  const gemerkt = entwurfCache.get(live.id);
+  if (gemerkt && gemerkt.ops === entwurf.ops && gemerkt.live === live && gemerkt.tag === tag) return gemerkt.stand;
+  const ergebnis = pruefeEntwurf(live, entwurf.ops, simuliertesDatum, schemaObjekt);
+  const stand = { ...ergebnis, ops: entwurf.ops, leer: gleich(ergebnis.daten, live) };
+  entwurfCache.set(live.id, { ops: entwurf.ops, live, tag, stand });
+  return stand;
+}
+
+/** Was die Website zeigt: der Entwurf, außer bei „Vorher“ oder ohne Änderung. */
+function angezeigt(live) {
+  const stand = entwurfStand(live);
+  return vorschauModus === 'vorher' || stand.leer ? live : stand.daten;
+}
+
+/** Legt Operationen in den Entwurf des Studios. Eine Eingabe im Editor löst eine offene Rücknahme-Verknüpfung. */
+function legeInEntwurf(live, ops) {
+  let neu = entwuerfe.get(live.id)?.ops ?? [];
+  for (const op of ops) neu = fuegeOpHinzu(live, neu, op);
+  entwuerfe.set(live.id, { ops: neu, undoVon: null });
+}
 
 /**
  * Hash „#/<studio>/<design>“ oder „#/<studio>/<design>/ort/<slug>“ → Zustand.
  * Unbekannte Werte (auch ein unbekannter Ort) fallen auf Standardwerte zurück.
+ * studio = angezeigter Stand (Entwurf oder live je nach Vorschau), live = freigegebener Stand.
  */
 function leseHash() {
   const [studioId, theme, marker, slug] = location.hash.replace(/^#\/?/, '').split('/');
-  const studio = studios.get(studioId) ?? studios.get(STUDIO_IDS[0]);
+  const live = studios.get(studioId) ?? studios.get(STUDIO_IDS[0]);
+  const studio = angezeigt(live);
   const ort = marker === 'ort' ? studio.nachbarorte.find((o) => o.slug === slug) ?? null : null;
-  return { studio, theme: theme in THEMES ? theme : studio.theme, ort };
+  return { studio, live, theme: theme in THEMES ? theme : studio.theme, ort };
 }
 
 function hashFuer(studioId, theme, ortSlug) {
@@ -233,12 +274,7 @@ function baueLeiste() {
         <button type="button" class="panel-zu" data-panel-zu="editor" aria-label="Editor schließen">×</button>
       </div>
       <p class="panel-unter">Ändere ein Feld und sieh sofort, was auf der Website, im Qualitäts-Check und in den
-        schema.org-Daten passiert. Nichts wird gespeichert, „Zurücksetzen“ stellt das Original wieder her.</p>
-      <div class="editor-aktionen">
-        <button type="button" class="panel-kopieren" id="editor-kopieren">JSON kopieren</button>
-        <button type="button" class="panel-kopieren" id="editor-download">JSON herunterladen</button>
-        <button type="button" class="panel-kopieren" id="editor-reset">Zurücksetzen</button>
-      </div>
+        schema.org-Daten passiert. Deine Änderungen sind ein Entwurf: Live geht erst, was du im Panel „Änderungen“ freigibst.</p>
       <div id="editor-inhalt"></div>
     </aside>
     <aside class="panel" id="panel-neu" aria-labelledby="panel-neu-titel" hidden>
@@ -366,9 +402,10 @@ function aktualisiereDaten(studio) {
 
 // ---------- Live-Editor ----------
 
-function baueEditorInhalt(studio) {
-  editorStudioId = studio.id;
-  document.getElementById('editor-inhalt').innerHTML = editorHtml(studio);
+/** Das Formular zeigt immer den Entwurf (Nachher-Stand), auch wenn die Vorschau gerade „Vorher“ zeigt. */
+function baueEditorInhalt(live) {
+  editorStudioId = live.id;
+  document.getElementById('editor-inhalt').innerHTML = editorHtml(entwurfStand(live).daten);
 }
 
 /** Lässt die betroffenen Abschnitte der Website kurz aufblitzen. */
@@ -384,49 +421,53 @@ function blitze(abschnitte, studio) {
 }
 
 /** Nach einer Änderung im Editor: Seite neu zeigen, Bereiche markieren, Meldung ausgeben. */
-function nachAenderung(pfad, studio) {
-  const vorher = letztePunkte.get(studio.id) ?? pruefe(studio, simuliertesDatum).punkte;
+function nachAenderung(pfad, live) {
+  const vorher = letztePunkte.get(live.id) ?? pruefe(angezeigt(live), simuliertesDatum).punkte;
   zeige('datum');
   const bereich = bereichFuer(pfad);
-  blitze(bereich.abschnitte, studio);
+  blitze(bereich.abschnitte, live);
   const meldungen = [];
   const jetzt = Date.now();
   if (jetzt - (letzteMeldung.get(bereich.name) ?? 0) > 3000) {
     meldungen.push({ icon: '✏️', text: `${bereich.name} geändert: Website, Qualitäts-Check und schema.org-Daten sind sofort aktuell.` });
   }
   letzteMeldung.set(bereich.name, jetzt);
-  const ergebnis = pruefe(studio, simuliertesDatum);
+  const ergebnis = pruefe(angezeigt(live), simuliertesDatum);
   if (ergebnis.punkte !== vorher) {
     meldungen.push({ icon: ergebnis.punkte > vorher ? '📈' : '📉', text: `Qualitäts-Check: ${vorher}/${ergebnis.gesamt} → ${ergebnis.punkte}/${ergebnis.gesamt}` });
   }
   zeigeMeldungen(meldungen);
 }
 
+/** Eine Eingabe oder Änderung im Editor zeigt den Entwurf: bei „Vorher“ zurück zu „Nachher“. */
+function zeigeEntwurf() {
+  if (vorschauModus === 'vorher') vorschauModus = 'nachher';
+}
+
 function editorFeldGeaendert(el) {
-  const { studio } = leseHash();
+  const { live } = leseHash();
   const pfad = el.dataset.pfad;
-  let ergebnis;
-  if (/^nachbarorte\.\d+\.name$/.test(pfad)) {
-    benenneOrt(studio, Number(pfad.split('.')[1]), el.value);
-    ergebnis = { ok: true, meldung: '' };
-  } else {
-    ergebnis = wendeAn(studio, pfad, el.value);
-  }
+  const ergebnis = leseEingabe(entwurfStand(live).daten, pfad, el.value);
   const fehlerSchluessel = pfad.replace(/^(oeffnungszeiten\.\w+)\.0$/, '$1.1');
   const fehlerFeld = panels.querySelector(`[data-fehler="${fehlerSchluessel}"]`);
   if (fehlerFeld) fehlerFeld.textContent = ergebnis.meldung;
   el.setAttribute('aria-invalid', String(!ergebnis.ok));
-  if (ergebnis.ok) nachAenderung(pfad, studio);
+  if (!ergebnis.ok) return;
+  zeigeEntwurf();
+  legeInEntwurf(live, ergebnis.ops);
+  nachAenderung(pfad, live);
 }
 
 function editorKlick(knopf) {
-  const { studio } = leseHash();
+  const { live } = leseHash();
   const aktion = knopf.dataset.aktion;
-  const fokus = aendereListe(studio, aktion, simuliertesDatum);
-  baueEditorInhalt(studio);
+  const { ops, fokus } = opsFuerListe(entwurfStand(live).daten, aktion, simuliertesDatum);
+  zeigeEntwurf();
+  legeInEntwurf(live, ops);
+  baueEditorInhalt(live);
   const ziel = panels.querySelector(`[data-pfad="${fokus}"], [data-aktion="${fokus}"]`);
   ziel?.focus();
-  nachAenderung(aktion.startsWith('aktion') ? 'aktionen' : aktion.startsWith('pause') ? 'schliesstage' : 'nachbarorte', studio);
+  nachAenderung(aktion.startsWith('aktion') ? 'aktionen' : aktion.startsWith('pause') ? 'schliesstage' : 'nachbarorte', live);
 }
 
 function springeZumFeld(ziel) {
@@ -462,8 +503,8 @@ function zeigeFertigeSeite(studio, ort) {
   if (vorhanden) link.href = `${studio.id}/${ort ? `kuechenstudio-${ort.slug}/` : ''}`;
 }
 
-function zeigeInLeiste({ studio, theme, ort: zustandOrt }) {
-  if (editorStudioId !== studio.id) baueEditorInhalt(studio);
+function zeigeInLeiste({ studio, live, theme, ort: zustandOrt }) {
+  if (editorStudioId !== studio.id) baueEditorInhalt(live);
   aktualisiereCheck(studio);
   aktualisiereDaten(studio);
   const wahlStudio = leiste.querySelector('#wahl-studio');
@@ -842,11 +883,12 @@ panels.addEventListener('input', (ereignis) => {
 panels.addEventListener('change', (ereignis) => {
   const el = ereignis.target;
   if (!el.closest('#editor-inhalt') || !el.dataset.tag) return;
-  const { studio } = leseHash();
-  setzeTagGeoeffnet(studio, el.dataset.tag, el.checked);
-  baueEditorInhalt(studio);
+  const { live } = leseHash();
+  zeigeEntwurf();
+  legeInEntwurf(live, opsFuerTag(entwurfStand(live).daten, el.dataset.tag, el.checked));
+  baueEditorInhalt(live);
   panels.querySelector(`[data-tag="${el.dataset.tag}"]`)?.focus();
-  nachAenderung('oeffnungszeiten', studio);
+  nachAenderung('oeffnungszeiten', live);
 });
 
 panels.addEventListener('click', async (ereignis) => {
@@ -863,26 +905,6 @@ panels.addEventListener('click', async (ereignis) => {
   const editorKnopf = ereignis.target.closest('#editor-inhalt [data-aktion]');
   if (editorKnopf) {
     editorKlick(editorKnopf);
-    return;
-  }
-  const { studio: aktuell } = leseHash();
-  if (ereignis.target.closest('#editor-kopieren')) {
-    const knopf = ereignis.target.closest('#editor-kopieren');
-    const ok = await kopiere(JSON.stringify(aktuell, null, 2));
-    knopf.textContent = ok ? 'Kopiert ✓' : 'Nicht möglich';
-    setTimeout(() => { knopf.textContent = 'JSON kopieren'; }, 1800);
-    return;
-  }
-  if (ereignis.target.closest('#editor-download')) {
-    herunterladen(JSON.stringify(aktuell, null, 2), `${aktuell.id}.json`);
-    return;
-  }
-  if (ereignis.target.closest('#editor-reset')) {
-    studios.set(aktuell.id, structuredClone(originale.get(aktuell.id)));
-    const frisch = studios.get(aktuell.id);
-    baueEditorInhalt(frisch);
-    zeige('datum');
-    zeigeMeldungen([{ icon: '↩️', text: `${frisch.name}: Originaldaten wiederhergestellt.` }]);
     return;
   }
   const tab = ereignis.target.closest('[data-tab]');
@@ -964,11 +986,17 @@ panels.addEventListener('submit', (ereignis) => {
 // Verhalten der Website (Sprünge, Farbwähler, Termin): js/website.js, gemeinsam mit den fertigen Seiten.
 // Hier nur, was die Demo zusätzlich braucht: Editor abgleichen, Ansicht neu zeichnen.
 verbindeWebsite(buehne, {
-  studioFuer: (id) => studios.get(id),
+  // Der Farbwähler verändert das übergebene Studio; deshalb bekommt er eine Wegwerf-Kopie des angezeigten Stands.
+  // Die Farbe landet über nachFarbe als Operation im Entwurf.
+  studioFuer: (id) => (studios.has(id) ? structuredClone(angezeigt(studios.get(id))) : undefined),
   nachFarbe: (studio, index, feld, wert) => {
+    const live = studios.get(studio.id);
+    zeigeEntwurf();
+    legeInEntwurf(live, [{ op: 'set', pfad: `kuechen.${index}.${feld}`, wert }]);
     const editorFeld = panels.querySelector(`[data-pfad="kuechen.${index}.${feld}"]`);
     if (editorFeld) editorFeld.value = wert;
-    aktualisiereDaten(studio);
+    aktualisiereDaten(angezeigt(live));
+    aktualisiereCheck(angezeigt(live));
   },
   nachTerminNeu: () => zeige('datum'),
 });
@@ -1023,6 +1051,7 @@ async function start() {
     studios.set(studio.id, studio);
     originale.set(studio.id, structuredClone(studio));
   }
+  schemaObjekt = await schema;
   baueLeiste();
   beobachteLeistenhoehe();
   window.addEventListener('hashchange', () => zeige());

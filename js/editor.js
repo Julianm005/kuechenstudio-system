@@ -1,81 +1,13 @@
 // editor.js – Live-Editor: Formular für die wichtigsten Felder eines Studios.
-// Das Modul kennt nur die Daten (Formular erzeugen, Werte prüfen und setzen). Ereignisse, Panel und
-// Neu-Rendern der Seite liegen in app.js.
+// Das Modul kennt nur die Daten (Formular erzeugen, Eingaben in Operationen umwandeln). Es ändert nichts selbst.
+// Entwurf, Ereignisse, Panel und Neu-Rendern der Seite liegen in app.js.
 
 import { esc } from './render.js';
-import { parseDatum, isoDatum, tagPlusN } from './zeit.js';
-import { holePfad, TAGNAMEN } from './aenderung.js';
+import { isoDatum, tagPlusN } from './zeit.js';
+import { TAGNAMEN, wendeOpsAn, zusammenhang } from './aenderung.js';
 
 const TAGE = Object.entries(TAGNAMEN);
 const STILE = { grifflos: 'Grifflos', landhaus: 'Landhaus', insel: 'Insel' };
-
-// ---------- Pfade ----------
-
-function setzePfad(obj, pfad, wert) {
-  const teile = pfad.split('.');
-  const letzter = teile.pop();
-  const ziel = teile.reduce((o, k) => o[k], obj);
-  ziel[letzter] = wert;
-}
-
-// ---------- Prüfen und setzen ----------
-
-function zuMinuten(zeit) {
-  const [h, m] = zeit.split(':').map(Number);
-  return h * 60 + m;
-}
-
-/** Prüft die Gruppe, zu der ein Feld gehört. Gibt eine Fehlermeldung oder '' zurück. */
-function pruefeGruppe(studio, pfad) {
-  const teile = pfad.split('.');
-  if (teile[0] === 'oeffnungszeiten') {
-    const zeiten = studio.oeffnungszeiten[teile[1]];
-    if (zeiten && zuMinuten(zeiten[1]) <= zuMinuten(zeiten[0])) return 'Das Ende muss nach dem Beginn liegen.';
-  }
-  if (teile[0] === 'aktionen') {
-    const a = studio.aktionen[Number(teile[1])];
-    if (a && parseDatum(a.gueltigBis) < parseDatum(a.gueltigAb)) return '„Bis“ darf nicht vor „Ab“ liegen.';
-  }
-  if (teile[0] === 'schliesstage') {
-    const p = studio.schliesstage[Number(teile[1])];
-    if (p && parseDatum(p.bis) < parseDatum(p.von)) return '„Bis“ darf nicht vor „Von“ liegen.';
-  }
-  return '';
-}
-
-/**
- * Setzt ein Feld, wenn der Wert gültig ist. Bei ungültigen Werten bleibt der alte Wert erhalten.
- * @returns {{ok: boolean, meldung: string}}
- */
-export function wendeAn(studio, pfad, rohwert) {
-  const teile = pfad.split('.');
-  const alt = holePfad(studio, pfad);
-  let wert = rohwert;
-
-  if (teile[0] === 'nachbarorte' && teile[2] === 'km') {
-    wert = Number(rohwert);
-    if (!Number.isFinite(wert) || wert < 0) return { ok: false, meldung: 'Bitte eine Entfernung in Kilometern angeben.' };
-  }
-  if (['gueltigAb', 'gueltigBis', 'von', 'bis'].includes(teile[2]) && !/^\d{4}-\d{2}-\d{2}$/.test(rohwert)) {
-    return { ok: false, meldung: 'Bitte ein vollständiges Datum wählen.' };
-  }
-  if (teile[0] === 'oeffnungszeiten' && !/^\d{2}:\d{2}$/.test(rohwert)) {
-    return { ok: false, meldung: 'Bitte eine Uhrzeit wählen.' };
-  }
-
-  setzePfad(studio, pfad, wert);
-  const fehler = pruefeGruppe(studio, pfad);
-  if (fehler) {
-    setzePfad(studio, pfad, alt);
-    return { ok: false, meldung: fehler };
-  }
-  return { ok: true, meldung: '' };
-}
-
-/** Wochentag als geöffnet oder geschlossen markieren. */
-export function setzeTagGeoeffnet(studio, tag, offen) {
-  studio.oeffnungszeiten[tag] = offen ? ['10:00', '18:00'] : null;
-}
 
 /** Aus „Großenhain“ wird „grossenhain“; Doppelte bekommen eine Nummer. */
 export function slugFuer(name, vorhandene) {
@@ -91,57 +23,103 @@ export function slugFuer(name, vorhandene) {
   return slug;
 }
 
-/** Ändert den Namen eines Ortes und passt den Slug an (ohne mit anderen Orten zu kollidieren). */
-export function benenneOrt(studio, index, name) {
-  const ort = studio.nachbarorte[index];
-  ort.name = name;
-  const andere = studio.nachbarorte.filter((_, i) => i !== index).map((o) => o.slug);
-  ort.slug = slugFuer(name, andere);
+// ---------- Eingaben in Operationen umwandeln ----------
+// Nichts hier verändert das Studio: Der Editor liefert nur Operationen, die app.js in den Entwurf legt.
+
+/**
+ * Wandelt eine Eingabe in Operationen um, wenn der Wert gültig ist.
+ * @returns {{ok: boolean, meldung: string, ops: object[]}}
+ */
+export function leseEingabe(studio, pfad, rohwert) {
+  const teile = pfad.split('.');
+  const nein = (meldung) => ({ ok: false, meldung, ops: [] });
+  let wert = rohwert;
+
+  if (teile[0] === 'nachbarorte' && teile[2] === 'km') {
+    wert = Number(rohwert);
+    if (rohwert === '' || !Number.isFinite(wert) || wert < 0) return nein('Bitte eine Entfernung in Kilometern angeben.');
+  }
+  if (['gueltigAb', 'gueltigBis', 'von', 'bis'].includes(teile[2]) && !/^\d{4}-\d{2}-\d{2}$/.test(rohwert)) {
+    return nein('Bitte ein vollständiges Datum wählen.');
+  }
+  if (teile[0] === 'oeffnungszeiten' && !/^\d{2}:\d{2}$/.test(rohwert)) return nein('Bitte eine Uhrzeit wählen.');
+
+  const ops = [{ op: 'set', pfad, wert }];
+  if (teile[0] === 'nachbarorte' && teile[2] === 'name') {
+    const andere = studio.nachbarorte.filter((_, i) => i !== Number(teile[1])).map((o) => o.slug);
+    ops.push({ op: 'set', pfad: `nachbarorte.${teile[1]}.slug`, wert: slugFuer(wert, andere) });
+  }
+
+  let kopie;
+  try {
+    kopie = wendeOpsAn(studio, ops).daten;
+  } catch {
+    return nein('Dieses Feld kann nicht geändert werden.');
+  }
+  const gruppe = teile.slice(0, 2).join('.');
+  const fund = zusammenhang(kopie).find((z) => z.pfad === gruppe);
+  if (fund) return nein(fund.text);
+  return { ok: true, meldung: '', ops };
+}
+
+/** Wochentag als geöffnet (10–18 Uhr) oder geschlossen markieren. */
+export function opsFuerTag(studio, tag, offen) {
+  return [{ op: 'set', pfad: `oeffnungszeiten.${tag}`, wert: offen ? ['10:00', '18:00'] : null }];
 }
 
 /**
- * Hinzufügen und Entfernen von Listeneinträgen.
- * @returns {string} Pfad des Feldes, das danach den Fokus bekommen soll
+ * Hinzufügen und Entfernen von Listeneinträgen als Operationen.
+ * @returns {{ops: object[], fokus: string}}  fokus: Feld, das danach den Fokus bekommen soll
  */
-export function aendereListe(studio, aktion, datum) {
+export function opsFuerListe(studio, aktion, datum) {
   const [art, indexText] = aktion.split(':');
-  const index = Number(indexText);
+  const position = Number(indexText);
   switch (art) {
     case 'aktion-neu':
-      studio.aktionen.push({
-        titel: 'Neue Aktion',
-        text: 'Hier steht der Text der Aktion.',
-        gueltigAb: isoDatum(datum),
-        gueltigBis: isoDatum(tagPlusN(datum, 14)),
-      });
-      return `aktionen.${studio.aktionen.length - 1}.titel`;
+      return {
+        ops: [{
+          op: 'add',
+          liste: 'aktionen',
+          position: studio.aktionen.length,
+          eintrag: {
+            titel: 'Neue Aktion',
+            text: 'Hier steht der Text der Aktion.',
+            gueltigAb: isoDatum(datum),
+            gueltigBis: isoDatum(tagPlusN(datum, 14)),
+          },
+        }],
+        fokus: `aktionen.${studio.aktionen.length}.titel`,
+      };
     case 'aktion-weg':
-      studio.aktionen.splice(index, 1);
-      return 'aktion-neu';
+      return { ops: [{ op: 'remove', liste: 'aktionen', position }], fokus: 'aktion-neu' };
     case 'pause-neu':
-      studio.schliesstage.push({
-        von: isoDatum(tagPlusN(datum, 10)),
-        bis: isoDatum(tagPlusN(datum, 17)),
-        grund: 'Betriebsferien',
-      });
-      return `schliesstage.${studio.schliesstage.length - 1}.grund`;
+      return {
+        ops: [{
+          op: 'add',
+          liste: 'schliesstage',
+          position: studio.schliesstage.length,
+          eintrag: { von: isoDatum(tagPlusN(datum, 10)), bis: isoDatum(tagPlusN(datum, 17)), grund: 'Betriebsferien' },
+        }],
+        fokus: `schliesstage.${studio.schliesstage.length}.grund`,
+      };
     case 'pause-weg':
-      studio.schliesstage.splice(index, 1);
-      return 'pause-neu';
+      return { ops: [{ op: 'remove', liste: 'schliesstage', position }], fokus: 'pause-neu' };
     case 'ort-neu': {
       const name = 'Neuer Ort';
-      studio.nachbarorte.push({
-        name,
-        slug: slugFuer(name, studio.nachbarorte.map((o) => o.slug)),
-        km: 10,
-      });
-      return `nachbarorte.${studio.nachbarorte.length - 1}.name`;
+      return {
+        ops: [{
+          op: 'add',
+          liste: 'nachbarorte',
+          position: studio.nachbarorte.length,
+          eintrag: { name, slug: slugFuer(name, studio.nachbarorte.map((o) => o.slug)), km: 10 },
+        }],
+        fokus: `nachbarorte.${studio.nachbarorte.length}.name`,
+      };
     }
     case 'ort-weg':
-      studio.nachbarorte.splice(index, 1);
-      return 'ort-neu';
+      return { ops: [{ op: 'remove', liste: 'nachbarorte', position }], fokus: 'ort-neu' };
     default:
-      return '';
+      return { ops: [], fokus: '' };
   }
 }
 
