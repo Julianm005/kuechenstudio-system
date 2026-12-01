@@ -94,7 +94,8 @@ css/demo.css          Demo-Leiste, Panels, Geräterahmen (getrennt von der Websi
 js/app.js             Laden, Zustand (URL-Hash), Demo-Leiste, Panels
 js/studios.js         Liste der Studios und Themes
 js/schema.js          prüft die Daten gegen das Schema (Browser und Node)
-js/render.js          Website aus JSON rendern
+js/render.js          Website aus JSON rendern (Routen und zeitabhängige Inseln)
+js/website.js         Verhalten der Website: Sprünge, Farbwähler, Terminformular
 js/zeit.js            Datum, Öffnungsstatus, Schließtage, Änderungen zwischen zwei Daten
 js/zeitstrahl.js      Balken für den Zeitstrahl
 js/passend.js         Überschriften so verkleinern, dass lange Wörter nicht mitten im Wort brechen
@@ -105,7 +106,7 @@ js/suche.js           „So sieht die Suche dich“
 js/kitchen-art.js     SVG-Küchen aus Farbwerten
 js/jsonld.js          schema.org-Daten
 js/check.js           Qualitäts-Check
-tests/                Tests mit `node --test tests/*.test.mjs` (derzeit: Ankündigungstexte der Leiste, Schema-Prüfung)
+tests/                Tests mit `node --test tests/*.test.mjs` (derzeit: Ankündigungstexte der Leiste, Schema, Zeit, Render, JSON-LD)
 ```
 
 ## Ehrliche Grenzen der Demo
