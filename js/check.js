@@ -89,6 +89,18 @@ function pruefeAltTexte(studio) {
     : ergebnis('alt', titel, 'ok', `Alle ${anzahl} Bilder sind für Screenreader beschrieben.`);
 }
 
+// Platzhalter, die nie auf eine fertige Seite gehören (ohne Beachtung der Groß-/Kleinschreibung)
+const PLATZHALTER = /\bTODO\b|\bLorem\b|\[[^\]]*ergänzt[^\]]*\]|Musterstra(?:ß|ss)e|(?<!\d)00000(?!\d)/i;
+
+function pruefePlatzhalter(studio) {
+  const titel = 'Keine Platzhaltertexte';
+  const treffer = [...alleTexte(studio)].filter(({ text }) => PLATZHALTER.test(text));
+  if (!treffer.length) return ergebnis('platzhalter', titel, 'ok', 'Kein „TODO“, „Lorem“, „[… wird ergänzt]“, „Musterstraße“ oder „00000“ in den Texten.');
+  const t = treffer[0];
+  const mehr = treffer.length > 1 ? ` (und ${treffer.length - 1} weitere)` : '';
+  return ergebnis('platzhalter', titel, 'warnung', `„${t.text}“ sieht nach einem Platzhalter aus${mehr}. Vor der Veröffentlichung durch echte Angaben ersetzen.`, t.pfad);
+}
+
 function pruefeOeffnungszeiten(studio) {
   const titel = 'Öffnungszeiten für alle 7 Tage gepflegt';
   const gueltig = (w) => w === null || (Array.isArray(w) && w.length === 2 && w.every((z) => /^\d\d:\d\d$/.test(z)));
@@ -144,6 +156,7 @@ export function pruefe(studio, datum) {
     pruefeSchliesstage(studio, jsonLd),
     pruefeStrukturierteDaten(jsonLd),
     pruefeKontakt(studio),
+    pruefePlatzhalter(studio),
   ];
   const punkte = ergebnisse.filter((e) => e.status === 'ok' || e.status === 'auto').length;
   const schlechtester = ['fehler', 'warnung'].find((s) => ergebnisse.some((e) => e.status === s)) ?? 'ok';
