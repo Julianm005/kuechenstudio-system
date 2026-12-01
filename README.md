@@ -189,7 +189,7 @@ Fotos von Unsplash (Unsplash-Lizenz: kostenlos, auch kommerziell, ohne Genehmigu
   Beim SEO-Wert fällt ausschließlich das Audit „Page is blocked from indexing“ (`is-crawlable`) durch, und zwar mit Absicht wegen `noindex` (siehe „Ehrliche Grenzen“). Alle anderen SEO-Prüfungen bestehen.
 
   <!-- TODO: Lighthouse-Screenshot ergänzen -->
-- Bei der ersten Messung lag der Desktop-Wert bei 97, weil die per Skript eingefügte Demo-Leiste die Seite verschob (Layout-Versatz 0,101). Mit einem Overlay-Hinweis und reservierter Leistenhöhe sank er auf 0,025. Seit der Hinweis als eigene Zeile die Seite nach unten schiebt (statt sie zu überdecken), lag er bei 0,058, also weiter im grünen Bereich (unter 0,1). Der Hinweis steht inzwischen unter der Leiste statt in ihr und hat Schnellwahl-Knöpfe bekommen. Der Layout-Versatz wurde nach den Umbauten nicht einzeln neu erfasst; die Performance-Werte oben liegen mit 99 bis 100 weiter im grünen Bereich.
+- Der Layout-Versatz (CLS) der Demo lag früher durch die per Skript eingefügte Leiste zwischen 0,025 und 0,101 und wurde seitdem nicht einzeln neu erfasst; er ist Teil der Performance-Werte oben, die vor den Umbauten der Phasen 6 bis 8 gemessen wurden.
 
 ## Wie dieses Projekt entstanden ist
 
