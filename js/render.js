@@ -82,7 +82,36 @@ export function gueltigeAktionen(studio, heute) {
     .sort((a, b) => parseDatum(a.gueltigBis) - parseDatum(b.gueltigBis));
 }
 
-function kopf(studio, route, aktionen, tel, status, typisch) {
+/**
+ * Wohin Links der Website zeigen. Die Demo nutzt Hash-Routen (eine Seite, kein Neuladen), fertig gebaute Seiten
+ * echte Pfade. Dieselben Bausteine, nur andere Ziele.
+ * @typedef {{start: string, ort: (slug: string) => string, anker: (id: string) => string, demo: string|null}} Routen
+ *   anker(id) liefert fertige Attribute für einen Sprung zum Abschnitt mit dieser (präfixierten) ID.
+ */
+
+/** Demo: `#/<studio>/<theme>` und `#/<studio>/<theme>/ort/<slug>`, Sprünge per data-scroll. */
+export function hashRouten(studio, theme) {
+  const start = `#/${studio.id}/${theme}`;
+  return {
+    start,
+    ort: (slug) => `${start}/ort/${slug}`,
+    anker: (id) => `href="${start}" data-scroll="${id}"`,
+    demo: null,
+  };
+}
+
+/** Fertige Seiten: tiefe 0 = Startseite des Studios, tiefe 1 = Ortsseite (eine Ebene darunter). */
+export function pfadRouten(tiefe) {
+  const hoch = tiefe ? '../' : '';
+  return {
+    start: tiefe ? '../' : './',
+    ort: (slug) => `${hoch}kuechenstudio-${slug}/`,
+    anker: (id) => `href="#${id}"`,
+    demo: `${tiefe ? '../../' : '../'}index.html`,
+  };
+}
+
+function kopf(studio, routen, aktionen, tel, status, typisch) {
   const nav = [
     ['kuechen', 'Küchen'],
     ...(aktionen.length ? [['aktionen', 'Aktionen']] : []),
@@ -94,14 +123,14 @@ function kopf(studio, route, aktionen, tel, status, typisch) {
   <header class="kopf">
     <div class="inhalt kopf-zeile">
       <div class="kopf-marke">
-        <a class="logo" href="${route}">${esc(studio.name)}</a>
+        <a class="logo" href="${routen.start}">${esc(studio.name)}</a>
         ${typisch
           ? '<p class="demo-warnung">⚠ Kein Live-Status: Besucher sehen nicht, ob heute geöffnet ist</p>'
           : `<p class="status ${status.offen ? 'status-offen' : 'status-zu'}">${esc(status.text)}</p>`}
       </div>
       <nav class="hauptnav" aria-label="Hauptnavigation">
         <ul>
-          ${nav.map(([ziel, text]) => `<li><a href="${route}" data-scroll="${idp}${ziel}">${text}</a></li>`).join('')}
+          ${nav.map(([ziel, text]) => `<li><a ${routen.anker(`${idp}${ziel}`)}>${text}</a></li>`).join('')}
         </ul>
       </nav>
       <a class="btn btn-klein" href="${tel}">Beratung vereinbaren</a>
@@ -109,7 +138,7 @@ function kopf(studio, route, aktionen, tel, status, typisch) {
   </header>`;
 }
 
-function hero(studio, route, tel, ort) {
+function hero(studio, routen, tel, ort) {
   const kueche = studio.kuechen.find((k) => k.id === studio.hero.kueche) ?? studio.kuechen[0];
   // Ortsseite: gleiche Seite, aber der Hero spricht den Nachbarort direkt an
   const titel = ort ? `Ihr Küchenstudio für ${ort.name}` : studio.hero.titel;
@@ -120,13 +149,13 @@ function hero(studio, route, tel, ort) {
   <section class="hero" aria-labelledby="${idp}hero-titel">
     <div class="inhalt hero-raster">
       <div class="hero-text">
-        ${ort ? `<p class="zurueck"><a href="${route}">← Zurück zur Startseite</a></p>` : ''}
+        ${ort ? `<p class="zurueck"><a href="${routen.start}">← Zurück zur Startseite</a></p>` : ''}
         <p class="eyebrow">${esc(studio.slogan)}</p>
         <h1 id="${idp}hero-titel">${esc(titel)}</h1>
         <p class="hero-lead">${esc(text)}</p>
         <div class="buttons">
           <a class="btn" href="${tel}">Beratung vereinbaren</a>
-          <a class="btn btn-zweit" href="${route}" data-scroll="${idp}kuechen">Küchen ansehen</a>
+          <a class="btn btn-zweit" ${routen.anker(`${idp}kuechen`)}>Küchen ansehen</a>
         </div>
       </div>
       <div class="hero-bild">
@@ -303,12 +332,12 @@ function termin(studio, heute) {
 }
 
 /** Feste Schnellzugriffe am unteren Rand, nur in schmalen Containern (Handy). */
-function mobilleiste(tel) {
+function mobilleiste(tel, routen) {
   return `
   <nav class="mobilleiste" aria-label="Schnellzugriff">
     <a class="btn" href="${tel}">Anrufen</a>
-    <a class="btn btn-zweit" href="#" data-scroll="${idp}termin">Termin</a>
-    <a class="btn btn-zweit" href="#" data-scroll="${idp}besuch">Besuch</a>
+    <a class="btn btn-zweit" ${routen.anker(`${idp}termin`)}>Termin</a>
+    <a class="btn btn-zweit" ${routen.anker(`${idp}besuch`)}>Besuch</a>
   </nav>`;
 }
 
@@ -362,7 +391,7 @@ function faq(studio) {
   </section>`;
 }
 
-function nachbarorte(studio, theme, aktuell, typisch) {
+function nachbarorte(studio, routen, aktuell, typisch) {
   if (typisch) {
     return `
   <section class="orte">
@@ -377,13 +406,13 @@ function nachbarorte(studio, theme, aktuell, typisch) {
       <h2 id="${idp}orte-titel" class="orte-titel">Wir planen auch für Kunden aus</h2>
       <ul class="orte-liste">
         ${studio.nachbarorte.map((o) => `
-        <li><a href="#/${studio.id}/${theme}/ort/${esc(o.slug)}"${aktuell?.slug === o.slug ? ' aria-current="page"' : ''} title="${esc(o.km)} km von ${esc(studio.kontakt.ort)}">${esc(o.name)}</a></li>`).join('')}
+        <li><a href="${esc(routen.ort(o.slug))}"${aktuell?.slug === o.slug ? ' aria-current="page"' : ''} title="${esc(o.km)} km von ${esc(studio.kontakt.ort)}">${esc(o.name)}</a></li>`).join('')}
       </ul>
     </div>
   </section>`;
 }
 
-function fuss(studio, tel) {
+function fuss(studio, tel, routen) {
   const k = studio.kontakt;
   return `
   <footer class="fuss">
@@ -397,20 +426,13 @@ function fuss(studio, tel) {
       </div>
       <p class="fuss-rechtliches">
         <span title="Platzhalter in der Demo">Impressum</span> ·
-        <span title="Platzhalter in der Demo">Datenschutz</span>
+        <span title="Platzhalter in der Demo">Datenschutz</span>${routen.demo ? ` · <a href="${esc(routen.demo)}">Zur Demo</a>` : ''}
       </p>
     </div>
     <p class="inhalt demo-hinweis">Demo – fiktives Studio</p>
   </footer>`;
 }
 
-/**
- * Rendert die komplette Studio-Seite.
- * @param {object} studio  Inhalt der Studio-JSON
- * @param {{theme: string, heute: Date, minuten: number, ort?: object|null}} optionen
- *   gewähltes Design, (simuliertes) Datum, echte Uhrzeit als Minuten seit Mitternacht
- *   und optional ein Eintrag aus „nachbarorte“ für die Ortsseite
- */
 /** Banner der Ansicht „Typische Website“: zählt die Probleme, die diese Seite hätte. */
 function typischBanner(studio, heute) {
   const abgelaufen = studio.aktionen.filter((a) => parseDatum(a.gueltigBis) < heute).length;
@@ -424,29 +446,63 @@ function typischBanner(studio, heute) {
   </div>`;
 }
 
-export function renderSeite(studio, { theme, heute, minuten, ort = null, typisch = false }) {
+/** Alles, was die Bausteine gemeinsam brauchen. Setzt auch das ID-Präfix. */
+function kontext(studio, { theme, heute, minuten = null, ort = null, typisch = false, routen = hashRouten(studio, theme) }) {
   idp = `${studio.id}-`;
-  const route = `#/${studio.id}/${theme}`;
-  const tel = telLink(studio.kontakt.telefon);
-  const aktionen = typisch
-    ? [...studio.aktionen].sort((a, b) => parseDatum(a.gueltigBis) - parseDatum(b.gueltigBis))
-    : gueltigeAktionen(studio, heute);
+  return {
+    studio, theme, heute, minuten, ort, typisch, routen,
+    tel: telLink(studio.kontakt.telefon),
+    aktionen: typisch
+      ? [...studio.aktionen].sort((a, b) => parseDatum(a.gueltigBis) - parseDatum(b.gueltigBis))
+      : gueltigeAktionen(studio, heute),
+  };
+}
+
+/**
+ * Die zeitabhängigen Teile der Seite („Inseln“). Auf fertig gebauten Seiten rendert seite.js sie mit dem echten
+ * Datum neu, der Rest der Seite bleibt, wie er gebaut wurde.
+ */
+const INSELN = {
+  kopf: (k) => kopf(k.studio, k.routen, k.aktionen, k.tel, oeffnungsStatus(k.studio, k.heute, k.minuten), k.typisch),
+  aktionen: (k) => aktionenBlock(k.aktionen, k.heute, k.typisch),
+  besuch: (k) => besuch(k.studio, k.heute, k.tel, k.typisch),
+  termin: (k) => termin(k.studio, k.heute),
+};
+
+const insel = (name, inhalt) => `<div class="insel" data-insel="${name}">${inhalt}</div>`;
+
+/** Inhalt einer Insel (ohne Hülle). Gleiche Optionen wie renderSeite. */
+export function renderInsel(name, studio, optionen) {
+  return INSELN[name](kontext(studio, optionen));
+}
+
+/**
+ * Rendert die komplette Studio-Seite. Die vier Inseln sind immer umhüllt, auch wenn ihr Inhalt leer ist
+ * (keine Aktion heute): so kann seite.js sie später füllen.
+ * @param {object} studio  Inhalt der Studio-JSON
+ * @param {{theme: string, heute: Date, minuten: number|null, ort?: object|null, typisch?: boolean, routen?: object}} optionen
+ *   gewähltes Design, Datum, Minuten seit Mitternacht (null = zeitneutral, für gebaute Seiten),
+ *   optional ein Eintrag aus „nachbarorte“ für die Ortsseite und die Link-Ziele (Standard: Hash-Routen der Demo)
+ */
+export function renderSeite(studio, optionen) {
+  const k = kontext(studio, optionen);
+  const { heute, typisch, routen, tel, ort } = k;
   return [
     typisch ? typischBanner(studio, heute) : '',
-    kopf(studio, route, aktionen, tel, oeffnungsStatus(studio, heute, minuten), typisch),
-    hero(studio, route, tel, ort),
+    insel('kopf', INSELN.kopf(k)),
+    hero(studio, routen, tel, ort),
     ortAnfahrt(ort),
-    aktionenBlock(aktionen, heute, typisch),
+    insel('aktionen', INSELN.aktionen(k)),
     vorteile(studio),
     galerie(studio),
     marken(studio),
     team(studio),
     stimmen(studio),
-    termin(studio, heute),
-    besuch(studio, heute, tel, typisch),
+    insel('termin', INSELN.termin(k)),
+    insel('besuch', INSELN.besuch(k)),
     faq(studio),
-    nachbarorte(studio, theme, ort, typisch),
-    fuss(studio, tel),
-    mobilleiste(tel),
+    nachbarorte(studio, routen, ort, typisch),
+    fuss(studio, tel, routen),
+    mobilleiste(tel, routen),
   ].join('');
 }

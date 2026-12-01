@@ -562,3 +562,7 @@
     scroll-margin-bottom: 5rem;
   }
 }
+
+/* Hülle um die zeitabhängigen Teile (Kopf, Aktionen, Termin, Besuch): erzeugt keine eigene Box,
+   damit sich am Layout nichts ändert. */
+.insel { display: contents; }
