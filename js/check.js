@@ -37,7 +37,7 @@ function pruefeOrtImTitel(studio) {
   const titel = 'Ort steht im Seitentitel';
   return studio.seo.titel.includes(studio.kontakt.ort)
     ? ergebnis('titel', titel, 'ok', `„${studio.seo.titel}“ nennt ${studio.kontakt.ort}. Bei Google zählt der Ort im Titel für die lokale Suche.`)
-    : ergebnis('titel', titel, 'warnung', `Der Titel „${studio.seo.titel}“ nennt ${studio.kontakt.ort} nicht. 54 % der Küchenstudios verschenken so lokale Treffer.`, 'seo.titel');
+    : ergebnis('titel', titel, 'warnung', `Der Titel „${studio.seo.titel}“ nennt ${studio.kontakt.ort} nicht. Laut Marktstudie von Noonu (Juli 2026) verschenken 54 % der Küchenstudios so lokale Treffer.`, 'seo.titel');
 }
 
 function pruefeNachbarorte(studio) {

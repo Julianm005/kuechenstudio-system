@@ -31,7 +31,7 @@ data/<studio>.json ──► js/render.js ──► HTML-Bausteine ──► css
 
 ## Die Probleme aus der Marktstudie und wie die Demo sie löst
 
-Grundlage: Marktstudie über rund 2.300 Küchenstudio-Websites (Juli 2026).
+Grundlage: die Marktstudie von Noonu (Juli 2026, <https://www.noonu.ai/marktstudie/>). Noonu hat nach eigenen Angaben 2.321 Küchenstudio-Websites ausgewertet. Die Zahlen unten (67 %, 54 %, 6 %) stammen von dort, nicht aus einer eigenen Erhebung; „6 von 10 Besuchen vom Handy“ nennt Noonu auf seiner Startseite als eigene Auswertung seiner Kundenwebsites (Oktober 2026).
 
 | Problem | Lösung in der Demo |
 |---|---|
