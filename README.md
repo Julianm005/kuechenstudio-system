@@ -8,10 +8,23 @@ Reines HTML, CSS und Vanilla JavaScript. Kein Framework, keine Pakete, keine ext
 
 **Live-Demo: https://julianm005.github.io/kuechenstudio-system/**
 
-<!-- TODO ergänzen:
-     - GIF vom Datums-Simulator (Datum vorspulen: Aktion verschwindet, Badge wechselt auf „Heute geschlossen“)
-     - Screenshots (Desktop, Handy, Alle Studios, Qualitäts-Check)
-     - Lighthouse-Screenshot, sobald gemessen -->
+![Datums-Simulator: Das Datum wird vom 16.11.2026 bis 08.01.2027 vorgespult. Hinweisleiste, Öffnungsstatus und Aktionen ändern sich von selbst.](readme-bilder/datums-simulator.gif)
+
+*Der Datums-Simulator: Beim Vorspulen erscheinen Hinweise (Buß- und Bettag, Betriebsferien), der Öffnungsstatus wechselt und Aktionen blenden sich aus. (Aufgenommen mit Playwright aus der Demo.)*
+
+| | |
+|---|---|
+| ![Küchenwerk Elbtal im Design Modern am Desktop](readme-bilder/01-desktop-modern.png) | ![Handy-Ansicht von Küchenwerk Elbtal](readme-bilder/04-handy.png) |
+| Desktop, Design „Modern“ | Handy-Ansicht |
+| ![Die drei Studios in drei Designs nebeneinander](readme-bilder/05-alle-studios.png) | ![Qualitäts-Check von Landhausküchen Moritzburg mit zwei Warnungen](readme-bilder/06-qualitaets-check.png) |
+| „Alle Studios“: drei Designs, drei Handy-Layouts | Qualitäts-Check (9/11, zwei absichtliche Warnungen) |
+| ![Chat mit dem Concierge](readme-bilder/07-concierge-chat.png) | ![Änderungen: Entwurf mit Vorher- und Nachher-Vorschau](readme-bilder/09-vorher-nachher.png) |
+| Chat mit dem Concierge | Entwurf mit Vorher/Nachher vor der Freigabe |
+
+Weitere Designs: [Landhaus](readme-bilder/02-desktop-landhaus.png), [Atelier](readme-bilder/03-desktop-atelier.png).
+
+<!-- TODO ergänzen: Lighthouse-Screenshot -->
+
 
 ## So funktioniert's
 
@@ -112,6 +125,7 @@ build.mjs             baut die fertigen Seiten nach _site/ (Schema + Check als T
 .github/workflows/    GitHub Action: Tests, Build, Veröffentlichung, Nachtbau
 data/                 eine JSON-Datei pro Studio, dazu studio.schema.json (Form der Daten)
 img/                  Fotos als WebP (3 Breiten je Foto) und CREDITS.txt (Bildnachweis)
+readme-bilder/       Screenshots und GIF für diese README (nicht Teil der Seite)
 werkzeuge/            bilder.py und bilder.json: Originale zuschneiden und in WebP umwandeln (nur lokal, braucht Python mit Pillow)
 DESIGN.md             Design-Vorlage: Tokens (Farben, Typo, Abstände, Radien, Schatten) und Bausteinregeln
 css/base.css          Layout und Bausteine (nur Tokens; Standardwerte im Block oben)
