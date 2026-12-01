@@ -117,7 +117,7 @@ export function aktionSichtbar(aktion, datum) {
 /**
  * Was ändert sich auf der Website, wenn das Datum von „von“ auf „nach“ springt?
  * Richtungsneutral formuliert, damit es beim Zurückspulen genauso stimmt.
- * @returns {{icon: string, text: string}[]}
+ * @returns {{icon: string, text: string, vorschau?: string}[]}  „vorschau“: Zukunftsform, falls „text“ Vergangenheit ist
  */
 export function aenderungen(studio, von, nach) {
   if (isoDatum(von) === isoDatum(nach)) return [];
@@ -127,11 +127,16 @@ export function aenderungen(studio, von, nach) {
     const ist = aktionSichtbar(a, nach);
     if (war === ist) continue;
     if (war && !ist) {
+      const abgelaufen = parseDatum(a.gueltigBis) < nach;
       liste.push({
         icon: '⚙️',
-        text: parseDatum(a.gueltigBis) < nach
+        text: abgelaufen
           ? `„${a.titel}“ ist abgelaufen und wurde automatisch ausgeblendet.`
           : `„${a.titel}“ ist noch nicht gültig und wurde ausgeblendet.`,
+        // Zukunftsform für die Ankündigung („Nächste: …“); alle anderen Texte gelten für beide Zeiten
+        vorschau: abgelaufen
+          ? `„${a.titel}“ läuft ab und wird automatisch ausgeblendet.`
+          : `„${a.titel}“ ist noch nicht gültig und wird ausgeblendet.`,
       });
     } else {
       liste.push({
@@ -178,7 +183,7 @@ export function naechsteAenderung(studioListe, ab, bis) {
       if (beste && datum >= beste.datum) break;
       const liste = aenderungen(studio, ab, datum);
       if (liste.length > 0) {
-        beste = { datum, studio, text: liste[0].text };
+        beste = { datum, studio, text: liste[0].vorschau ?? liste[0].text };
         break;
       }
     }
