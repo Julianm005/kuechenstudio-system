@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Küchenstudio (eine Datei pro Studio)",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "slogan": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "modern",
+        "landhaus",
+        "atelier"
+      ]
+    },
+    "akzent": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "kontakt": {
+      "type": "object",
+      "properties": {
+        "strasse": {
+          "type": "string"
+        },
+        "plz": {
+          "type": "string"
+        },
+        "ort": {
+          "type": "string"
+        },
+        "telefon": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "strasse",
+        "plz",
+        "ort",
+        "telefon",
+        "email"
+      ],
+      "additionalProperties": false
+    },
+    "seo": {
+      "type": "object",
+      "properties": {
+        "titel": {
+          "type": "string"
+        },
+        "beschreibung": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "titel",
+        "beschreibung"
+      ],
+      "additionalProperties": false
+    },
+    "hero": {
+      "type": "object",
+      "properties": {
+        "titel": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "kueche": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "titel",
+        "text",
+        "kueche"
+      ],
+      "additionalProperties": false
+    },
+    "vorteile": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "titel": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "titel",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kuechen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "stil": {
+            "type": "string",
+            "enum": [
+              "grifflos",
+              "insel",
+              "landhaus"
+            ]
+          },
+          "front": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "arbeitsplatte": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "wand": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "marke": {
+            "type": "string"
+          },
+          "beschreibung": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titel",
+          "stil",
+          "front",
+          "arbeitsplatte",
+          "wand",
+          "marke",
+          "beschreibung",
+          "alt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "marken": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "team": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "rolle": {
+            "type": "string"
+          },
+          "seit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "rolle",
+          "seit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stimmen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ort": {
+            "type": "string"
+          },
+          "sterne": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "text",
+          "name",
+          "ort",
+          "sterne"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "aktionen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "titel": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "gueltigAb": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "gueltigBis": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "titel",
+          "text",
+          "gueltigAb",
+          "gueltigBis"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "oeffnungszeiten": {
+      "type": "object",
+      "properties": {
+        "mo": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "di": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "mi": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "do": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "fr": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sa": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "so": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "mo",
+        "di",
+        "mi",
+        "do",
+        "fr",
+        "sa",
+        "so"
+      ],
+      "additionalProperties": false
+    },
+    "schliesstage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "von": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "bis": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "grund": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "von",
+          "bis",
+          "grund"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nachbarorte": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "km": {
+            "type": "number",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "km"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "faq": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "frage": {
+            "type": "string"
+          },
+          "antwort": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "frage",
+          "antwort"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "slogan",
+    "theme",
+    "akzent",
+    "kontakt",
+    "seo",
+    "hero",
+    "vorteile",
+    "kuechen",
+    "marken",
+    "team",
+    "aktionen",
+    "oeffnungszeiten",
+    "schliesstage",
+    "nachbarorte",
+    "faq"
+  ],
+  "additionalProperties": false
+}
