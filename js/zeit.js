@@ -1,6 +1,8 @@
 // zeit.js – Datums- und Öffnungszeiten-Logik (reine Funktionen, ohne Zugriff auf die Uhr).
 // Datum und Uhrzeit kommen immer von außen (app.js): Datum = simuliert, Uhrzeit = echt.
 
+import { feiertagAm } from './feiertage.js';
+
 // Date.getDay(): 0 = Sonntag
 export const TAG_SCHLUESSEL = ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'];
 const TAG_KURZ = { so: 'So', mo: 'Mo', di: 'Di', mi: 'Mi', do: 'Do', fr: 'Fr', sa: 'Sa' };
@@ -54,9 +56,22 @@ function inMinuten(zeit) {
   return h * 60 + m;
 }
 
-/** Schließzeitraum, der dieses Datum abdeckt (oder undefined). */
+/**
+ * Schließzeitraum, der dieses Datum abdeckt (oder undefined). Eigene Schließzeiten gehen vor; sonst zählt ein
+ * gesetzlicher Feiertag (studio.bundesland) als Ein-Tages-Zeitraum mit feiertag: true, aber nur an Tagen,
+ * an denen das Studio sonst geöffnet hätte.
+ */
 export function schliessung(studio, datum) {
-  return studio.schliesstage.find((s) => parseDatum(s.von) <= datum && datum <= parseDatum(s.bis));
+  const eigene = studio.schliesstage.find((s) => parseDatum(s.von) <= datum && datum <= parseDatum(s.bis));
+  if (eigene || !studio.oeffnungszeiten[TAG_SCHLUESSEL[datum.getDay()]]) return eigene;
+  const iso = isoDatum(datum);
+  const name = feiertagAm(iso, studio.bundesland);
+  return name ? { von: iso, bis: iso, grund: name, feiertag: true } : undefined;
+}
+
+/** Text für Status und Hinweise: Feiertage ohne „bis“, eigene Zeiträume mit Enddatum. */
+function pausenText(pause) {
+  return pause.feiertag ? pause.grund : `${pause.grund} bis ${kurzDatum(parseDatum(pause.bis))}`;
 }
 
 /** Öffnungszeiten ["10:00","18:00"] für ein Datum – null, wenn geschlossen (Ruhetag oder Schließzeitraum). */
@@ -94,7 +109,7 @@ export function naechsteOeffnung(studio, ab) {
 export function oeffnungsStatus(studio, datum, minuten) {
   const pause = schliessung(studio, datum);
   if (pause) {
-    return { offen: false, text: `Heute geschlossen · ${pause.grund} bis ${kurzDatum(parseDatum(pause.bis))}` };
+    return { offen: false, text: `Heute geschlossen · ${pausenText(pause)}` };
   }
   const zeiten = studio.oeffnungszeiten[TAG_SCHLUESSEL[datum.getDay()]];
   if (minuten === null) {
@@ -111,15 +126,17 @@ export function oeffnungsStatus(studio, datum, minuten) {
   return { offen: false, text: weiter ? `Geschlossen · öffnet ${weiter.text}` : 'Geschlossen' };
 }
 
+const FEIERTAG_VORLAUF = 14; // Tage; eigene Schließzeiträume kündigen sich 30 Tage vorher an
+
 /**
- * Hinweis auf aktuelle oder bald beginnende Schließzeiträume (Vorlauf: 30 Tage).
+ * Hinweis auf aktuelle oder bald beginnende Schließzeiträume (Vorlauf: 30 Tage, Feiertage 14 Tage).
  * @returns {string|null}
  */
 export function schliessHinweis(studio, datum) {
   const pause = schliessung(studio, datum);
   if (pause) {
     const weiter = naechsteOeffnung(studio, datum);
-    return `Aktuell geschlossen (${pause.grund}) bis ${kurzDatum(parseDatum(pause.bis))}`
+    return `Aktuell geschlossen (${pause.grund})${pause.feiertag ? '.' : ` bis ${kurzDatum(parseDatum(pause.bis))}`}`
       + (weiter ? ` Wir sind ab ${weiter.textMitDatum} Uhr wieder für Sie da.` : '');
   }
   const bald = studio.schliesstage
@@ -128,6 +145,14 @@ export function schliessHinweis(studio, datum) {
       return bisBeginn > 0 && bisBeginn <= 30;
     })
     .sort((a, b) => parseDatum(a.von) - parseDatum(b.von))[0];
+  let feiertag = null;
+  for (let n = 1; n <= FEIERTAG_VORLAUF && !feiertag; n += 1) {
+    const tag = tagPlusN(datum, n);
+    if (schliessung(studio, tag)?.feiertag) feiertag = { tag, grund: schliessung(studio, tag).grund };
+  }
+  if (feiertag && (!bald || feiertag.tag < parseDatum(bald.von))) {
+    return `Bitte beachten: ${feiertag.grund} am ${kurzDatum(feiertag.tag)}`;
+  }
   if (!bald) return null;
   return `Bitte beachten: ${bald.grund} vom ${kurzDatum(parseDatum(bald.von))} bis ${kurzDatum(parseDatum(bald.bis))}`;
 }
@@ -177,7 +202,7 @@ export function aenderungen(studio, von, nach) {
   if (!pauseVor && pauseNach) {
     liste.push({
       icon: '🔒',
-      text: `${pauseNach.grund} bis ${kurzDatum(parseDatum(pauseNach.bis))}: Der Status wechselt auf „Heute geschlossen“.`,
+      text: `${pausenText(pauseNach)}: Der Status wechselt auf „Heute geschlossen“.`,
     });
   } else if (pauseVor && !pauseNach) {
     liste.push({
