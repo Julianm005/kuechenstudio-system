@@ -542,7 +542,10 @@ function starteZeitraffer() {
 function schliesseHinweis() {
   const hinweis = document.getElementById('leiste-hinweis');
   if (!hinweis || hinweis.hidden) return;
+  // Lag der Fokus im Hinweis, fiele er mit dem Ausblenden auf <body> (WCAG 2.4.3): dann zum Zeitraffer-Knopf
+  const fokusImHinweis = hinweis.contains(document.activeElement);
   hinweis.hidden = true;
+  if (fokusImHinweis) document.getElementById('strahl-play')?.focus();
   document.documentElement.dataset.hinweis = 'gesehen';
   merkeHinweisGesehen();
   misseLeistenhoehe();
