@@ -335,7 +335,7 @@ function aktualisiereCheck(studio) {
   // Die mitgelieferten Studios dürfen Warnungen zeigen (Landhaus bewusst 7/9). Das Etikett gilt nur, solange
   // das Studio noch dem Original entspricht, sonst wäre es nach eigenen Änderungen falsch.
   const gewollt = punkte < gesamt && STUDIO_IDS.includes(studio.id)
-    && pruefe(originale.get(studio.id), simuliertesDatum).punkte === punkte;
+    && JSON.stringify(studio) === JSON.stringify(originale.get(studio.id));
   document.getElementById('panel-check-unter').textContent =
     `${studio.name} · ${punkte} von ${gesamt} bestanden · Stand ${deDatum(simuliertesDatum)}`
     + (gewollt ? ' · Absichtlich unfertig: Hier lässt sich „Im Editor beheben“ ausprobieren.' : '');
