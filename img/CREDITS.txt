@@ -1,12 +1,12 @@
 Bildnachweis
 ============
 
-Die Fotos stammen von Unsplash und stehen unter der Unsplash-Lizenz
+Die Fotos stammen von Unsplash (Ausnahme: atelier/hero, siehe unten) und stehen unter der Unsplash-Lizenz
 (https://unsplash.com/license): kostenlose Nutzung, auch kommerziell, keine
 Genehmigung nötig, Namensnennung nicht Pflicht, wird hier aber gemacht.
 Bearbeitung: auf 3:2 (Hero) oder 4:3 (Galerie) zugeschnitten und als WebP in
 640, 1280 und 2000 Pixel Breite gespeichert (werkzeuge/bilder.py).
-Abruf: 02.12.2026.
+Abruf: 01.12.2026.
 
 Die Menschen und Orte auf den Fotos haben nichts mit den fiktiven Demo-Studios
 zu tun. Die Studios, Namen und Daten bleiben erfunden.
