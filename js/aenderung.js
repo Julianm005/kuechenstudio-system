@@ -253,7 +253,7 @@ export function bereinige(live, ops) {
 }
 
 /**
- * Hängt eine Operation an den Entwurf. Ein `set` auf denselben Pfad ersetzt ein früheres `set`/`unset`,
+ * Hängt eine Operation an den Entwurf. Ein `set` auf denselben Pfad (oder darüber) ersetzt frühere `set`/`unset`,
  * solange dazwischen keine Strukturänderung (add/remove) lag; Operationen ohne Wirkung fallen weg.
  */
 export function fuegeOpHinzu(live, ops, op) {
@@ -262,10 +262,8 @@ export function fuegeOpHinzu(live, ops, op) {
     for (let i = neu.length - 1; i >= 0; i -= 1) {
       const frueher = neu[i];
       if (frueher.op === 'add' || frueher.op === 'remove') break;
-      if (frueher.pfad === op.pfad) {
-        neu.splice(i, 1);
-        break;
-      }
+      // Gleicher Pfad oder Kindpfad (z. B. Tag schließen, nachdem seine Zeit geändert wurde): überschrieben.
+      if (frueher.pfad === op.pfad || frueher.pfad?.startsWith(`${op.pfad}.`)) neu.splice(i, 1);
     }
   }
   neu.push(op);

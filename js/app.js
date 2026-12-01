@@ -1363,6 +1363,7 @@ verbindeWebsite(buehne, {
     if (editorFeld) editorFeld.value = wert;
     aktualisiereDaten(angezeigt(live));
     aktualisiereCheck(angezeigt(live));
+    zeichneAenderungen(live); // Zähler und Panel: sonst gäbe „Freigeben“ eine ungezeigte Farbe mit frei
   },
   nachTerminNeu: () => zeige('datum'),
 });

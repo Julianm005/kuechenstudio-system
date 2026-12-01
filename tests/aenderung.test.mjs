@@ -240,3 +240,16 @@ test('beschreibe: Öffnungszeit nennt Beginn oder Ende', () => {
   assert.match(beschreibe({ op: 'set', pfad: 'oeffnungszeiten.sa.1', wert: '15:30' }, l), /Samstag \(bis\)/);
   assert.match(beschreibe({ op: 'set', pfad: 'oeffnungszeiten.sa.0', wert: '09:00' }, l), /Samstag \(von\)/);
 });
+
+test('fuegeOpHinzu: set auf Elternpfad ersetzt frühere Sets auf Kindpfaden (Tag öffnen, ändern, schließen)', () => {
+  const l = live(); // so ist null
+  let ops = fuegeOpHinzu(l, [], { op: 'set', pfad: 'oeffnungszeiten.so', wert: ['10:00', '18:00'] });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'oeffnungszeiten.so.0', wert: '09:00' });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'oeffnungszeiten.so', wert: null });
+  assert.deepEqual(ops, []);
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'oeffnungszeiten.so', wert: ['10:00', '18:00'] });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'oeffnungszeiten.so.0', wert: '09:00' });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'oeffnungszeiten.so', wert: null });
+  ops = fuegeOpHinzu(l, ops, { op: 'set', pfad: 'oeffnungszeiten.so', wert: ['11:00', '15:00'] });
+  assert.equal(pruefeEntwurf(l, ops, heute, schema).gesperrt, false);
+});
