@@ -56,3 +56,45 @@ test('Platzhalter: die „+ Studio“-Vorlage (Musterstraße 1, 00000) warnt mit
   assert.equal(e.status, 'warnung');
   assert.equal(e.ziel, 'kontakt.strasse');
 });
+
+// ---------- Kontrast der Akzentfarbe ----------
+
+import { kontrastVerhaeltnis } from '../js/render.js';
+import { THEME_FARBEN } from '../js/check.js';
+
+test('Kontrast: die drei mitgelieferten Studios sind in Ordnung und nennen das Verhältnis', () => {
+  for (const id of IDS) {
+    const e = check(lade(id), 'kontrast');
+    assert.equal(e.status, 'ok', id);
+    assert.match(e.text, /\d,\d:1/, e.text);
+  }
+});
+
+test('Kontrast: hellgrauer Akzent auf hellem Theme warnt mit Verhältnis', () => {
+  const s = lade('kuechenwerk-elbtal');
+  s.akzent = '#dddddd';
+  const e = check(s, 'kontrast');
+  assert.equal(e.status, 'warnung');
+  assert.match(e.text, /nur \d,\d:1/, e.text);
+  assert.ok(e.text.includes('4,5:1'), e.text);
+});
+
+test('Kontrast: ohne oder mit ungültigem akzent und bei unbekanntem Theme ok, ohne Fehler', () => {
+  for (const aendere of [(s) => delete s.akzent, (s) => { s.akzent = 'rot'; }, (s) => { s.theme = 'neu'; }]) {
+    const s = lade('kuechenwerk-elbtal');
+    aendere(s);
+    assert.equal(check(s, 'kontrast').status, 'ok');
+  }
+});
+
+test('THEME_FARBEN stimmt mit --bg und --surface der Theme-Dateien überein', () => {
+  for (const name of Object.keys(THEME_FARBEN)) {
+    const css = readFileSync(new URL(`../css/themes/${name}.css`, import.meta.url), 'utf8');
+    for (const token of ['bg', 'surface']) {
+      const m = css.match(new RegExp(`--${token}:\\s*(#[0-9a-fA-F]{6})`));
+      assert.equal(THEME_FARBEN[name][token].toLowerCase(), m[1].toLowerCase(), `${name} --${token}`);
+    }
+  }
+  assert.deepEqual(Object.keys(THEME_FARBEN).sort(), ['atelier', 'landhaus', 'modern']);
+  assert.ok(kontrastVerhaeltnis('#000000', THEME_FARBEN.modern.bg) > 4.5);
+});

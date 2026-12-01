@@ -3,6 +3,7 @@
 
 import { parseDatum } from './zeit.js';
 import { erzeugeJsonLd } from './jsonld.js';
+import { kontrastVerhaeltnis } from './render.js';
 
 /** Status: ok ✅ | auto ⚙️ (automatisch gelöst) | warnung ⚠️ | fehler ❌ */
 export const STATUS_ZEICHEN = {
@@ -101,6 +102,27 @@ function pruefePlatzhalter(studio) {
   return ergebnis('platzhalter', titel, 'warnung', `„${t.text}“ sieht nach einem Platzhalter aus${mehr}. Vor der Veröffentlichung durch echte Angaben ersetzen.`, t.pfad);
 }
 
+/** Seiten- und Flächenfarbe je Theme (gleich mit css/themes/*.css, ein Test hält sie synchron). */
+export const THEME_FARBEN = {
+  modern: { bg: '#f8f6f1', surface: '#ffffff' },
+  landhaus: { bg: '#f4ecdc', surface: '#fbf6ea' },
+  atelier: { bg: '#0f0f10', surface: '#19191b' },
+};
+
+/** Die Akzentfarbe steht auf der Seite auch als Text (Sterne, Beschriftungen): 4,5:1 zu Seite und Fläche. */
+function pruefeKontrast(studio) {
+  const titel = 'Akzentfarbe gut lesbar (Kontrast)';
+  const flaechen = THEME_FARBEN[studio.theme];
+  if (!flaechen || !/^#[0-9a-f]{6}$/i.test(studio.akzent ?? '')) {
+    return ergebnis('kontrast', titel, 'ok', 'Das Design nutzt seine Standard-Akzentfarbe, sie ist auf Kontrast geprüft.');
+  }
+  const verhaeltnis = Math.min(...[flaechen.bg, flaechen.surface].map((f) => kontrastVerhaeltnis(studio.akzent, f)));
+  const zahl = verhaeltnis.toFixed(1).replace('.', ',');
+  return verhaeltnis >= 4.5
+    ? ergebnis('kontrast', titel, 'ok', `Akzentfarbe ${studio.akzent} erreicht ${zahl}:1 auf Seite und Fläche (nötig: 4,5:1, WCAG AA).`)
+    : ergebnis('kontrast', titel, 'warnung', `Akzentfarbe ${studio.akzent} hat nur ${zahl}:1 Kontrast zum Hintergrund. Als Textfarbe (Sterne, Beschriftungen) sind 4,5:1 nötig. Eine dunklere oder kräftigere Farbe wählen.`);
+}
+
 function pruefeOeffnungszeiten(studio) {
   const titel = 'Öffnungszeiten für alle 7 Tage gepflegt';
   const gueltig = (w) => w === null || (Array.isArray(w) && w.length === 2 && w.every((z) => /^\d\d:\d\d$/.test(z)));
@@ -138,7 +160,7 @@ function pruefeKontakt(studio) {
 }
 
 /**
- * Führt alle 9 Prüfungen aus.
+ * Führt alle 11 Prüfungen aus.
  * @param {object} studio  Studio-JSON
  * @param {Date} datum  simuliertes Datum (lokale Mitternacht)
  * @returns {{ergebnisse: object[], punkte: number, gesamt: number, schlechtester: string}}
@@ -157,6 +179,7 @@ export function pruefe(studio, datum) {
     pruefeStrukturierteDaten(jsonLd),
     pruefeKontakt(studio),
     pruefePlatzhalter(studio),
+    pruefeKontrast(studio),
   ];
   const punkte = ergebnisse.filter((e) => e.status === 'ok' || e.status === 'auto').length;
   const schlechtester = ['fehler', 'warnung'].find((s) => ergebnisse.some((e) => e.status === s)) ?? 'ok';

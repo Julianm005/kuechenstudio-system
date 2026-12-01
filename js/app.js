@@ -2,7 +2,7 @@
 // baut die Demo-Leiste und die Seitenpanels.
 // Neues Studio anlegen: JSON-Datei in data/ ablegen und die ID in js/studios.js eintragen.
 
-import { esc, kontrastVerhaeltnis, renderSeite, seitenAttribute } from './render.js';
+import { esc, renderSeite, seitenAttribute } from './render.js';
 import {
   isoDatum, parseDatum, tagPlusN, tageZwischen, aenderungen, zeitraumAllerStudios, naechsteAenderung, kurzDatum,
 } from './zeit.js';
@@ -1016,25 +1016,6 @@ function animiere(vorher) {
   });
 }
 
-const akzentGemeldet = new Set(); // „studio|theme|akzent“, damit eine Meldung nur einmal erscheint
-
-/** Warnt, wenn die Akzentfarbe als Textfarbe (Sterne, Beschriftungen) zu wenig Kontrast zum Hintergrund hat. */
-function pruefeAkzentKontrast(studio, theme) {
-  if (theme !== studio.theme) return; // fremde Themes behalten ihren eigenen Akzent
-  const schluessel = `${studio.id}|${theme}|${studio.akzent}`;
-  if (akzentGemeldet.has(schluessel) || !/^#[0-9a-f]{6}$/i.test(studio.akzent ?? '')) return;
-  const stil = getComputedStyle(website);
-  const flaechen = ['--surface', '--bg'].map((name) => stil.getPropertyValue(name).trim()).filter((f) => /^#[0-9a-f]{6}$/i.test(f));
-  if (!flaechen.length) return;
-  const schlechtester = Math.min(...flaechen.map((f) => kontrastVerhaeltnis(studio.akzent, f)));
-  if (schlechtester >= 4.5) return;
-  akzentGemeldet.add(schluessel);
-  zeigeMeldungen([{
-    icon: '⚠️',
-    text: `Akzentfarbe ${studio.akzent} hat nur ${schlechtester.toFixed(1).replace('.', ',')}:1 Kontrast zum Hintergrund. Als Textfarbe (Sterne, Beschriftungen) sind 4,5:1 nötig.`,
-  }]);
-}
-
 function rendern({ studio, live, theme, ort: gewaehlterOrt }) {
   const ort = typisch ? null : gewaehlterOrt; // eine typische Website hat keine Ortsseiten
   const optionen = { heute: simuliertesDatum, minuten: minutenJetzt(), typisch };
@@ -1081,7 +1062,6 @@ function rendern({ studio, live, theme, ort: gewaehlterOrt }) {
       ? `Küchenstudio für ${ort.name}: ${studio.name} in ${studio.kontakt.ort}, nur ${ort.km} km entfernt. ${studio.seo.beschreibung}`
       : studio.seo.beschreibung;
     document.querySelector('meta[name="description"]')?.setAttribute('content', beschreibung);
-    pruefeAkzentKontrast(studio, theme);
   }
   setzeJsonLd(erzeugeJsonLd(studio, { heute: simuliertesDatum }));
   for (const w of beide ? [...wurzeln(), vorherSeite] : wurzeln()) {
