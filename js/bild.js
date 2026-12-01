@@ -8,9 +8,16 @@ export const BREITEN = [640, 1280, 2000];
 const MITTE = 1280;
 
 const ROLLEN = {
-  hero: { hoehe: 853, sizes: '(min-width: 60rem) 50vw, 100vw', lade: 'loading="eager" fetchpriority="high"' },
+  hero: { hoehe: 853, sizes: '(min-width: 70rem) 70rem, 100vw', lade: 'loading="eager" fetchpriority="high"' },
   galerie: { hoehe: 960, sizes: '(min-width: 60rem) 33vw, (min-width: 40rem) 50vw, 100vw', lade: 'loading="lazy"' },
 };
+
+/** Fotos aus einem Studio entfernen (Vorlage für neue Studios: ohne Foto zeigt die Seite SVG und Farbwähler). */
+export function entferneFotos(studio) {
+  delete studio.hero.bild;
+  for (const k of studio.kuechen) delete k.bild;
+  return studio;
+}
 
 /**
  * @param {{bild: {datei: string}, alt: string, rolle: 'hero'|'galerie', wurzel: string}} optionen

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
-import { BREITEN, bildHtml } from '../js/bild.js';
+import { BREITEN, bildHtml, entferneFotos } from '../js/bild.js';
 import { pruefe } from '../js/check.js';
 import { parseDatum } from '../js/zeit.js';
 
@@ -119,4 +119,23 @@ test('jede WebP-Datei im Ordner img/ gehört zu einem Foto (keine Waisen)', () =
   const ordner = (dir) => readdirSync(new URL(dir, WURZEL), { withFileTypes: true }).flatMap((e) => (
     e.isDirectory() ? ordner(`${dir}${e.name}/`) : e.name.endsWith('.webp') ? [`${dir}${e.name}`] : []));
   for (const datei of ordner('img/')) assert.ok(benutzt.has(datei), `Waise: ${datei}`);
+});
+
+// Review-Fixes Phase 7
+test('Hero-sizes: einspaltiger Hero (landhaus) bekommt genug Breite, kein 50vw', () => {
+  const html = bildHtml({ bild, alt: 'a', rolle: 'hero', wurzel: '' });
+  assert.ok(html.includes('sizes="(min-width: 70rem) 70rem, 100vw"'), html);
+  assert.ok(!html.includes('50vw'), html);
+});
+
+test('entferneFotos: Vorlage für „+ Studio“ hat weder Hero- noch Küchenfotos, bleibt sonst gleich', () => {
+  const s = studio();
+  s.hero.bild = { datei: 'img/elbtal/hero', credit: 'x', alt: 'y' };
+  s.kuechen.forEach((k, i) => { k.bild = { datei: `img/elbtal/k${i}`, credit: 'x' }; });
+  const titel = s.kuechen.map((k) => k.titel);
+  const r = entferneFotos(s);
+  assert.equal(r, s);
+  assert.equal(r.hero.bild, undefined);
+  assert.ok(r.kuechen.every((k) => !('bild' in k)));
+  assert.deepEqual(r.kuechen.map((k) => k.titel), titel);
 });
