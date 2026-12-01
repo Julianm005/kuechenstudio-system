@@ -498,7 +498,7 @@ function aktualisiereStrahl(studio) {
     ? sichtbar.reduce((summe, s) => summe + aenderungen(s, echtesHeute(), simuliertesDatum).length, 0)
     : 0;
   const zeile = abweichung
-    ? `Simuliert ${deDatum(simuliertesDatum)}: ${seitHeute === 1 ? '1 Änderung' : `${seitHeute} Änderungen`} seit heute · ${naechsteText}`
+    ? `Simuliert ${deDatum(simuliertesDatum)}: ${seitHeute === 1 ? '1 Änderung' : `${seitHeute} Änderungen`} gegenüber heute · ${naechsteText}`
     : naechsteText.replace(/^Nächste: /, 'Nächste Änderung: ');
   const hinweisKnopf = document.getElementById('hinweis-aenderung');
   if (hinweisKnopf && !document.getElementById('leiste-hinweis').hidden) {
