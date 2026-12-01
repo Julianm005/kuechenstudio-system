@@ -115,3 +115,41 @@ test('Hinweisleiste: steht in der Insel kopf, vor dem Kopf, und sonst nirgends',
   const insel = seite.match(/<div class="insel" data-insel="kopf">([\s\S]*?)<header class="kopf">/);
   assert.ok(insel && insel[1].includes('hinweisleiste'));
 });
+
+// Phase 7: Fotos in Hero und Galerie
+const mitFotos = () => {
+  const s = elbtal();
+  s.hero.bild = { datei: 'img/elbtal/hero', credit: 'Fotografin, Unsplash', alt: 'Helle Küche mit Esstisch' };
+  s.kuechen[0].bild = { datei: 'img/elbtal/salbei', credit: 'Fotograf, Unsplash' };
+  return s;
+};
+const heroTeil = (html) => html.slice(html.indexOf('class="hero"'), html.indexOf('</section>', html.indexOf('class="hero"')));
+const galerieTeil = (html) => html.slice(html.indexOf('raster-kuechen'), html.indexOf('</section>', html.indexOf('raster-kuechen')));
+
+test('Hero mit Foto: img statt svg, kein Farbwähler, eager', () => {
+  const hero = heroTeil(renderSeite(mitFotos(), basis));
+  assert.ok(hero.includes('<img ') && hero.includes('fetchpriority="high"'), hero);
+  assert.ok(hero.includes('alt="Helle Küche mit Esstisch"'), hero);
+  assert.ok(!hero.includes('<svg') && !hero.includes('class="konfig"'), hero);
+});
+
+test('Hero ohne Foto: svg und Farbwähler wie bisher', () => {
+  const hero = heroTeil(renderSeite(elbtal(), basis));
+  assert.ok(hero.includes('<svg') && hero.includes('class="konfig"') && !hero.includes('<img '), hero);
+});
+
+test('Galerie gemischt: Küche mit bild zeigt img, Küche ohne bild zeigt svg', () => {
+  const s = mitFotos();
+  const teile = galerieTeil(renderSeite(s, basis)).split('<article').slice(1);
+  assert.equal(teile.length, s.kuechen.length);
+  assert.ok(teile[0].includes('<img ') && teile[0].includes('loading="lazy"') && !teile[0].includes('<svg'), teile[0]);
+  assert.ok(teile[0].includes(`alt="${s.kuechen[0].alt}"`), teile[0]);
+  assert.ok(teile[1].includes('<svg') && !teile[1].includes('<img '), teile[1]);
+});
+
+test('Bildpfade: Demo img/, Startseite ../img/, Ortsseite ../../img/', () => {
+  const s = mitFotos();
+  assert.ok(renderSeite(s, basis).includes('src="img/elbtal/hero-1280.webp"'));
+  assert.ok(renderSeite(s, { ...basis, routen: pfadRouten(0) }).includes('src="../img/elbtal/hero-1280.webp"'));
+  assert.ok(renderSeite(s, { ...basis, ort: s.nachbarorte[0], routen: pfadRouten(1) }).includes('src="../../img/elbtal/salbei-1280.webp"'));
+});
