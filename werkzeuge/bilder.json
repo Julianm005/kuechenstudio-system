@@ -1,0 +1,14 @@
+[
+  { "quelle": "bilder-quellen/elbtal/hero-02.jpg",            "ziel": "img/elbtal/hero",       "rolle": "hero",    "fokus": [0.5, 0.5] },
+  { "quelle": "bilder-quellen/elbtal/salbei-e_J7.jpg",        "ziel": "img/elbtal/salbei",     "rolle": "galerie", "fokus": [0.45, 0.5] },
+  { "quelle": "bilder-quellen/elbtal/insel-galerie-03.jpg",   "ziel": "img/elbtal/insel",      "rolle": "galerie", "fokus": [0.5, 0.5] },
+  { "quelle": "bilder-quellen/elbtal/eiche-LR1C.jpg",         "ziel": "img/elbtal/eiche",      "rolle": "galerie", "fokus": [0.45, 0.5] },
+  { "quelle": "bilder-quellen/moritzburg/hero-ZTGO.jpg",      "ziel": "img/moritzburg/hero",   "rolle": "hero",    "fokus": [0.5, 0.5] },
+  { "quelle": "bilder-quellen/moritzburg/cremeweiss-gJOi.jpg","ziel": "img/moritzburg/cremeweiss", "rolle": "galerie", "fokus": [0.4, 0.5] },
+  { "quelle": "bilder-quellen/moritzburg/graublau-ItvZ.jpg",  "ziel": "img/moritzburg/graublau",   "rolle": "galerie", "fokus": [0.5, 0.55] },
+  { "quelle": "bilder-quellen/moritzburg/holzinsel-FPhp.jpg", "ziel": "img/moritzburg/holzinsel",  "rolle": "galerie", "fokus": [0.55, 0.5] },
+  { "quelle": "bilder-quellen/atelier/hero-ki-gemini.jpg",    "ziel": "img/atelier/hero",      "rolle": "hero",    "fokus": [0.5, 0.5] },
+  { "quelle": "bilder-quellen/atelier/tiefschwarz-h3EG.jpg",  "ziel": "img/atelier/tiefschwarz","rolle": "galerie", "fokus": [0.5, 0.6] },
+  { "quelle": "bilder-quellen/atelier/anthrazit-lkgW.jpg",    "ziel": "img/atelier/anthrazit", "rolle": "galerie", "fokus": [0.5, 0.7] },
+  { "quelle": "bilder-quellen/atelier/eiche-galerie-02.jpg",  "ziel": "img/atelier/eiche",     "rolle": "galerie", "fokus": [0.5, 0.55] }
+]

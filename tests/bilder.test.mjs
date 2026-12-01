@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { BREITEN, bildHtml } from '../js/bild.js';
 import { pruefe } from '../js/check.js';
 import { parseDatum } from '../js/zeit.js';
@@ -71,4 +71,45 @@ test('Check 5: Studio ohne hero.bild bleibt wie bisher', () => {
   const e = alt(studio());
   assert.equal(e.status, 'ok');
   assert.ok(!/Hero/i.test(e.text), e.text);
+});
+
+// Ausgabe von werkzeuge/bilder.py: jedes Foto aus data/*.json liegt in drei Breiten auf der Platte
+const WURZEL = new URL('../', import.meta.url);
+const studios = () => readdirSync(new URL('data/', WURZEL))
+  .filter((f) => f.endsWith('.json') && !f.includes('schema'))
+  .map((f) => JSON.parse(readFileSync(new URL(`data/${f}`, WURZEL), 'utf8')));
+const fotos = () => studios().flatMap((s) => [
+  ...(s.hero.bild ? [{ studio: s.id, rolle: 'hero', datei: s.hero.bild.datei }] : []),
+  ...s.kuechen.filter((k) => k.bild).map((k) => ({ studio: s.id, rolle: 'galerie', datei: k.bild.datei })),
+]);
+
+/** Breite und Höhe aus dem WebP-Kopf (lossy „VP8 “ oder „VP8X“). */
+function webpMasse(buf) {
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(buf.toString('ascii', 8, 12), 'WEBP');
+  const art = buf.toString('ascii', 12, 16);
+  if (art === 'VP8 ') return { b: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (art === 'VP8X') return { b: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+  throw new Error(`WebP-Art ${art} nicht unterstützt`);
+}
+
+test('jedes Foto liegt in allen drei Breiten auf der Platte, mit richtigem Maß und Seitenverhältnis', () => {
+  for (const f of fotos()) {
+    for (const breite of BREITEN) {
+      const pfad = new URL(`${f.datei}-${breite}.webp`, WURZEL);
+      assert.ok(existsSync(pfad), `fehlt: ${f.datei}-${breite}.webp (${f.studio})`);
+      const { b, h } = webpMasse(readFileSync(pfad));
+      assert.equal(b, breite, `${f.datei}-${breite}.webp: Breite ${b}`);
+      const soll = f.rolle === 'hero' ? breite * 2 / 3 : breite * 3 / 4;
+      assert.ok(Math.abs(h - soll) <= 1, `${f.datei}-${breite}.webp: Höhe ${h}, erwartet ${Math.round(soll)}`);
+      assert.ok(statSync(pfad).size <= 600 * 1024, `${f.datei}-${breite}.webp ist größer als 600 KB`);
+    }
+  }
+});
+
+test('jede WebP-Datei im Ordner img/ gehört zu einem Foto (keine Waisen)', () => {
+  const benutzt = new Set(fotos().flatMap((f) => BREITEN.map((b) => `${f.datei}-${b}.webp`)));
+  const ordner = (dir) => readdirSync(new URL(dir, WURZEL), { withFileTypes: true }).flatMap((e) => (
+    e.isDirectory() ? ordner(`${dir}${e.name}/`) : e.name.endsWith('.webp') ? [`${dir}${e.name}`] : []));
+  for (const datei of ordner('img/')) assert.ok(benutzt.has(datei), `Waise: ${datei}`);
 });
