@@ -1086,7 +1086,11 @@ function zeigeLadefehler(fehler) {
   console.error(fehler);
   const kasten = document.createElement('p');
   kasten.setAttribute('role', 'alert');
-  kasten.style.cssText = 'margin:2rem auto;max-width:40rem;padding:1rem;color:#f2f2f2;font:16px/1.5 system-ui,sans-serif';
+  // Eigener dunkler Grund, damit die helle Schrift auch auf einem schon gerenderten hellen Theme lesbar bleibt
+  kasten.style.cssText = 'margin:2rem auto;max-width:40rem;padding:1rem;background:#202020;color:#f2f2f2;font:16px/1.5 system-ui,sans-serif';
+  // Die Leiste wurde nie gefüllt: keinen leeren Block und keinen reservierten Hinweisplatz stehen lassen
+  leiste.hidden = true;
+  document.documentElement.dataset.hinweis = 'gesehen';
   if (location.protocol === 'file:') {
     const live = 'https://julianm005.github.io/kuechenstudio-system/';
     const code = document.createElement('code');
