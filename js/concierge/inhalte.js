@@ -109,10 +109,14 @@ function trenneDaten(orig, heute, findeDaten) {
   let ohne = orig;
   let ende = null;
   let start = null;
+  const klein = orig.toLowerCase();
   for (const d of [...dat].reverse()) {
-    if (d.art === 'relativ' || d.art === 'tag') continue;
     const davor = ohne.slice(0, d.idx);
-    if (/\bab\s*$/i.test(davor)) start = d.iso; else ende = ende ?? d.iso;
+    const beginntMitAb = /^ab\b/.test(klein.slice(d.idx, d.idx + d.len)); // „ab Januar“, „ab heute“ stecken im Treffer
+    const startWort = /\b(?:ab|vom|von|erst)\s*$/i.test(davor);
+    // „heute“, „morgen“, „am Freitag“ zählen nur mit Stichwort davor als Datum; sonst gehören sie zum Titel
+    if ((d.art === 'relativ' || d.art === 'tag') && !beginntMitAb && !startWort && !/\b(?:bis|zum|noch)\s*$/i.test(davor)) continue;
+    if (startWort || beginntMitAb) start = d.iso; else ende = ende ?? d.iso;
     ohne = davor.replace(/\b(?:bis|ab|vom|zum|noch)\s*$/i, '') + ohne.slice(d.idx + d.len);
   }
   return { ohne: ohne.replace(/\s+/g, ' ').replace(/[\s,.:;-]+$/, '').trim(), ende, start };
@@ -158,7 +162,7 @@ function aktionAnlegen(orig, h) {
   const vorhanden = h.daten.aktionen.find((a) => a.titel.toLowerCase() === titel.toLowerCase());
   if (vorhanden) return aktionVorhanden(vorhanden, h);
   const ab = t.start ?? isoDatum(h.heute);
-  if (t.ende || t.start) return aktionErgebnis(titel, ab, t.ende, h); // Datum genannt: keine Rückfrage
+  if (t.ende) return aktionErgebnis(titel, ab, t.ende, h); // Enddatum genannt: keine Rückfrage
   return fragEnde('Bis wann soll die Aktion laufen?', titel, ab, h);
 }
 
@@ -345,7 +349,10 @@ function teamAendern(orig, daten) {
   };
 }
 
-const findeTeam = (text, liste) => liste.filter((p) => p.name.toLowerCase().split(' ').some((w) => w.length >= 3 && new RegExp(`\\b${w}\\b`).test(text)));
+// Namen können Sonderzeichen enthalten („M(ueller“) und Umlaute am Wortrand („Özil“): maskieren, Grenzen mit \p{L}
+const maskiere = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const findeTeam = (text, liste) => liste.filter((p) => p.name.toLowerCase().split(' ').some((w) => w.length >= 3
+  && new RegExp(`(?<![\\p{L}\\d])${maskiere(w)}(?![\\p{L}\\d])`, 'u').test(text)));
 const teamEntfernen = (p, daten) => ({
   ops: [{ op: 'remove', liste: 'team', position: daten.team.indexOf(p) }],
   antwort: `Ich habe ${p.name} aus dem Team entfernt.${NACH}`,

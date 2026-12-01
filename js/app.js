@@ -1477,8 +1477,11 @@ async function chatArbeite(id, text) {
   if (chatKi && text.length <= 500 && !chatKontext(id).undoVon) {
     zeigeChat(studios.get(id));
     chatPanel.tippt(true);
-    vorgabe = await interpretiereKI(text, entwurfStand(studios.get(id)).daten, simuliertesDatum, chatKi, c.kiVerlauf, schemaObjekt);
+    const vorStand = entwurfStand(studios.get(id)).daten; // Stand, auf den sich die Positionen der KI beziehen
+    vorgabe = await interpretiereKI(text, vorStand, simuliertesDatum, chatKi, c.kiVerlauf, schemaObjekt);
     chatPanel.tippt(false);
+    if (chats.get(id) !== c) return; // Studio wurde während des Wartens zurückgesetzt: Antwort verwerfen
+    if (vorgabe) vorgabe.basis = vorStand; // gespraech.js verwirft den Vorschlag, wenn sich der Stand seither geändert hat
     if (vorgabe) c.kiVerlauf.push({ role: 'user', content: text }, { role: 'assistant', content: vorgabe.antwort });
     else c.zeilen.push({ von: 'concierge', text: 'Die lokale KI hat keine brauchbare Antwort geliefert. Ich versuche es mit den Regeln.' });
   }

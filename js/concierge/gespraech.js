@@ -40,11 +40,14 @@ export function verarbeite(g, text, k, vorgabe = null) {
   const offenAktiv = g.offen && gleich(g.offen.basis, basis);
   const letzterAktiv = g.letzter && gleich(g.letzter.nachherOps, k.ops);
 
-  let r = vorgabe ?? interpretiere(text, basis, k.heute);
+  // Ein Vorschlag der KI bezieht sich auf den Stand bei der Anfrage; hat sich der Entwurf seither geändert, verfällt er
+  // (Positionen in Listen würden sonst auf den falschen Eintrag zeigen).
+  if (vorgabe?.basis && !gleich(vorgabe.basis, basis)) return antwort({ offen: null, letzter: g.letzter }, TEXTE.verfallen);
+  // Antwort auf eine offene Rückfrage hat Vorrang: „Vom 27.12. bis 5.1.“ ist sonst selbst ein neuer Wunsch
+  let r = vorgabe ?? (offenAktiv ? g.offen.fn(korrigiere(text)) : null) ?? interpretiere(text, basis, k.heute);
   let korrektur = false;
-  if (!r && offenAktiv) r = g.offen.fn(korrigiere(text));
   if (!r && letzterAktiv) {
-    r = interpretiereKorrektur(text, g.letzter.nachherOps.slice(g.letzter.vorherOps.length), wendeOpsAn(k.live, g.letzter.vorherOps).daten, k.heute);
+    r = interpretiereKorrektur(text, g.letzter.wunschOps, wendeOpsAn(k.live, g.letzter.vorherOps).daten, k.heute);
     korrektur = Boolean(r?.ops);
   }
   const neuesG = (aenderung) => ({ offen: null, letzter: g.letzter, ...aenderung });
@@ -73,7 +76,7 @@ export function verarbeite(g, text, k, vorgabe = null) {
   }
   const warnung = r.ohneWarnung ? '' : pruef.funde.filter((f) => f.stufe === 'warnung').map((f) => f.text).join(' ');
   return {
-    g: { offen: null, letzter: { vorherOps: ausgang, nachherOps: entwurf } },
+    g: { offen: null, letzter: { vorherOps: ausgang, nachherOps: entwurf, wunschOps: r.ops } },
     antwort: warnung ? `${r.antwort} ${warnung}` : r.antwort,
     chips: [],
     entwurf,
