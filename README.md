@@ -2,7 +2,7 @@
 
 **Eine komplette Website für ein Küchenstudio entsteht aus einer einzigen JSON-Datei plus einem austauschbaren Design-Layer, und sie hält sich aus ihren Daten selbst aktuell.**
 
-Reines HTML, CSS und Vanilla JavaScript. Kein Framework, kein Build-Schritt, keine Abhängigkeiten, keine externen Schriften oder Bilder.
+Reines HTML, CSS und Vanilla JavaScript. Kein Framework, keine Pakete, keine externen Schriften oder Bilder. Die Demo läuft ohne Build; für die fertigen Seiten gibt es ein kleines Build-Skript in reinem Node (`build.mjs`, nur Node-Bordmittel).
 
 > **Alle Studios, Namen, Adressen, Telefonnummern und E-Mail-Adressen sind erfunden.** Herstellernamen stehen nur als Text, ohne Logos.
 
@@ -22,6 +22,12 @@ data/<studio>.json ──► js/render.js ──► HTML-Bausteine ──► css
         ├──► js/jsonld.js   schema.org-Daten (FurnitureStore) im <head>
         └──► js/check.js    Qualitäts-Check mit 9 Prüfungen
 ```
+
+**Wie die Seiten entstehen:**
+
+1. **Demo (Browser):** `index.html` lädt die JSON-Dateien und rendert live. Datum, Editor und Ansichten ändern die Seite ohne Neuladen.
+2. **Fertige Seiten (Build):** `node build.mjs` prüft jede Studio-Datei (**Schema** = stimmt die Form, **Qualitäts-Check** = stimmt der Inhalt) und schreibt aus denselben Bausteinen statische HTML-Seiten nach `_site/`: je Studio eine Startseite und je Nachbarort eine echte Seite (`/<studio>/kuechenstudio-<ort>/`), dazu `sitemap.xml`. Ist etwas ungültig, bricht der Build ab und es wird nichts geschrieben.
+3. **Pipeline:** Eine GitHub Action führt bei jedem Push Tests und Build aus und veröffentlicht `main`. Nachts baut sie neu, damit die Seiten das Datum von heute kennen. Auf den fertigen Seiten rendert `js/seite.js` die zeitabhängigen Teile (Öffnungsstatus, Aktionen, Schließhinweis, Terminzeiten) beim Laden mit dem echten Berliner Datum neu; ohne JavaScript bleibt das HTML im Stand des Builds.
 
 - **Inhalt:** Eine JSON-Datei pro Studio (Adresse, Küchen, Team, Aktionen, Öffnungszeiten, Schließtage, Nachbarorte, FAQ).
 - **Bausteine:** `render.js` erzeugt daraus Header, Hero, Aktionen, Vorteile, Galerie, Marken, Team, Öffnungszeiten, FAQ, Nachbarorte und Footer.
@@ -73,7 +79,17 @@ oder
 npx serve .
 ```
 
-Dann `http://localhost:8000` öffnen.
+Dann `http://localhost:8000` öffnen (die Demo, live gerendert).
+
+Tests und fertige Seiten (Node 22, keine Pakete nötig):
+
+```
+node --test tests/*.test.mjs
+node build.mjs
+python -m http.server 8000 -d _site
+```
+
+`node build.mjs --datum=2026-11-16` baut für ein anderes Datum, `--ziel=ordner` schreibt woandershin. Das Muster `tests/*.test.mjs` ist nötig: Der Aufruf ohne Muster scheitert unter Windows.
 
 ## Neues Studio anlegen in 2 Minuten
 
@@ -87,12 +103,15 @@ Fertig: Das Studio erscheint in der Auswahl und in „Alle Studios“, bekommt O
 
 ```
 index.html
+build.mjs             baut die fertigen Seiten nach _site/ (Schema + Check als Tor)
+.github/workflows/    GitHub Action: Tests, Build, Veröffentlichung, Nachtbau
 data/                 eine JSON-Datei pro Studio, dazu studio.schema.json (Form der Daten)
 css/base.css          Layout und Bausteine (nur CSS-Variablen)
 css/themes/           modern.css, landhaus.css, atelier.css
 css/demo.css          Demo-Leiste, Panels, Geräterahmen (getrennt von der Website)
 js/app.js             Laden, Zustand (URL-Hash), Demo-Leiste, Panels
 js/studios.js         Liste der Studios und Themes
+js/seite.js           läuft auf den fertigen Seiten: zeitabhängige Teile mit echtem Datum neu rendern
 js/schema.js          prüft die Daten gegen das Schema (Browser und Node)
 js/render.js          Website aus JSON rendern (Routen und zeitabhängige Inseln)
 js/website.js         Verhalten der Website: Sprünge, Farbwähler, Terminformular
@@ -106,12 +125,15 @@ js/suche.js           „So sieht die Suche dich“
 js/kitchen-art.js     SVG-Küchen aus Farbwerten
 js/jsonld.js          schema.org-Daten
 js/check.js           Qualitäts-Check
-tests/                Tests mit `node --test tests/*.test.mjs` (derzeit: Ankündigungstexte der Leiste, Schema, Zeit, Render, JSON-LD)
+tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstexte der Leiste, Schema, Zeit, Render, JSON-LD, Build)
 ```
 
 ## Ehrliche Grenzen der Demo
 
-- **Ortsseiten sind in der Demo echte Seiten, für Google aber noch nicht.** Sie leben hinter dem `#` in der Adresse, und Suchmaschinen werten das nicht als eigene Seiten. Für den Produktivbetrieb müssten die Seiten vorab als HTML erzeugt werden (z. B. `/coswig/`). Die Demo zeigt Inhalt und Titel je Ort, löst aber nicht das Indexierungsproblem. Das wäre ein bewusst anderer Schritt, weil das Projekt hier ohne Build-Schritt bleibt.
+- **Alle Seiten sind `noindex`.** Die Studios sind erfunden; indexierbare Seiten mit Adresse, Telefonnummer und LocalBusiness-Daten könnten als echte Firmen in Suchergebnissen auftauchen. Darum stehen `<meta name="robots" content="noindex">` auf den fertigen Seiten und in der Demo. Folge: Das Lighthouse-Audit „is-crawlable“ fällt bewusst durch, SEO liegt unter 95. Alle übrigen SEO-Prüfungen bestehen. Im echten Betrieb gäbe es kein `noindex`. Die `sitemap.xml` entsteht trotzdem, um das Prinzip zu zeigen.
+- **Ortsseiten sind jetzt echte Seiten, aber ohne Besucher-Wirkung:** Der Build erzeugt sie als eigene HTML-Dateien (`/<studio>/kuechenstudio-<ort>/`). In der Demo leben sie weiter hinter dem `#`. Die Texte je Ort sind kurz; echte Ortsseiten bräuchten mehr eigenen Inhalt.
+- **Der Nachtbau stoppt nach 60 Tagen ohne Aktivität im Repository** (GitHub deaktiviert geplante Workflows). Dann bleibt das HTML im Stand des letzten Builds; mit JavaScript korrigiert `seite.js` die zeitabhängigen Teile weiter, ohne JavaScript wirkt die Seite veraltet.
+- **Der Validator prüft nur eine Teilmenge von JSON Schema** (`type`, `required`, `properties`, `additionalProperties`, `items`, `enum`, `pattern`, `minimum`, `maximum`, `minItems`, `maxItems`). Ein unbekanntes Schlüsselwort im Schema wirft einen Fehler, statt still ignoriert zu werden. Das Schema prüft die Form, der Qualitäts-Check den Inhalt.
 - **Kundenstimmen sind erfunden** und stehen nur als Text auf der Seite. Sie sind absichtlich nicht Teil der schema.org-Daten, denn erfundene Bewertungen in strukturierten Daten wären ein Verstoß gegen die Richtlinien der Suchmaschinen.
 - **Das Terminformular sendet nichts.** Es zeigt nur, wie Öffnungszeiten und Schließtage die Auswahl steuern.
 - **Der Live-Editor speichert nichts.** Änderungen leben im Speicher der Seite, ein Neuladen stellt die Originaldaten wieder her.
