@@ -332,8 +332,13 @@ function aktualisiereCheck(studio) {
   letztePunkte.set(studio.id, punkte);
   badge.textContent = `${punkte}/${gesamt}`;
   badge.className = `badge badge-${schlechtester}`;
+  // Die mitgelieferten Studios dürfen Warnungen zeigen (Landhaus bewusst 7/9). Das Etikett gilt nur, solange
+  // das Studio noch dem Original entspricht, sonst wäre es nach eigenen Änderungen falsch.
+  const gewollt = punkte < gesamt && STUDIO_IDS.includes(studio.id)
+    && pruefe(originale.get(studio.id), simuliertesDatum).punkte === punkte;
   document.getElementById('panel-check-unter').textContent =
-    `${studio.name} · ${punkte} von ${gesamt} bestanden · Stand ${deDatum(simuliertesDatum)}`;
+    `${studio.name} · ${punkte} von ${gesamt} bestanden · Stand ${deDatum(simuliertesDatum)}`
+    + (gewollt ? ' · Absichtlich unfertig: Hier lässt sich „Im Editor beheben“ ausprobieren.' : '');
   document.getElementById('check-liste').innerHTML = ergebnisse.map((e) => `
     <li class="check check-${e.status}">
       <span class="check-zeichen" role="img" aria-label="${STATUS_ZEICHEN[e.status].name}">${STATUS_ZEICHEN[e.status].zeichen}</span>
