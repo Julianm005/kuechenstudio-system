@@ -68,7 +68,7 @@ test('Außerhalb des Umfangs, leer, zu lang', () => {
   for (const text of ['Mach die Seite rot', 'Neue Kundenstimme: toll', 'Ändere den Seitentitel', 'Lösch die Küche Salbei']) {
     const r = verarbeite(neuesGespraech(), text, kontext());
     assert.equal(r.entwurf, null, text);
-    assert.match(r.antwort, /Noonu-Team/, text);
+    assert.match(r.antwort, /ändere ich nicht selbst/, text);
   }
   const leer = verarbeite(neuesGespraech(), '   ', kontext());
   assert.equal(leer.entwurf, null);
@@ -91,7 +91,7 @@ test('Prüfung sperrt: Fehler wird genannt, Entwurf bleibt', () => {
 test('Pfade außerhalb der Liste und offene Rücknahme', () => {
   const theme = verarbeite(neuesGespraech(), 'egal', kontext(), { ops: [{ op: 'set', pfad: 'theme', wert: 'atelier' }], antwort: 'x' });
   assert.equal(theme.entwurf, null);
-  assert.match(theme.antwort, /Noonu-Team/);
+  assert.match(theme.antwort, /ändere ich nicht selbst/);
   const rueck = verarbeite(neuesGespraech(), 'Montags nur noch bis 17 Uhr', kontext([], { undoVon: 'v1' }));
   assert.equal(rueck.entwurf, null);
   assert.match(rueck.antwort, /Rücknahme/);

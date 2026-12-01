@@ -2,7 +2,7 @@
 // Die Pfade kommen aus dem Schema (data/studio.schema.json), nicht aus einer eigenen Liste: Ein Pfad, den es
 // im Schema nicht gibt, kann der Chat nie anfassen. Dazu kommen Bereiche, die bewusst das Team pflegt.
 
-/** Bereiche, die der Chat nicht ändert (Antwort: „Das macht das Noonu-Team“). */
+/** Bereiche, die der Chat nicht ändert (Antwort: „Das ändere ich nicht selbst“). */
 export const TEAM_BEREICHE = ['id', 'theme', 'akzent', 'bundesland', 'seo', 'hero', 'vorteile', 'stimmen'];
 
 /** Schema-Knoten zu einem Pfad („team.1.rolle“) oder null, wenn der Pfad im Schema nicht vorkommt. */

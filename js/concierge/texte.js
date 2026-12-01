@@ -24,7 +24,7 @@ export function szenarien(studio) {
 export const TEXTE = {
   begruessung: 'Guten Tag! Ich bin Ihr Concierge. Schreiben Sie mir einfach, was sich auf Ihrer Website ändern soll. Ich lege es als Entwurf an; online geht nur, was Sie im Panel „Änderungen“ prüfen und freigeben.',
   nichtVerstanden: 'Das habe ich leider nicht verstanden. Ich kann zum Beispiel Öffnungszeiten, Betriebsferien, Aktionen, Team, Telefonnummer, Marken, Einzugsorte, neue Küchen und häufige Fragen ändern. Probieren Sie eines dieser Beispiele:',
-  teamAufgabe: 'Das macht das Noonu-Team. Ich kann Texte der Startseite, Seitentitel, Design, Kundenstimmen und vorhandene Küchen nicht selbst ändern. Alles andere erledige ich gern, zum Beispiel Öffnungszeiten, Aktionen oder Team.',
+  teamAufgabe: 'Das ändere ich nicht selbst. Texte der Startseite, Seitentitel, Design, Kundenstimmen und vorhandene Küchen gehören zur Pflege der Website. Alles andere erledige ich gern, zum Beispiel Öffnungszeiten, Aktionen oder Team.',
   leer: 'Schreiben Sie mir, was sich ändern soll, zum Beispiel:',
   zuLang: 'Bitte schreiben Sie kürzer, höchstens 500 Zeichen.',
   ruecknahmeOffen: 'Bitte geben Sie zuerst die Rücknahme frei oder verwerfen Sie sie. Danach kümmere ich mich um Ihren Wunsch.',
