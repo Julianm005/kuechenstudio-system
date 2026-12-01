@@ -35,13 +35,18 @@ function schliesstage(studio) {
   }));
 }
 
-/** @returns {object} JSON-LD-Objekt für ein Studio */
-export function erzeugeJsonLd(studio) {
+/**
+ * @param {object} studio
+ * @param {{url?: string}} [optionen]  url = Adresse der fertigen Seite (nur der Build kennt sie)
+ * @returns {object} JSON-LD-Objekt für ein Studio
+ */
+export function erzeugeJsonLd(studio, { url } = {}) {
   const k = studio.kontakt;
   return {
     '@context': 'https://schema.org',
     '@type': 'FurnitureStore',
     name: studio.name,
+    ...(url ? { url } : {}),
     description: studio.seo.beschreibung,
     address: {
       '@type': 'PostalAddress',
@@ -59,6 +64,16 @@ export function erzeugeJsonLd(studio) {
       name,
     })),
   };
+}
+
+/**
+ * Fertiges <script>-Element für das statische HTML. Im JSON wird jedes „<“ zu \u003c: sonst könnte ein Text
+ * wie „</script>“ im Studionamen das Element vorzeitig schließen und Markup einschleusen.
+ * (setzeJsonLd unten braucht das nicht: textContent wird nie als HTML gelesen.)
+ */
+export function jsonLdSkript(daten) {
+  const json = JSON.stringify(daten, null, 2).replaceAll('<', '\\u003c');
+  return `<script type="application/ld+json">${json}</script>`;
 }
 
 /** Schreibt (oder ersetzt) das JSON-LD-Skript im <head>. */
