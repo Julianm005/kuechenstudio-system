@@ -33,6 +33,11 @@ Ein Theme setzt mindestens diese zehn Tokens. Alles andere hat einen Standardwer
 | `--knopf-text` | Text auf dem Hauptknopf; Standard `--accent-contrast` |
 | `--status-offen` | Punkt der Status-Pille bei „geöffnet“ |
 | `--status-zu` | Punkt der Status-Pille bei „geschlossen“ |
+| `--flaeche-alt` | abgesetzte Abschnitte (Besuch, Termin); Standard `--surface` |
+| `--fuss-bg` | Fuß; Standard `--surface`, in `landhaus` dunkler Holzton |
+| `--fuss-linie` | Linie über dem Fuß; Standard `--line` |
+| `--fuss-text` | Text im Fuß; Standard `--text` |
+| `--fuss-muted` | Nebentext im Fuß (Rechtliches, Demo-Hinweis); Standard `--muted` |
 
 Die Studiofarbe `akzent` aus der JSON-Datei überschreibt `--accent` nur im Standard-Theme des Studios. Weil der Hauptknopf eine eigene Fläche hat, kann ein schwacher Akzent den Hauptknopf nicht unlesbar machen.
 

@@ -14,6 +14,13 @@
   --status-offen: #2e9e62;
   --status-zu: #b4533c;
 
+  /* Flächen: abgesetzte Abschnitte und Fuß */
+  --flaeche-alt: var(--surface);
+  --fuss-bg: var(--surface);
+  --fuss-linie: var(--line);
+  --fuss-text: var(--text);
+  --fuss-muted: var(--muted);
+
   /* Radien und Schatten */
   --radius-gross: var(--radius);
   --radius-rund: 50%;
@@ -280,7 +287,7 @@
 .sektion { padding-block: var(--abschnitt-abstand); }
 
 .sektion-flaeche {
-  background: var(--surface);
+  background: var(--flaeche-alt);
   border-block: 1px solid var(--line);
 }
 
@@ -491,18 +498,19 @@
 
 .fuss {
   padding-block: var(--abstand-8) var(--abstand-6);
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  background: var(--fuss-bg);
+  border-top: 1px solid var(--fuss-linie);
+  color: var(--fuss-text);
 }
 
 .fuss-raster { display: grid; gap: var(--abstand-6); }
 .fuss-name { font-size: var(--text-lead); margin-bottom: 0.5em; }
-.fuss-rechtliches { color: var(--muted); }
+.fuss-rechtliches { color: var(--fuss-muted); }
 
 /* „.website“ davor: sonst überschreibt .website p { margin: 0 0 1em } den Rand und die Zeile klebt links außen */
 .website .demo-hinweis {
   margin: var(--abstand-7) auto 0;
-  color: var(--muted);
+  color: var(--fuss-muted);
   font-size: var(--text-klein);
 }
 

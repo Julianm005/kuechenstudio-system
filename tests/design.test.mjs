@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { kontrastVerhaeltnis, kontrastfarbe } from '../js/render.js';
 
 const lese = (pfad) => readFileSync(new URL(`../${pfad}`, import.meta.url), 'utf8');
 
@@ -93,4 +94,80 @@ test('base.css: jede benutzte Variable ohne Rückfallwert ist definiert', () => 
 
 test('base.css: Standardwerte stehen mit Spezifität 0 (:where), damit Themes sie überschreiben', () => {
   assert.match(baseCss(), /^:where\(\.website\) \{/m);
+});
+
+// ---------- Themes ----------
+
+const THEMES = ['modern', 'landhaus', 'atelier'];
+const themeCss = (name) => lese(`css/themes/${name}.css`).replace(/\/\*[\s\S]*?\*\//g, '');
+
+/** Alle Tokens eines Themes: Standardwerte aus base.css, darüber die Werte aus der Theme-Datei. */
+function themeTokens(name) {
+  const karte = new Map(tokenBlock(baseCss()).tokens);
+  for (const block of themeCss(name).matchAll(/\[data-theme="[a-z]+"\]\s*\{([^}]*)\}/g)) {
+    for (const m of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) karte.set(m[1], m[2].trim());
+  }
+  return karte;
+}
+
+/** Löst `var(--x)`-Ketten bis zu einer Farbe `#rrggbb` auf. */
+function farbe(karte, name, tiefe = 0) {
+  const wert = karte.get(name);
+  assert.ok(wert !== undefined && tiefe < 6, `Token ${name} nicht auflösbar`);
+  const verweis = wert.match(/^var\((--[a-z0-9-]+)\)$/);
+  if (verweis) return farbe(karte, verweis[1], tiefe + 1);
+  assert.match(wert, /^#[0-9a-f]{6}$/i, `${name} ist keine #rrggbb-Farbe: ${wert}`);
+  return wert;
+}
+
+const TEXTPAARE = [
+  ['--text', '--bg'], ['--text', '--surface'], ['--text', '--flaeche-alt'],
+  ['--muted', '--bg'], ['--muted', '--surface'], ['--muted', '--flaeche-alt'],
+  ['--knopf-text', '--knopf-bg'], ['--accent-contrast', '--accent'],
+  ['--fuss-text', '--fuss-bg'], ['--fuss-muted', '--fuss-bg'],
+];
+const FLAECHENPAARE = [['--status-offen', '--surface'], ['--status-zu', '--surface'], ['--accent', '--surface']];
+
+for (const name of THEMES) {
+  test(`Kontrast ${name}: Text 4,5:1, Punkte und Linien 3:1`, () => {
+    const t = themeTokens(name);
+    const schlecht = [];
+    for (const [a, b] of TEXTPAARE) {
+      const k = kontrastVerhaeltnis(farbe(t, a), farbe(t, b));
+      if (k < 4.5) schlecht.push(`${a} auf ${b}: ${k.toFixed(2)}`);
+    }
+    for (const [a, b] of FLAECHENPAARE) {
+      const k = kontrastVerhaeltnis(farbe(t, a), farbe(t, b));
+      if (k < 3) schlecht.push(`${a} auf ${b}: ${k.toFixed(2)}`);
+    }
+    assert.deepEqual(schlecht, []);
+  });
+
+  test(`Theme ${name}: keine festen Farben in Selektoren, nur [data-theme]-Selektoren`, () => {
+    const css = themeCss(name);
+    const ohneTokens = css.replace(/--[a-z0-9-]+\s*:[^;]+;/g, '');
+    assert.deepEqual(ohneTokens.match(/#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])/g) ?? [], []);
+    for (const m of css.matchAll(/([^{}]+)\{/g)) {
+      for (const teil of m[1].split(',')) {
+        assert.match(teil.trim(), /^\[data-theme="[a-z]+"\]/, `fremder Selektor in ${name}.css: ${teil.trim()}`);
+      }
+    }
+  });
+}
+
+test('Studio-Akzent im eigenen Standard-Theme: Linie 3:1, Text auf Akzent 4,5:1', () => {
+  for (const id of ['kuechenwerk-elbtal', 'landhaus-moritzburg', 'atelier-kochraum']) {
+    const studio = JSON.parse(lese(`data/${id}.json`));
+    const t = themeTokens(studio.theme);
+    const flaeche = farbe(t, '--surface');
+    assert.ok(kontrastVerhaeltnis(studio.akzent, flaeche) >= 3, `${id}: Akzent auf Fläche`);
+    assert.ok(kontrastVerhaeltnis(studio.akzent, kontrastfarbe(studio.akzent)) >= 4.5, `${id}: Text auf Akzent`);
+  }
+});
+
+test('Demo-Chrome getrennt: demo.css benutzt keines der Website-Tokens', () => {
+  const demo = lese('css/demo.css');
+  const geteilt = [...tokenBlock(baseCss()).tokens.keys()].filter((t) => demo.includes(`var(${t}`));
+  assert.deepEqual(geteilt, []);
+  assert.ok(!demo.includes('data-theme'), 'demo.css darf nicht auf data-theme zielen');
 });

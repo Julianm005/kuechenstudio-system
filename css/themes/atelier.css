@@ -18,11 +18,12 @@
   --head-transform: uppercase;
   --head-spacing: 0.1em;
   color-scheme: dark;
-}
 
-[data-theme="atelier"] h1 { font-size: clamp(1.7rem, 4.4cqi, 2.4rem); }
-[data-theme="atelier"] h2 { font-size: clamp(1.3rem, 3.6cqi, 1.8rem); }
-[data-theme="atelier"] h3 { font-size: 1rem; }
+  /* Versalien sind breit: Überschriften eine Stufe kleiner */
+  --text-h1: clamp(1.7rem, 4.4cqi, 2.4rem);
+  --text-h2: clamp(1.3rem, 3.6cqi, 1.8rem);
+  --text-h3: 1rem;
+}
 
 /* Goldene Linie über den Überschriften */
 [data-theme="atelier"] .sektion h2::before {
@@ -30,7 +31,7 @@
   display: block;
   width: 2.5rem;
   height: 1px;
-  margin-bottom: 1rem;
+  margin-bottom: var(--abstand-4);
   background: var(--accent);
 }
 
@@ -44,15 +45,11 @@
   letter-spacing: 0.1em;
 }
 
-[data-theme="atelier"] .hauptnav a { font-size: 0.85rem; }
-[data-theme="atelier"] .btn { font-size: 0.85rem; font-weight: 600; }
-[data-theme="atelier"] .eyebrow { color: var(--accent); font-size: 0.85rem; }
+[data-theme="atelier"] .hauptnav a { font-size: var(--text-klein); }
+[data-theme="atelier"] .btn { font-size: var(--text-klein); font-weight: 600; }
+[data-theme="atelier"] .eyebrow { color: var(--accent); font-size: var(--text-klein); }
 
 [data-theme="atelier"] .logo { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.14em; }
-
-[data-theme="atelier"] .karte { border-color: var(--line); }
-[data-theme="atelier"] .aktion { border-left-color: var(--accent); }
-[data-theme="atelier"] .sektion-flaeche .karte { background: var(--bg); }
 
 /* Aufbau: das Bild dominiert, große Einzelbilder in der Galerie */
 [data-theme="atelier"] {
