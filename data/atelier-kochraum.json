@@ -72,14 +72,14 @@
     },
     {
       "id": "bronze-grifflos",
-      "titel": "Grifflos in dunkler Eiche",
+      "titel": "Dunkle Eiche mit Marmor",
       "stil": "grifflos",
       "front": "#6b5a48",
       "arbeitsplatte": "#cfc7b8",
       "wand": "#2a2623",
       "marke": "Schüller",
-      "beschreibung": "Dunkle Eichenfronten, helle Marmorrückwand und schwarze Armaturen schaffen einen Raum, in dem man gern bleibt.",
-      "alt": "Küche mit Fronten in dunkler Eiche, heller Marmorrückwand, schwarzem Hahn und beleuchteten Glasfächern",
+      "beschreibung": "Dunkle Eichenfronten, helle Marmorrückwand sowie schwarze Griffleisten und Armaturen schaffen einen Raum, in dem man gern bleibt.",
+      "alt": "Küche mit Fronten in dunkler Eiche und schwarzen Griffleisten, heller Marmorrückwand, schwarzem Hahn und beleuchteten Glasfächern",
       "bild": {
         "datei": "img/atelier/eiche",
         "credit": "Franco Debartolo, Unsplash"
