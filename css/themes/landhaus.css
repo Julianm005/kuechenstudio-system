@@ -1,5 +1,5 @@
 /* Theme „landhaus“: warm, handwerklich – Creme, Holztöne, Serifenschrift.
-   Setzt CSS-Variablen plus wenige gezielte Overrides. */
+   Setzt Tokens (siehe DESIGN.md) plus wenige gezielte Zierregeln. */
 
 [data-theme="landhaus"] {
   --bg: #f4ecdc;
@@ -13,6 +13,16 @@
   --font-body: Georgia, "Times New Roman", serif;
   --radius: 1rem;
   --head-weight: 700;
+
+  /* abgesetzte Abschnitte in dunklerem Creme, Fuß in dunklem Holzton */
+  --flaeche-alt: #efe4cf;
+  --fuss-bg: #3a2c20;
+  --fuss-linie: #3a2c20;
+  --fuss-text: #f4ecdc;
+  --fuss-muted: #d9c9ad;
+
+  /* Serifenschrift fällt breiter aus: Überschrift etwas kleiner, damit lange Wörter in die Zeile passen */
+  --text-h1: clamp(1.85rem, 5cqi, 2.8rem);
 }
 
 /* kleine Zierlinie unter den Überschriften */
@@ -21,33 +31,14 @@
   display: block;
   width: 3rem;
   height: 3px;
-  margin-top: 0.5rem;
+  margin-top: var(--abstand-2);
   border-radius: 2px;
   background: var(--accent);
-}
-
-[data-theme="landhaus"] .sektion-flaeche {
-  background: #efe4cf;
 }
 
 [data-theme="landhaus"] .sektion-flaeche .karte {
   background: var(--surface);
 }
-
-/* Fuß in dunklem Holzton */
-[data-theme="landhaus"] .fuss {
-  background: #3a2c20;
-  border-top-color: #3a2c20;
-  color: #f4ecdc;
-}
-
-[data-theme="landhaus"] .fuss-rechtliches,
-[data-theme="landhaus"] .demo-hinweis {
-  color: #d9c9ad;
-}
-
-/* Serifenschrift fällt breiter aus: Überschriften etwas kleiner, damit lange Wörter in die Zeile passen */
-[data-theme="landhaus"] h1 { font-size: clamp(1.85rem, 5cqi, 2.8rem); }
 
 /* Aufbau: einspaltiger, zentrierter Hero, breitere Galeriekarten */
 [data-theme="landhaus"] {

@@ -1,8 +1,65 @@
 /* base.css – Layout und Bausteine der Website.
-   Nutzt ausschließlich CSS-Variablen aus den Themes (css/themes/*.css):
-   --bg --surface --text --muted --line --accent --accent-contrast --font-head --font-body --radius
-   Optional (mit Rückfallwert): --head-weight --head-transform --head-spacing --radius-rund --radius-pille
+   Nutzt ausschließlich CSS-Variablen (Tokens, beschrieben in DESIGN.md).
+   Ein Theme (css/themes/*.css) muss setzen: --bg --surface --text --muted --line --accent --accent-contrast
+   --font-head --font-body --radius. Alles andere hat unten einen Standardwert.
+   Optional (mit Rückfallwert): --head-weight --head-transform --head-spacing
    Responsiv wird über Container Queries gesteuert (.website ist der Container). */
+
+/* Standardwerte aller Tokens. :where() hält die Spezifität bei 0, damit ein Theme (data-theme sitzt am
+   selben Element) jeden Wert ohne Streit überschreibt. */
+:where(.website) {
+  /* Hauptknopf und Status */
+  --knopf-bg: var(--accent);
+  --knopf-text: var(--accent-contrast);
+  --pille-bg: var(--bg);
+  --hinweis-bg: var(--text);
+  --hinweis-text: var(--bg);
+  --status-offen: #238a52;
+  --status-zu: #b4533c;
+  --knopf-rand: var(--text);
+
+  /* Flächen: abgesetzte Abschnitte und Fuß */
+  --flaeche-alt: var(--surface);
+  --fuss-bg: var(--surface);
+  --fuss-linie: var(--line);
+  --fuss-text: var(--text);
+  --fuss-muted: var(--muted);
+
+  /* Radien und Schatten */
+  --radius-gross: var(--radius);
+  --radius-rund: 50%;
+  --radius-pille: 999px;
+  --schatten-karte: none;
+  --schatten-leiste: none;
+
+  /* Abstände (4-Punkt-Raster) */
+  --abstand-1: 0.25rem;
+  --abstand-2: 0.5rem;
+  --abstand-3: 0.75rem;
+  --abstand-4: 1rem;
+  --abstand-5: 1.25rem;
+  --abstand-6: 1.5rem;
+  --abstand-7: 2rem;
+  --abstand-8: 2.5rem;
+  --abstand-9: 3rem;
+  --abschnitt-abstand: clamp(2.5rem, 8cqi, 4.5rem);
+  --hero-abstand: clamp(2rem, 8cqi, 4.5rem);
+
+  /* Schriftgrößen. Handy (390 px): 16 → 20 → 25 → 31 px, je Schritt etwa 1,25 */
+  --text-xs: 0.75rem;
+  --text-klein: 0.85rem;
+  --text-mittel: 0.95rem;
+  --text-lead: 1.1rem;
+  --text-gross: 1.2rem;
+  --text-h3: 1.25rem;
+  --text-h2: clamp(1.55rem, 4.2cqi, 2.1rem);
+  --text-h1: clamp(1.95rem, 5.4cqi, 3rem);
+
+  /* Layoutgrößen */
+  --inhalt-breite: 70rem;
+  --inhalt-schmal: 46rem;
+  --tipp-flaeche: 2.75rem;
+}
 
 .website {
   color-scheme: light; /* Auswahllisten, Datumsfelder und Scrollleisten folgen dem Theme (Atelier: dunkel) */
@@ -50,10 +107,9 @@
   min-width: 0;
 }
 
-/* Stufen am Handy (390 px): 16 → 20 → 25 → 31 px, je Schritt etwa 1,25 */
-.website h1 { font-size: clamp(1.95rem, 5.4cqi, 3rem); }
-.website h2 { font-size: clamp(1.55rem, 4.2cqi, 2.1rem); }
-.website h3 { font-size: 1.25rem; margin-bottom: 0.4em; }
+.website h1 { font-size: var(--text-h1); }
+.website h2 { font-size: var(--text-h2); }
+.website h3 { font-size: var(--text-h3); margin-bottom: 0.4em; }
 
 /* Ruhige Zeilenumbrüche: Überschriften ausgewogen, Fließtext ohne einzelnes Wort in der letzten Zeile */
 .website :is(h1, h2, h3) { text-wrap: balance; }
@@ -79,11 +135,11 @@
 }
 
 .inhalt {
-  width: min(100% - 2rem, 70rem);
+  width: min(100% - var(--abstand-7), var(--inhalt-breite));
   margin-inline: auto;
 }
 
-.inhalt-schmal { max-width: 46rem; }
+.inhalt-schmal { max-width: var(--inhalt-schmal); }
 
 /* ---------- Buttons ---------- */
 
@@ -91,30 +147,70 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
+  min-height: var(--tipp-flaeche);
   padding: 0.6em 1.4em;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--knopf-bg);
   border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--knopf-bg);
+  color: var(--knopf-text);
   font-weight: 600;
   text-decoration: none;
   text-align: center;
 }
 
-.website .btn { color: var(--accent-contrast); }
+.website .btn { color: var(--knopf-text); }
 
 .btn:hover { filter: brightness(1.08); }
 
 .website .btn-zweit {
   background: transparent;
   color: var(--text);
-  border-color: var(--text);
+  border-color: var(--knopf-rand);
 }
 
-.btn-klein { min-height: 2.5rem; padding: 0.4em 1em; font-size: 0.95rem; }
+.btn-klein { min-height: 2.5rem; padding: 0.4em 0.85em; font-size: var(--text-mittel); }
 
-.buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--abstand-3); }
+
+/* ---------- Hinweisleiste (über dem Kopf, schließbar) ---------- */
+
+.hinweisleiste {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--abstand-3);
+  padding: var(--abstand-1) var(--abstand-4);
+  background: var(--hinweis-bg);
+  color: var(--hinweis-text);
+  font-size: var(--text-mittel);
+}
+
+.hinweisleiste[hidden] { display: none; }
+
+.website .hinweisleiste p { margin: 0; text-align: center; }
+
+.hinweisleiste a { font-weight: 600; }
+
+/* Der Standard-Fokusring (Akzent) ginge auf der farbigen Leiste unter: hier folgt er der Textfarbe */
+.website .hinweisleiste :focus-visible { outline-color: currentColor; }
+
+.hinweisleiste-zu {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tipp-flaeche);
+  height: var(--tipp-flaeche);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.hinweisleiste-zu:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+
+.hinweisleiste-zu svg { width: 1rem; height: 1rem; stroke: currentColor; }
 
 /* ---------- Kopf ---------- */
 
@@ -127,29 +223,42 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding-block: 0.8rem;
+  gap: var(--abstand-2) var(--abstand-3);
+  padding-block: var(--abstand-3);
 }
 
 .website .logo {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--tipp-flaeche);
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--text-gross);
   text-decoration: none;
 }
 
-.kopf-marke { min-width: 0; }
+/* Name, Status und Knopf liegen im selben Raster: Name und Knopf oben, der Status als Pille darunter (nie
+   in der schmalen Spalte neben dem Knopf gequetscht), danach die Navigation. */
+.kopf-marke { display: contents; }
+.kopf-zeile > .logo { min-width: 0; } /* lange Namen dürfen umbrechen statt die Zeile zu sprengen */
+.kopf-zeile > .btn { grid-column: 2; grid-row: 1; }
+/* „Typische Website“ ersetzt die Status-Pille durch eine Warnung: gleicher Platz wie die Pille */
+.kopf-marke > .demo-warnung { grid-column: 1 / -1; grid-row: 2; }
 
 .website .status {
   display: flex;
+  width: fit-content;
+  max-width: 100%;
   align-items: center;
-  gap: 0.45rem;
-  margin: 0.15rem 0 0;
-  color: var(--muted);
+  gap: var(--abstand-2);
+  margin: var(--abstand-1) 0 0;
+  padding: var(--abstand-1) var(--abstand-3);
+  border-radius: var(--radius-pille);
+  grid-column: 1 / -1;
+  grid-row: 2;
+  background: var(--pille-bg);
+  color: var(--text);
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--text-klein);
   line-height: 1.3;
   hyphens: manual; /* „öffnet“ soll nicht getrennt werden */
 }
@@ -160,17 +269,17 @@
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: #b4533c;
+  background: var(--status-zu);
 }
 
-.status-offen::before { background: #2e9e62; }
+.status-offen::before { background: var(--status-offen); }
 
-.hauptnav { grid-column: 1 / -1; grid-row: 2; }
+.hauptnav { grid-column: 1 / -1; grid-row: 3; }
 
 .hauptnav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  gap: var(--abstand-1) var(--abstand-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -179,38 +288,50 @@
 .hauptnav a {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding-block: 0.4rem;
+  min-height: var(--tipp-flaeche);
+  padding-block: var(--abstand-2);
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: var(--text-mittel);
 }
 
 .hauptnav a:hover { text-decoration: underline; }
 
 /* Die einzeilige Navigation neben dem Namen braucht Platz: Landhaus und Atelier (breitere, gesperrte Schrift)
    brechen sie unter etwa 64rem um, deshalb steht sie darunter in einer eigenen Zeile */
+/* Sehr schmal (unter 23rem, z. B. 360 px): ein langer Name in Versalien (Atelier) und der Knopf passen nicht
+   mehr nebeneinander. Dann bekommt der Knopf eine eigene Zeile, damit nichts über den Rand läuft. */
+@container (max-width: 23rem) {
+  .kopf-zeile > .btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .website .status,
+  .kopf-marke > .demo-warnung { grid-row: 3; }
+  .hauptnav { grid-row: 4; }
+}
+
 @container (min-width: 64rem) {
   .kopf-zeile { grid-template-columns: auto 1fr auto; }
   .hauptnav { grid-column: 2; grid-row: 1; justify-self: end; }
+  .kopf-zeile > .btn { grid-column: 3; }
+  .website .status,
+  .kopf-marke > .demo-warnung { grid-column: 1; }
 }
 
 /* ---------- Hero ---------- */
 
-.hero { padding-block: clamp(2rem, 8cqi, 4.5rem); }
+.hero { padding-block: var(--hero-abstand); }
 
-.hero-raster { display: grid; gap: 2rem; align-items: center; }
+.hero-raster { display: grid; gap: var(--abstand-7); align-items: center; }
 
-.zurueck { margin-bottom: 1.25rem; font-size: 0.95rem; font-weight: 600; }
-.zurueck a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.zurueck { margin-bottom: var(--abstand-5); font-size: var(--text-mittel); font-weight: 600; }
+.zurueck a { display: inline-flex; align-items: center; min-height: var(--tipp-flaeche); }
 
 .eyebrow {
   margin-bottom: 0.75em;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--text-mittel);
   font-weight: 600;
 }
 
-.hero-lead { max-width: 38rem; color: var(--muted); font-size: 1.1rem; }
+.hero-lead { max-width: 38rem; color: var(--muted); font-size: var(--text-lead); }
 
 .hero-bild svg,
 .kueche-bild svg {
@@ -219,29 +340,29 @@
   height: auto;
 }
 
-.hero-bild svg { border-radius: var(--radius); }
+.hero-bild svg { border-radius: var(--radius-gross); }
 
 /* Aufbau pro Theme über Variablen: --hero-spalten, --hero-bild-order, --hero-text-ausrichtung, --galerie-min */
 .hero-text { text-align: var(--hero-text-ausrichtung, start); }
 .hero-text .buttons { justify-content: var(--hero-text-ausrichtung, start); }
 
 @container (min-width: 52rem) {
-  .hero-raster { grid-template-columns: var(--hero-spalten, 1fr 1.1fr); gap: 3rem; }
+  .hero-raster { grid-template-columns: var(--hero-spalten, 1fr 1.1fr); gap: var(--abstand-9); }
   .hero-bild { order: var(--hero-bild-order, 0); }
 }
 
 /* ---------- Sektionen und Raster ---------- */
 
-.sektion { padding-block: clamp(2.5rem, 8cqi, 4.5rem); }
+.sektion { padding-block: var(--abschnitt-abstand); }
 
 .sektion-flaeche {
-  background: var(--surface);
+  background: var(--flaeche-alt);
   border-block: 1px solid var(--line);
 }
 
 .raster {
   display: grid;
-  gap: 1rem;
+  gap: var(--abstand-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -249,14 +370,15 @@
 
 .raster-aktionen { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .raster-vorteile { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-.raster-kuechen  { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--galerie-min, 18rem)), 1fr)); gap: 1.5rem; }
+.raster-kuechen  { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--galerie-min, 18rem)), 1fr)); gap: var(--abstand-6); }
 .raster-team     { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 
 .karte {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.25rem;
+  border-radius: var(--radius-gross);
+  box-shadow: var(--schatten-karte);
+  padding: var(--abstand-5);
 }
 
 .sektion-flaeche .karte { background: var(--bg); }
@@ -265,8 +387,8 @@
 
 /* Aktionen */
 
-.aktion { border-left: 4px solid var(--accent); }
-.hinweis { color: var(--muted); font-size: 0.95rem; }
+.aktion { border-color: var(--accent); }
+.hinweis { color: var(--muted); font-size: var(--text-mittel); }
 
 /* Vorteile */
 
@@ -275,24 +397,24 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  margin-bottom: 0.75rem;
-  border-radius: var(--radius-rund, 50%);
+  margin-bottom: var(--abstand-3);
+  border-radius: var(--radius-rund);
   background: var(--accent);
   color: var(--accent-contrast);
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--text-mittel);
 }
 
 /* Küchen-Galerie */
 
 .kueche { padding: 0; overflow: hidden; }
 .kueche-bild { background: var(--line); }
-.karte-text { padding: 1.25rem; }
+.karte-text { padding: var(--abstand-5); }
 
 .marke {
   margin-bottom: 0.5em;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-klein);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -301,15 +423,15 @@
 /* Marken */
 
 .marken {
-  padding-block: 1.75rem;
+  padding-block: var(--abstand-6);
   border-block: 1px solid var(--line);
 }
 
 .website .marken-titel {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--abstand-3);
   color: var(--muted);
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--text-klein);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -318,11 +440,11 @@
 .marken-liste {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+  gap: var(--abstand-1) var(--abstand-6);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 1.05rem;
+  font-size: var(--text-lead);
   font-weight: 600;
 }
 
@@ -335,32 +457,31 @@
   place-items: center;
   width: 4rem;
   height: 4rem;
-  margin-bottom: 0.75rem;
-  border-radius: var(--radius-rund, 50%);
+  margin-bottom: var(--abstand-3);
+  border-radius: var(--radius-rund);
   background: var(--accent);
   color: var(--accent-contrast);
   font-family: var(--font-head);
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: var(--text-gross);
 }
 
 .person p { margin-bottom: 0.25em; }
-.seit { color: var(--muted); font-size: 0.9rem; }
+.seit { color: var(--muted); font-size: var(--text-klein); }
 
 /* Besuch / Öffnungszeiten */
 
-.besuch-raster { display: grid; gap: 2rem; }
+.besuch-raster { display: grid; gap: var(--abstand-7); }
 
 .adresse { font-style: normal; }
 
 /* Telefon und E-Mail sind die wichtigsten Tipp-Ziele auf dem Handy */
-.adresse a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.adresse a { display: inline-flex; align-items: center; min-height: var(--tipp-flaeche); }
 
 .schliess-hinweis {
-  margin-top: 1.25rem;
-  padding: 0.9rem 1rem;
+  margin-top: var(--abstand-5);
+  padding: var(--abstand-4);
   border: 1px solid var(--accent);
-  border-left-width: 4px;
   border-radius: var(--radius);
   background: var(--bg);
   font-weight: 600;
@@ -370,7 +491,7 @@
 
 .zeiten th,
 .zeiten td {
-  padding: 0.55rem 0.5rem;
+  padding: var(--abstand-2) var(--abstand-2);
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
@@ -381,17 +502,17 @@
 .zeiten tr.heute td { border-bottom-color: var(--accent); font-weight: 700; }
 
 .heute-marke {
-  margin-left: 0.4rem;
+  margin-left: var(--abstand-2);
   padding: 0.1em 0.55em;
-  border-radius: var(--radius-pille, 999px);
+  border-radius: var(--radius-pille);
   background: var(--accent);
   color: var(--accent-contrast);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
 @container (min-width: 44rem) {
-  .besuch-raster { grid-template-columns: 1fr 1.2fr; gap: 3rem; }
+  .besuch-raster { grid-template-columns: 1fr 1.2fr; gap: var(--abstand-9); }
 }
 
 /* FAQ */
@@ -402,8 +523,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 0;
+  gap: var(--abstand-4);
+  padding: var(--abstand-4) 0;
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -420,45 +541,46 @@
 }
 
 .faq-eintrag[open] summary::after { content: "–"; content: "–" / ""; }
-.faq-eintrag p { margin: 0 0 1rem; color: var(--muted); }
+.faq-eintrag p { margin: 0 0 var(--abstand-4); color: var(--muted); }
 
 /* Nachbarorte */
 
 .orte {
-  padding-block: 2.5rem;
+  padding-block: var(--abstand-8);
   border-top: 1px solid var(--line);
 }
 
-.website .orte-titel { font-size: 1.1rem; margin-bottom: 0.75rem; }
+.website .orte-titel { font-size: var(--text-lead); margin-bottom: var(--abstand-3); }
 
 .orte-liste {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: var(--abstand-2) var(--abstand-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.orte-liste a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+.orte-liste a { display: inline-flex; align-items: center; min-height: var(--tipp-flaeche); font-weight: 600; }
 
 /* Footer */
 
 .fuss {
-  padding-block: 2.5rem 1.5rem;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  padding-block: var(--abstand-8) var(--abstand-6);
+  background: var(--fuss-bg);
+  border-top: 1px solid var(--fuss-linie);
+  color: var(--fuss-text);
 }
 
-.fuss-raster { display: grid; gap: 1.5rem; }
-.fuss-name { font-size: 1.15rem; margin-bottom: 0.5em; }
-.fuss-rechtliches { color: var(--muted); }
+.fuss-raster { display: grid; gap: var(--abstand-6); }
+.fuss-name { font-size: var(--text-lead); margin-bottom: 0.5em; }
+.fuss-rechtliches { color: var(--fuss-muted); }
 
 /* „.website“ davor: sonst überschreibt .website p { margin: 0 0 1em } den Rand und die Zeile klebt links außen */
 .website .demo-hinweis {
-  margin: 2rem auto 0;
-  color: var(--muted);
-  font-size: 0.85rem;
+  margin: var(--abstand-7) auto 0;
+  color: var(--fuss-muted);
+  font-size: var(--text-klein);
 }
 
 @container (min-width: 44rem) {
@@ -477,28 +599,28 @@
 /* ---------- Kundenstimmen ---------- */
 
 .raster-stimmen { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-.stimme blockquote { margin: 0 0 0.75rem; }
+.stimme blockquote { margin: 0 0 var(--abstand-3); }
 .stimme blockquote p { margin: 0; }
-.stimme .sterne { margin: 0 0 0.5rem; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.1em; }
-.stimme-name { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.stimme .sterne { margin: 0 0 var(--abstand-2); color: var(--accent); font-size: var(--text-lead); letter-spacing: 0.1em; }
+.stimme-name { color: var(--muted); font-size: var(--text-klein); font-weight: 600; }
 
-.klein-hinweis { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.85rem; }
+.klein-hinweis { margin: var(--abstand-3) 0 0; color: var(--muted); font-size: var(--text-klein); }
 
 /* ---------- Terminanfrage ---------- */
 
-.termin-raster { display: grid; gap: 0.9rem; margin-bottom: 1rem; }
+.termin-raster { display: grid; gap: var(--abstand-4); margin-bottom: var(--abstand-4); }
 
 @container (min-width: 36rem) {
   .termin-raster { grid-template-columns: 1fr 1fr; }
 }
 
-.termin-feld { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.termin-feld > span { font-size: 0.9rem; font-weight: 600; }
+.termin-feld { display: flex; flex-direction: column; gap: var(--abstand-1); min-width: 0; }
+.termin-feld > span { font-size: var(--text-klein); font-weight: 600; }
 
 .termin-feld select,
 .termin-feld input {
-  min-height: 2.75rem;
-  padding: 0.4rem 0.6rem;
+  min-height: var(--tipp-flaeche);
+  padding: var(--abstand-2) var(--abstand-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg);
@@ -513,7 +635,7 @@
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  padding-right: 2.5rem;
+  padding-right: var(--abstand-8);
   background-image:
     linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -533,7 +655,7 @@
   border-color: var(--accent);
 }
 
-.website .termin-hinweis { min-height: 1.5em; margin: 0 0 0.75rem; color: var(--muted); }
+.website .termin-hinweis { min-height: 1.5em; margin: 0 0 var(--abstand-3); color: var(--muted); }
 .termin-danke h3 { margin-top: 0; }
 .termin-danke:focus { outline: none; }
 
@@ -543,14 +665,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
+  gap: var(--abstand-2) var(--abstand-4);
+  margin-top: var(--abstand-3);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-klein);
 }
 
 .website .konfig-titel { font-weight: 600; }
-.website .konfig label { display: inline-flex; align-items: center; gap: 0.4rem; }
+.website .konfig label { display: inline-flex; align-items: center; gap: var(--abstand-2); }
 /* Farbwähler: Der Browser setzt um das Farbfeld einen Innenabstand und einen eigenen Rand, dadurch sah es
    aus wie ein Ring um einen Block mit anderen Ecken. Hier füllt die Farbe das ganze Feld, die Ecken
    gibt der Rahmen vor (overflow: hidden schneidet die Farbfläche passend zu). */
@@ -560,7 +682,7 @@
   padding: 0;
   overflow: hidden;
   cursor: pointer;
-  width: 2.75rem;
+  width: var(--tipp-flaeche);
   height: 2.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -582,13 +704,14 @@
     z-index: 5;
     display: grid;
     grid-template-columns: 1.3fr 1fr 1fr;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem;
+    gap: var(--abstand-2);
+    padding: var(--abstand-2) var(--abstand-4);
     background: var(--surface);
     border-top: 1px solid var(--line);
+    box-shadow: var(--schatten-leiste);
   }
 
-  .mobilleiste .btn { min-height: 2.75rem; padding: 0.4em 0.5em; font-size: 0.95rem; }
+  .mobilleiste .btn { min-height: var(--tipp-flaeche); padding: 0.4em 0.5em; font-size: var(--text-mittel); }
 
   /* Die feststehende Leiste darf fokussierte Elemente nicht verdecken (WCAG 2.4.11): beim Anspringen
      bleibt unten Platz in Höhe der Leiste. Ihre eigenen Knöpfe sind davon ausgenommen. */

@@ -111,6 +111,23 @@ export function pfadRouten(tiefe) {
   };
 }
 
+/**
+ * Schmale Leiste über dem Kopf: Hinweis auf aktuelle oder bald beginnende Schließzeiten. Der Text kommt aus
+ * den Daten (schliessHinweis), nie aus dem HTML. Schließen und Merken übernimmt website.js (data-hinweis ist
+ * der Schlüssel: Studio und Text, ein neuer Text erscheint also wieder).
+ */
+function hinweisleiste(studio, heute, routen, typisch) {
+  const text = typisch ? null : schliessHinweis(studio, heute);
+  if (!text) return '';
+  return `
+  <aside class="hinweisleiste" aria-label="Hinweis" data-hinweis="${esc(`${studio.id}|${text}`)}">
+    <p>${esc(text)} <a ${routen.anker(`${idp}besuch`)}>Öffnungszeiten ansehen</a></p>
+    <button type="button" class="hinweisleiste-zu" aria-label="Hinweis schließen">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
+  </aside>`;
+}
+
 function kopf(studio, routen, aktionen, tel, status, typisch) {
   const nav = [
     ['kuechen', 'Küchen'],
@@ -463,7 +480,8 @@ function kontext(studio, { theme, heute, minuten = null, ort = null, typisch = f
  * Datum neu, der Rest der Seite bleibt, wie er gebaut wurde.
  */
 const INSELN = {
-  kopf: (k) => kopf(k.studio, k.routen, k.aktionen, k.tel, oeffnungsStatus(k.studio, k.heute, k.minuten), k.typisch),
+  kopf: (k) => hinweisleiste(k.studio, k.heute, k.routen, k.typisch)
+    + kopf(k.studio, k.routen, k.aktionen, k.tel, oeffnungsStatus(k.studio, k.heute, k.minuten), k.typisch),
   aktionen: (k) => aktionenBlock(k.aktionen, k.heute, k.typisch),
   besuch: (k) => besuch(k.studio, k.heute, k.tel, k.typisch),
   termin: (k) => termin(k.studio, k.heute),

@@ -1,22 +1,49 @@
-/* Theme „modern“: hell, klar, viel Weißraum. Setzt nur CSS-Variablen. */
+/* Theme „modern“: warm, hell, viel Weißraum, klare Sans-Schrift, dunkler Hauptknopf.
+   Hauptrichtung der Design-Vorlage (siehe DESIGN.md). Setzt Tokens plus eine Zierregel für das Logo. */
 
 [data-theme="modern"] {
-  --bg: #f7f6f2;
+  --bg: #f8f6f1;
   --surface: #ffffff;
-  --text: #1d2421;
-  --muted: #56605a;
-  --line: #e3e1da;
+  --text: #1b2420;
+  --muted: #55605a;
+  --line: #e4e0d6;
   --accent: #4f7a63;
   --accent-contrast: #ffffff;
   --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --radius: 0.6rem;
-  --head-weight: 800;
-  --head-spacing: -0.01em;
+  --radius: 0.5rem;
+  --radius-gross: 1rem;
+
+  /* Elevation einmal: Karten sind flach (nur Haarlinie), nur die Mobilleiste liegt über dem Inhalt und wirft
+     einen weichen Schatten nach oben */
+  --schatten-leiste: 0 -8px 20px -10px rgb(27 36 32 / 0.18);
+
+  /* Hauptknopf schiefergrau statt Akzentfarbe, Zweitknopf mit dünner, aber sichtbarer Linie */
+  --knopf-bg: #2f383e;
+  --knopf-text: #ffffff;
+  --knopf-rand: #7d827a;
+
+  /* Status-Pille in sanftem Salbeigrün */
+  --pille-bg: #e6eee4;
+
+  /* Hinweisleiste in warmem Sand */
+  --hinweis-bg: #e3d6bd;
+  --hinweis-text: #1b2420;
+
+  /* Überschriften: mittleres Gewicht, enge Laufweite, große Seitenüberschrift */
+  --head-weight: 600;
+  --head-spacing: -0.02em;
+  --text-h1: clamp(2rem, 6cqi, 3.5rem);
 }
 
-/* Aufbau: Bild vor dem Text, dichtere Galerie */
+/* Wortmarke in Versalien */
+[data-theme="modern"] .logo {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Aufbau: Text links, Bild rechts, dichtere Galerie */
 [data-theme="modern"] {
-  --hero-bild-order: -1;
+  --hero-bild-order: 0;
   --galerie-min: 15rem;
 }

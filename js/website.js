@@ -1,4 +1,5 @@
-// website.js – Verhalten der Website selbst: Sprung zu Abschnitten, Farbwähler im Hero, Terminformular.
+// website.js – Verhalten der Website selbst: Sprung zu Abschnitten, Farbwähler im Hero, Terminformular,
+// Hinweisleiste schließen.
 // Gemeinsam für die Demo (app.js) und die fertig gebauten Seiten (seite.js). Kein Zustand außer dem DOM:
 // welches Studio gemeint ist, sagt der Aufrufer über studioFuer.
 
@@ -6,6 +7,34 @@ import { esc } from './render.js';
 import { kuechenSVG } from './kitchen-art.js';
 import { parseDatum } from './zeit.js';
 import { terminAuswahl, langesDatum } from './termin.js';
+
+const HINWEIS_PREFIX = 'kuechenstudio-hinweis-zu:';
+
+/** Hat jemand diesen Hinweis in dieser Sitzung geschlossen? Ohne Speicher oder bei Fehlern: nein. */
+export function hinweisIstZu(speicher, schluessel) {
+  try {
+    return speicher?.getItem(HINWEIS_PREFIX + schluessel) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Merkt den geschlossenen Hinweis für die Sitzung. Schlägt der Speicher fehl, bleibt es beim Schließen im DOM. */
+export function merkeHinweisZu(speicher, schluessel) {
+  try {
+    speicher?.setItem(HINWEIS_PREFIX + schluessel, '1');
+  } catch {
+    // Speicher gesperrt oder voll: der Hinweis ist dann nur bis zur nächsten Neuzeichnung zu
+  }
+}
+
+function sitzungsSpeicher() {
+  try {
+    return sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Hängt die Website-Listener einmal an die Wurzel (Ereignisse blubbern nach oben, spätere Neuzeichnungen
@@ -19,6 +48,18 @@ import { terminAuswahl, langesDatum } from './termin.js';
  * @param {(formular: HTMLFormElement) => void} [optionen.nachTerminNeu]  „Neue Anfrage“ nach der Danke-Ansicht
  */
 export function verbindeWebsite(wurzel, { studioFuer, nachFarbe, nachTerminNeu }) {
+  const speicher = sitzungsSpeicher();
+
+  // Hinweisleiste: geschlossene bleiben zu, auch wenn die Insel „kopf“ neu gezeichnet wird (anderes Datum,
+  // Studiowechsel). Ein neuer Text (andere Schließzeit) hat einen anderen Schlüssel und erscheint wieder.
+  const blendeGeschlosseneAus = () => {
+    for (const leiste of wurzel.querySelectorAll('.hinweisleiste:not([hidden])')) {
+      if (hinweisIstZu(speicher, leiste.dataset.hinweis)) leiste.hidden = true;
+    }
+  };
+  blendeGeschlosseneAus();
+  new MutationObserver(blendeGeschlosseneAus).observe(wurzel, { childList: true, subtree: true });
+
   // Sprung innerhalb der Seite: scrollt zum Abschnitt, ohne den Hash (= Zustand der Demo) zu ändern.
   wurzel.addEventListener('click', (ereignis) => {
     const link = ereignis.target.closest('[data-scroll]');
@@ -37,6 +78,15 @@ export function verbindeWebsite(wurzel, { studioFuer, nachFarbe, nachTerminNeu }
         ziel.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });
       }
       ziel.focus({ preventScroll: true });
+      return;
+    }
+    const zu = ereignis.target.closest('.hinweisleiste-zu');
+    if (zu) {
+      const leiste = zu.closest('.hinweisleiste');
+      merkeHinweisZu(speicher, leiste.dataset.hinweis);
+      leiste.hidden = true;
+      // Der Fokus darf nicht mit dem Knopf verschwinden: zurück zum Namen oben auf der Seite
+      leiste.closest('.insel')?.querySelector('.logo')?.focus();
       return;
     }
     const neu = ereignis.target.closest('[data-termin-neu]');

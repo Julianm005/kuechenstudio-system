@@ -54,7 +54,7 @@ Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie
 
 Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Knöpfe: **Nächste Änderung** springt auf das Datum, an dem sich auf der Seite als Nächstes etwas ändert, **Daten ansehen** öffnet das JSON, **Neues Studio** das Formular zum Anlegen. Der Hinweis verschwindet nach der ersten Benutzung und kommt nur wieder, wenn der Browser-Speicher gesperrt ist.
 
-- **Studio und Design** wechseln unabhängig voneinander. Die Designs ändern nicht nur Farben und Schrift, sondern auch den Aufbau von Hero und Galerie (Bild vor dem Text, zentrierter Hero, große Einzelbilder). Der Zustand steht in der URL, z. B. `#/kuechenwerk-elbtal/atelier`, damit Links teilbar sind.
+- **Studio und Design** wechseln unabhängig voneinander. Die Designs ändern nicht nur Farben und Schrift, sondern auch den Aufbau von Hero und Galerie (Text links und Bild rechts, zentrierter Hero, große Einzelbilder). Alle drei Designs teilen sich dieselben Bausteine und Tokens, beschrieben in [`DESIGN.md`](DESIGN.md). Der Zustand steht in der URL, z. B. `#/kuechenwerk-elbtal/atelier`, damit Links teilbar sind.
 - **Zeitstrahl und Zeitraffer:** Ein Regler über den Zeitraum aller Aktionen und Schließzeiträume (mit Puffer, derzeit etwa August 2026 bis Februar 2027) mit Balken für Aktionen (blau) und Schließzeiträume (rot). Ziehen oder „Zeitraffer“ drücken, und die Seite altert live: Aktionen verschwinden und erscheinen, der Öffnungsstatus wechselt. Jede Änderung meldet die Demo in Worten („… ist abgelaufen und wurde automatisch ausgeblendet“). Die Zeile „Nächste Änderung“ nennt das nächste Ereignis, in „Alle Studios“ mit Studioname. Weicht das Datum vom echten Heute ab, steht dort zusätzlich, in wie vielen Punkten sich die Seite gegenüber heute unterscheidet („Simuliert 05.01.2027: 2 Änderungen gegenüber heute …“). Eine Aktion, die zwischen heute und dem Datum beginnt und endet, zählt dabei nicht. Die Uhrzeit bleibt die echte. Alternativ das Datumsfeld, z. B. 16.11.2026, 28.12.2026 oder 05.01.2027.
 - **Ansicht:** Desktop, Handy (390 px) oder alle Studios nebeneinander.
 - **Vergleich: typische Website:** Zeigt dasselbe Studio so, wie die Marktstudie typische Seiten beschreibt: abgelaufene Aktion noch sichtbar, kein Live-Status, keine Ortsseiten. Rote Markierungen zählen die Probleme.
@@ -65,7 +65,7 @@ Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Kn�
 - **Qualitäts-Check:** 9 Prüfungen mit ✅ in Ordnung, ⚙️ automatisch gelöst, ⚠️ Warnung, ❌ Fehler. Küchenwerk Elbtal erreicht 9/9, Landhausküchen Moritzburg zeigt bewusst zwei Warnungen. Bei jeder Warnung springt „Im Editor beheben“ direkt zum passenden Feld.
 - **Daten (JSON):** das Studio-JSON, das daraus erzeugte JSON-LD und „So sieht die Suche dich“, eine neutrale Vorschau, wie Suchmaschinen Name, Status, Öffnungszeiten und Einzugsgebiet aus den strukturierten Daten lesen.
 - **+ Studio:** Ein neues Studio entsteht aus einer Vorlage in Sekunden. Der Check zeigt danach, was noch fehlt. Hat die gewählte Akzentfarbe als Textfarbe zu wenig Kontrast zum Hintergrund (unter 4,5:1), meldet die Demo das einmal.
-- **Auf der Website selbst:** Beratungstermin-Formular (nur freie Zeiten innerhalb der Öffnungszeiten, Schließtage gesperrt), Farbwähler unter dem Hero-Bild und auf dem Handy eine feste Schnellleiste (Anrufen, Termin, Besuch).
+- **Auf der Website selbst:** Hinweisleiste über dem Kopf, wenn eine Schließzeit läuft oder in den nächsten 30 Tagen beginnt (aus den Daten, schließbar), Status-Pille mit Live-Status, Beratungstermin-Formular (nur freie Zeiten innerhalb der Öffnungszeiten, Schließtage gesperrt), Farbwähler unter dem Hero-Bild und auf dem Handy eine feste Schnellleiste (Anrufen, Termin, Besuch).
 
 ## Lokal starten
 
@@ -108,7 +108,8 @@ index.html
 build.mjs             baut die fertigen Seiten nach _site/ (Schema + Check als Tor)
 .github/workflows/    GitHub Action: Tests, Build, Veröffentlichung, Nachtbau
 data/                 eine JSON-Datei pro Studio, dazu studio.schema.json (Form der Daten)
-css/base.css          Layout und Bausteine (nur CSS-Variablen)
+DESIGN.md             Design-Vorlage: Tokens (Farben, Typo, Abstände, Radien, Schatten) und Bausteinregeln
+css/base.css          Layout und Bausteine (nur Tokens; Standardwerte im Block oben)
 css/themes/           modern.css, landhaus.css, atelier.css
 css/demo.css          Demo-Leiste, Panels, Geräterahmen (getrennt von der Website)
 js/app.js             Laden, Zustand (URL-Hash), Demo-Leiste, Panels
@@ -116,7 +117,7 @@ js/studios.js         Liste der Studios und Themes
 js/seite.js           läuft auf den fertigen Seiten: zeitabhängige Teile mit echtem Datum neu rendern
 js/schema.js          prüft die Daten gegen das Schema (Browser und Node)
 js/render.js          Website aus JSON rendern (Routen und zeitabhängige Inseln)
-js/website.js         Verhalten der Website: Sprünge, Farbwähler, Terminformular
+js/website.js         Verhalten der Website: Sprünge, Farbwähler, Terminformular, Hinweisleiste schließen
 js/zeit.js            Datum, Öffnungsstatus, Schließtage, Änderungen zwischen zwei Daten
 js/zeitstrahl.js      Balken für den Zeitstrahl
 js/passend.js         Überschriften so verkleinern, dass lange Wörter nicht mitten im Wort brechen
@@ -146,6 +147,9 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 - **Der Concierge versteht nur geübte Sätze.** Er arbeitet mit Regeln, nicht mit einem Sprachmodell: Stichwörter, Datums- und Uhrzeitmuster, kleine Tippfehler und fehlende Umlaute gleicht er aus, freie Formulierungen versteht er nicht und sagt das dann, mit Beispielen. Jede Aktion braucht ein Enddatum (so verlangt es das Datenmodell). Neue Küchen entstehen nur als Illustration, ein Foto per Chat gibt es noch nicht. Der Chat-Verlauf wird nicht gespeichert.
 - **Die optionale KI läuft nur lokal.** Mit `?ki` in der Adresse und einer laufenden lokalen Ollama-Instanz (`localhost:11434`) lässt sich der Concierge auf ein lokales Sprachmodell umschalten. Auf GitHub Pages und ohne `?ki` fragt die Seite nie danach und zeigt keine Auswahl. Das Modell erzeugt nur Änderungsvorschläge, die dieselbe Prüfung durchlaufen; den Antworttext schreibt die Demo selbst. Ohne laufendes Ollama meldet Chrome bei `?ki` eine verweigerte Verbindung in der Konsole.
 - **Urheber im Verlauf** ist „Editor“, „Concierge“ oder „Editor und Concierge“, je nachdem, wer den Entwurf gefüllt hat.
+- **Die Hinweisleiste kann auf gebauten Seiten kurz aufblitzen.** Sie steht im fertigen HTML; hat jemand sie in der Sitzung schon geschlossen, blendet `seite.js` sie erst nach dem Laden aus, und die Seite rückt dabei etwas nach oben. Dasselbe passiert, wenn Bautag und echter Tag verschiedene Hinweise ergeben.
+- **Die Hinweisleiste kennt nur Schließzeiten.** Sie zeigt den Text zu aktuellen oder in 30 Tagen beginnenden Schließzeiträumen aus den Daten; ein freier Hinweistext (z. B. für eine Messe) ist im Datenmodell nicht vorgesehen. Geschlossen bleibt sie nur für die Browser-Sitzung (`sessionStorage`).
+- **Das Design ist ein eigener Entwurf nach Mustern, keine Kopie.** Die Küchenbilder sind SVG-Illustrationen aus den Farbwerten; der Look des Entwurfs „Küchenstudio Weimar“ (warm, hell, dunkler Hauptknopf) dient als Stimmung, nicht als 1:1-Vorlage. Echte Fotos fehlen noch.
 - **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät.
 - **Panels überlagern bei wenig Platz.** Unter etwa 1170 px (schmales Panel) bzw. 1430 px (breites Panel) Fensterbreite liegt ein offenes Panel über der Website, statt daneben zu stehen.
 - **Tab-Reihenfolge der Leiste:** Am Desktop folgt sie der Anordnung auf dem Bildschirm (Auswahl, Zeit, Werkzeuge). Auf dem Handy stehen „Steuerung“ und die Auswahl im Quelltext vor „Heute“ und „Zeitraffer“, weil die Zeitsteuerung dort oben sichtbar bleibt und die übrigen Gruppen hinter „Steuerung“ aufklappen.
@@ -155,7 +159,7 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 
 - Semantisches HTML, Alt-Texte für alle Küchenbilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
 - Kontraste der Website wurden für alle 3 × 3 Studio-Design-Kombinationen per Skript geprüft (mindestens AA).
-- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen, die gebauten Seiten haben sich dadurch nicht geändert):
+- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen; **vor Phase 6 (Design-Vorlage) gemessen und seitdem nicht neu**, Farben, Kopf und Hinweisleiste haben sich geändert):
 
   | Seite | Gerät | Performance | Accessibility | Best Practices | SEO |
   |---|---|---|---|---|---|

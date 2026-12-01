@@ -611,7 +611,7 @@ html:has(#buehne.ansicht-desktop) {
 
 .website .aktion-neu { animation: aktion-ein 0.7s ease-out; }
 .website .aktion-geht { animation: aktion-aus 0.55s ease-in forwards; pointer-events: none; }
-.website .status-neu { animation: status-blitz 1.6s ease-out; border-radius: 4px; }
+.website .status-neu { animation: status-blitz 1.6s ease-out; }
 
 @keyframes aktion-ein {
   from { opacity: 0; transform: translateY(14px) scale(0.97); box-shadow: 0 0 0 4px rgba(76, 175, 128, 0.7); }
@@ -625,7 +625,7 @@ html:has(#buehne.ansicht-desktop) {
 
 @keyframes status-blitz {
   0% { box-shadow: 0 0 0 6px rgba(242, 184, 75, 0.7); background: rgba(242, 184, 75, 0.35); }
-  100% { box-shadow: 0 0 0 6px rgba(242, 184, 75, 0); background: transparent; }
+  100% { box-shadow: 0 0 0 6px rgba(242, 184, 75, 0); } /* Hintergrund endet ohne Angabe beim Wert der Pille */
 }
 
 /* Weniger Bewegung: Deckkraft statt Verschiebung, Farbblitze bleiben */
