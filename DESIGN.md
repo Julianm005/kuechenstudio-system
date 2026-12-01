@@ -117,11 +117,11 @@ Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder 
 
 ### Karten
 
-Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius`, Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen Marke, Titel, Farbpunkte. Aktionen haben einen Streifen in `--accent` links.
+Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius`, Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen Marke, Titel, Farbpunkte. Aktionen tragen den ganzen Rand in `--accent` (kein Randstreifen nur an einer Seite). Elevation wird einmal erklärt: Karten tragen die Linie, `--schatten-karte` ist für Themes gedacht, die statt der Linie einen Schatten wollen (nie beides).
 
 ### Mobilleiste
 
-Am Handy (Container unter 40 rem) fest am unteren Rand: Anrufen, Termin, Besuch. Fläche `--surface`, Linie oben, `--schatten-leiste`, Sicherheitsabstand für Geräte mit Gestenleiste. Am Seitenende bleibt Platz, damit nichts verdeckt wird.
+Am Handy (Container unter 40 rem) fest am unteren Rand: Anrufen, Termin, Besuch. Fläche `--surface`, Linie oben, optional `--schatten-leiste` (in `modern` ein weicher Schatten nach oben, weil die Leiste über dem Inhalt liegt). Sie klebt am unteren Rand des Containers, am Seitenende steht sie unter dem Fuß; beim Anspringen fokussierter Elemente bleibt unten Platz in Leistenhöhe (WCAG 2.4.11).
 
 ## Kontrast
 

@@ -194,3 +194,23 @@ test('Demo-Chrome getrennt: demo.css benutzt keines der Website-Tokens', () => {
   assert.deepEqual(geteilt, []);
   assert.ok(!demo.includes('data-theme'), 'demo.css darf nicht auf data-theme zielen');
 });
+
+// ---------- Karten, Aktionen, Mobilleiste ----------
+
+test('Karten: Radius und Schatten kommen aus Tokens', () => {
+  const regel = baseCss().match(/^\.karte \{([^}]*)\}/m);
+  assert.ok(regel, 'Regel ".karte" fehlt');
+  assert.match(regel[1], /var\(--radius-gross\)/);
+  assert.match(regel[1], /var\(--schatten-karte\)/);
+});
+
+test('Mobilleiste: Schatten kommt aus dem Token', () => {
+  const regeln = [...baseCss().matchAll(/\.mobilleiste \{([^}]*)\}/g)].map((m) => m[1]).join('\n');
+  assert.match(regeln, /var\(--schatten-leiste\)/);
+});
+
+test('Kein einseitiger Randstreifen an Kästen (base.css und Themes)', () => {
+  for (const css of [baseCss(), ...THEMES.map(themeCss)]) {
+    assert.ok(!/border-left/.test(css), 'border-left gefunden');
+  }
+});

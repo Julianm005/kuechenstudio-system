@@ -363,7 +363,8 @@
 .karte {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-gross);
+  box-shadow: var(--schatten-karte);
   padding: var(--abstand-5);
 }
 
@@ -373,7 +374,7 @@
 
 /* Aktionen */
 
-.aktion { border-left: 4px solid var(--accent); }
+.aktion { border-color: var(--accent); }
 .hinweis { color: var(--muted); font-size: var(--text-mittel); }
 
 /* Vorteile */
@@ -466,9 +467,8 @@
 
 .schliess-hinweis {
   margin-top: var(--abstand-5);
-  padding: var(--abstand-4) var(--abstand-4);
+  padding: var(--abstand-4);
   border: 1px solid var(--accent);
-  border-left-width: 4px;
   border-radius: var(--radius);
   background: var(--bg);
   font-weight: 600;
@@ -695,6 +695,7 @@
     padding: var(--abstand-2) var(--abstand-4);
     background: var(--surface);
     border-top: 1px solid var(--line);
+    box-shadow: var(--schatten-leiste);
   }
 
   .mobilleiste .btn { min-height: var(--tipp-flaeche); padding: 0.4em 0.5em; font-size: var(--text-mittel); }
