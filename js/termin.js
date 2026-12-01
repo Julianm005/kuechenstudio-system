@@ -31,11 +31,13 @@ export function terminAuswahl(studio, tag, heute) {
   const pause = schliessung(studio, tag);
   const zeiten = zeitenAm(studio, tag);
   if (!zeiten) {
-    const grund = pause ? `wegen „${pause.grund}“ geschlossen` : 'Ruhetag';
     const weiter = naechsteOeffnung(studio, tag);
+    const ist = pause?.feiertag
+      ? `Feiertag (${pause.grund})`
+      : `${pause ? 'bei uns' : 'unser'} ${pause ? `wegen „${pause.grund}“ geschlossen` : 'Ruhetag'}`;
     return {
       slots: [],
-      hinweis: `Am ${kurzDatum(tag)} ist ${pause ? 'bei uns' : 'unser'} ${grund}.${weiter ? ` Nächster möglicher Tag: ${langesDatum(isoDatum(weiter.datum))}, ${weiter.von} Uhr.` : ''}`,
+      hinweis: `Am ${kurzDatum(tag)} ist ${ist}.${weiter ? ` Nächster möglicher Tag: ${langesDatum(isoDatum(weiter.datum))}, ${weiter.von} Uhr.` : ''}`,
     };
   }
   const slots = [];

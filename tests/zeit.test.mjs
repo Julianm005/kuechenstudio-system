@@ -116,3 +116,21 @@ test('naechsteOeffnung überspringt den Feiertag', () => {
   const n = naechsteOeffnung(elbtal, parseDatum('2027-05-05'));
   assert.equal(isoDatum(n.datum), '2027-05-07');
 });
+
+// ---------- Termine an Feiertagen ----------
+
+test('Termine: Feiertag liefert keine Slots, Hinweis nennt Feiertag und nächsten Tag', async () => {
+  const { terminAuswahl, ersterTerminTag } = await import('../js/termin.js');
+  const a = terminAuswahl(elbtal, parseDatum('2027-05-06'), parseDatum('2027-05-01'));
+  assert.deepEqual(a.slots, []);
+  assert.ok(a.hinweis.startsWith('Am 06.05. ist Feiertag (Christi Himmelfahrt).'), a.hinweis);
+  assert.ok(a.hinweis.includes('Nächster möglicher Tag'), a.hinweis);
+  assert.equal(isoDatum(ersterTerminTag(elbtal, parseDatum('2027-05-05'))), '2027-05-07');
+});
+
+test('Termine: Betriebsferien behalten ihren Text, normaler Werktag hat Slots', async () => {
+  const { terminAuswahl } = await import('../js/termin.js');
+  const ferien = terminAuswahl(elbtal, parseDatum('2026-12-28'), parseDatum('2026-12-01'));
+  assert.ok(ferien.hinweis.includes('wegen „Betriebsferien“ geschlossen'), ferien.hinweis);
+  assert.ok(terminAuswahl(elbtal, parseDatum('2026-12-02'), parseDatum('2026-12-01')).slots.length > 0);
+});
