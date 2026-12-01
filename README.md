@@ -177,21 +177,21 @@ Fotos von Unsplash (Unsplash-Lizenz: kostenlos, auch kommerziell, ohne Genehmigu
 
 - Semantisches HTML, Alt-Texte für alle Bilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
 - Kontraste der Website wurden für alle 3 × 3 Studio-Design-Kombinationen per Skript geprüft (mindestens AA).
-- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten, 01.12.2026, nach Vorab-Build und `noindex`; die Demo-Zeilen nach Phase 4 (Änderungsmodell) erneut gemessen; **vor Phase 6 (Design-Vorlage) und Phase 7 (Fotos) gemessen und seitdem nicht neu**, Farben, Kopf, Hinweisleiste und Bilder haben sich geändert):
+- Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten am 01.12.2026, nach Phase 8, mit `noindex`; die Werte unterscheiden sich von Messung zu Messung um einige Punkte):
 
   | Seite | Gerät | Performance | Accessibility | Best Practices | SEO |
   |---|---|---|---|---|---|
-  | Demo | Mobil | 100 | 100 | 100 | 60 |
-  | Demo | Desktop | 100 | 100 | 100 | 60 |
-  | Elbtal-Startseite | Mobil | 100 | 100 | 100 | 63 |
-  | Elbtal-Startseite | Desktop | 100 | 100 | 100 | 63 |
-  | Ortsseite Dresden | Mobil | 99 | 100 | 100 | 63 |
-  | Ortsseite Dresden | Desktop | 99 | 100 | 100 | 63 |
+  | Demo | Mobil | 100 | 100 | 100 | 63 |
+  | Demo | Desktop | 99 | 100 | 100 | 63 |
+  | Elbtal-Startseite | Mobil | 100 | 100 | 100 | 66 |
+  | Elbtal-Startseite | Desktop | 100 | 100 | 100 | 66 |
+  | Ortsseite Dresden | Mobil | 100 | 100 | 100 | 66 |
+  | Ortsseite Dresden | Desktop | 100 | 100 | 100 | 66 |
 
-  Beim SEO-Wert fällt ausschließlich das Audit „Page is blocked from indexing“ (`is-crawlable`) durch, und zwar mit Absicht wegen `noindex` (siehe „Ehrliche Grenzen“). Alle anderen SEO-Prüfungen bestanden bei dieser Messung.
+  Bei den gebauten Seiten fällt beim SEO-Wert ausschließlich das Audit „Page is blocked from indexing“ (`is-crawlable`) durch, und zwar mit Absicht wegen `noindex` (siehe „Ehrliche Grenzen“). Alle anderen SEO-Prüfungen bestanden bei dieser Messung. Die Demo liegt 3 Punkte tiefer; den zusätzlichen Grund habe ich nicht untersucht.
 
   <!-- TODO: Lighthouse-Screenshot ergänzen -->
-- Der Layout-Versatz (CLS) der Demo lag früher durch die per Skript eingefügte Leiste zwischen 0,025 und 0,101 und wurde seitdem nicht einzeln neu erfasst; er ist Teil der Performance-Werte oben, die vor den Umbauten der Phasen 6 bis 8 gemessen wurden.
+- Der Layout-Versatz (CLS) der Demo lag früher durch die per Skript eingefügte Leiste zwischen 0,025 und 0,101 und wurde bei der neuen Messung nicht einzeln erfasst.
 
 ## Wie dieses Projekt entstanden ist
 
