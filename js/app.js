@@ -147,6 +147,7 @@ function baueLeiste() {
         </span>
       </fieldset>
       <button type="button" class="leiste-knopf" id="wahl-typisch" aria-pressed="false">Vergleich: typische Website</button>
+      <a class="leiste-knopf" id="fertige-seite" href="#" hidden>Als fertige Seite öffnen</a>
     </div>
     <div class="leiste-gruppe leiste-gruppe-zeit" role="group" aria-label="Zeit">
       <span class="leiste-gruppe-titel" aria-hidden="true">Zeit</span>
@@ -449,7 +450,18 @@ function herunterladen(text, dateiname) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function zeigeInLeiste({ studio, theme }) {
+/**
+ * Link auf die fertig gebaute Seite. Nur sichtbar, wenn die Demo aus dem Build kommt (meta „fertige-seiten“,
+ * vom Build gesetzt) und das Studio eine echte Datei hat; im Entwurf aus dem Repo und für neu angelegte Studios gibt es sie nicht.
+ */
+function zeigeFertigeSeite(studio, ort) {
+  const link = leiste.querySelector('#fertige-seite');
+  const vorhanden = document.querySelector('meta[name="fertige-seiten"]') && STUDIO_IDS.includes(studio.id) && ansicht !== 'alle';
+  link.hidden = !vorhanden;
+  if (vorhanden) link.href = `${studio.id}/${ort ? `kuechenstudio-${ort.slug}/` : ''}`;
+}
+
+function zeigeInLeiste({ studio, theme, ort: zustandOrt }) {
   if (editorStudioId !== studio.id) baueEditorInhalt(studio);
   aktualisiereCheck(studio);
   aktualisiereDaten(studio);
@@ -467,6 +479,7 @@ function zeigeInLeiste({ studio, theme }) {
     knopf.setAttribute('aria-pressed', String(knopf.dataset.ansicht === ansicht));
   }
   leiste.querySelector('#wahl-typisch').setAttribute('aria-pressed', String(typisch));
+  zeigeFertigeSeite(studio, zustandOrt);
   aktualisiereStrahl(studio);
   misseLeistenhoehe();
 }

@@ -160,6 +160,9 @@ html:not([data-hinweis]) #demo-leiste { margin-bottom: 6.7rem; }
   font: inherit;
 }
 
+a.leiste-knopf { text-decoration: none; }
+.leiste-knopf[hidden] { display: none; }
+
 .leiste-knopf {
   display: inline-flex;
   align-items: center;
