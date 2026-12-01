@@ -44,12 +44,12 @@ Grundlage: die Marktstudie von Noonu (Juli 2026, <https://www.noonu.ai/marktstud
 
 ## Die Demo ausprobieren
 
-Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, + Studio). Auf Fenstern ab 1100 px belegt sie höchstens drei Zeilen. Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf.
+Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, + Studio). Auf Fenstern ab 1000 px belegt sie höchstens drei Zeilen. Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf.
 
-Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Knöpfe: **Zur nächsten Änderung** springt auf das Datum, an dem sich auf der Seite als Nächstes etwas ändert, **Daten ansehen** öffnet das JSON, **Neues Studio** das Formular zum Anlegen. Der Hinweis verschwindet nach der ersten Benutzung und kommt nur wieder, wenn der Browser-Speicher gesperrt ist.
+Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Knöpfe: **Nächste Änderung** springt auf das Datum, an dem sich auf der Seite als Nächstes etwas ändert, **Daten ansehen** öffnet das JSON, **Neues Studio** das Formular zum Anlegen. Der Hinweis verschwindet nach der ersten Benutzung und kommt nur wieder, wenn der Browser-Speicher gesperrt ist.
 
 - **Studio und Design** wechseln unabhängig voneinander. Die Designs ändern nicht nur Farben und Schrift, sondern auch den Aufbau von Hero und Galerie (Bild vor dem Text, zentrierter Hero, große Einzelbilder). Der Zustand steht in der URL, z. B. `#/kuechenwerk-elbtal/atelier`, damit Links teilbar sind.
-- **Zeitstrahl und Zeitraffer:** Ein Regler über das ganze Jahr mit Balken für Aktionen (blau) und Schließzeiträume (rot). Ziehen oder „Zeitraffer“ drücken, und die Seite altert live: Aktionen verschwinden und erscheinen, der Öffnungsstatus wechselt. Jede Änderung meldet die Demo in Worten („… ist abgelaufen und wurde automatisch ausgeblendet“). Die Zeile „Nächste Änderung“ nennt das nächste Ereignis, in „Alle Studios“ mit Studioname. Weicht das Datum vom echten Heute ab, steht dort zusätzlich, in wie vielen Punkten sich die Seite gegenüber heute unterscheidet („Simuliert 05.01.2027: 2 Änderungen seit heute …“). Eine Aktion, die zwischen heute und dem Datum beginnt und endet, zählt dabei nicht. Die Uhrzeit bleibt die echte. Alternativ das Datumsfeld, z. B. 16.11.2026, 28.12.2026 oder 05.01.2027.
+- **Zeitstrahl und Zeitraffer:** Ein Regler über den Zeitraum aller Aktionen und Schließzeiträume (mit Puffer, derzeit etwa August 2026 bis Februar 2027) mit Balken für Aktionen (blau) und Schließzeiträume (rot). Ziehen oder „Zeitraffer“ drücken, und die Seite altert live: Aktionen verschwinden und erscheinen, der Öffnungsstatus wechselt. Jede Änderung meldet die Demo in Worten („… ist abgelaufen und wurde automatisch ausgeblendet“). Die Zeile „Nächste Änderung“ nennt das nächste Ereignis, in „Alle Studios“ mit Studioname. Weicht das Datum vom echten Heute ab, steht dort zusätzlich, in wie vielen Punkten sich die Seite gegenüber heute unterscheidet („Simuliert 05.01.2027: 2 Änderungen gegenüber heute …“). Eine Aktion, die zwischen heute und dem Datum beginnt und endet, zählt dabei nicht. Die Uhrzeit bleibt die echte. Alternativ das Datumsfeld, z. B. 16.11.2026, 28.12.2026 oder 05.01.2027.
 - **Ansicht:** Desktop, Handy (390 px) oder alle Studios nebeneinander.
 - **Vergleich: typische Website:** Zeigt dasselbe Studio so, wie die Marktstudie typische Seiten beschreibt: abgelaufene Aktion noch sichtbar, kein Live-Status, keine Ortsseiten. Rote Markierungen zählen die Probleme.
 - **Seitenpanels:** Qualitäts-Check, Daten, Live-Editor und „+ Studio“ öffnen als Spalte rechts. Wo neben dem Panel mindestens 720 px für die Website bleiben (ab etwa 1170 px Fensterbreite beim schmalen, ab 1430 px beim breiten Panel), steht es neben der Website und die Seite bricht um. Bei weniger Platz überlagert es die Seite. Mit Escape schließt es.
@@ -95,6 +95,7 @@ js/app.js             Laden, Zustand (URL-Hash), Demo-Leiste, Panels
 js/render.js          Website aus JSON rendern
 js/zeit.js            Datum, Öffnungsstatus, Schließtage, Änderungen zwischen zwei Daten
 js/zeitstrahl.js      Balken für den Zeitstrahl
+js/passend.js         Überschriften so verkleinern, dass lange Wörter nicht mitten im Wort brechen
 js/meldungen.js       Meldungen der Demo (Live-Region)
 js/editor.js          Live-Editor: Formular, Prüfen, Setzen
 js/termin.js          mögliche Beratungstermine
@@ -102,6 +103,7 @@ js/suche.js           „So sieht die Suche dich“
 js/kitchen-art.js     SVG-Küchen aus Farbwerten
 js/jsonld.js          schema.org-Daten
 js/check.js           Qualitäts-Check
+tests/                Tests mit `node --test tests/*.test.mjs` (derzeit: Ankündigungstexte der Leiste)
 ```
 
 ## Ehrliche Grenzen der Demo
@@ -112,7 +114,7 @@ js/check.js           Qualitäts-Check
 - **Der Live-Editor speichert nichts.** Änderungen leben im Speicher der Seite, ein Neuladen stellt die Originaldaten wieder her.
 - **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät. Die Lighthouse-Werte unten stammen noch aus der Messung vor den letzten Umbauten an Leiste, Hinweis und Panels und sind nicht neu gemessen.
 - **Panels überlagern bei wenig Platz.** Unter etwa 1170 px (schmales Panel) bzw. 1430 px (breites Panel) Fensterbreite liegt ein offenes Panel über der Website, statt daneben zu stehen.
-- **Tab-Reihenfolge der Leiste:** Sie folgt dem Quelltext (Zeit, Auswahl, Werkzeuge) und nicht genau der Anordnung auf dem Bildschirm.
+- **Tab-Reihenfolge der Leiste:** Am Desktop folgt sie der Anordnung auf dem Bildschirm (Auswahl, Zeit, Werkzeuge). Auf dem Handy stehen „Steuerung“ und die Auswahl im Quelltext vor „Heute“ und „Zeitraffer“, weil die Zeitsteuerung dort oben sichtbar bleibt und die übrigen Gruppen hinter „Steuerung“ aufklappen.
 - **Der Zeitraffer baut die Seite bei jedem Schritt neu auf.** Das ist auf einem normalen Rechner flüssig, kostet aber pro Schritt einige Millisekunden Layout-Arbeit.
 
 ## Qualität
