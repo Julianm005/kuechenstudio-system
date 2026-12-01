@@ -1,0 +1,127 @@
+# Design-Vorlage
+
+Diese Datei beschreibt, wie die Website eines Studios aussieht und wie sich das Aussehen austauschen lässt, ohne Inhalte oder Aufbau anzufassen. Sie ist die Vorlage für neue Themes. Die Werte selbst stehen in `css/base.css` (Standardwerte aller Tokens) und in `css/themes/<theme>.css` (was ein Theme ändert). Ein Test (`tests/design.test.mjs`) hält diese Datei und `base.css` synchron: Jedes Token steht in beiden Dateien.
+
+Alle Studios, Namen und Orte sind erfunden. Referenzen (ein eigener Entwurf und einige echte Kundenseiten) dienten nur als Muster für Aufbau und Stimmung. Es gibt keine fremden Logos, Farben oder Bilder.
+
+## Haltung
+
+Warm, hell, viel Weißraum, klare serifenlose Systemschrift, ein dunkler Hauptknopf, ein kleiner Farbtupfer für Status und Fokus. Die Seite wirkt ruhig und vertrauenswürdig, die Küchen sind das Bunteste darauf. Keine externen Schriften, keine Bilder aus fremden Quellen; Küchenbilder sind SVG aus den Farbwerten der Studiodatei, bis echte Fotos kommen.
+
+Drei Themes teilen sich dieselben Bausteine und Tokens:
+
+| Theme | Charakter |
+|---|---|
+| `modern` | Hauptrichtung: hell, klar, Weißraum, Sans-Schrift, dunkler Hauptknopf |
+| `landhaus` | warm, Serifenschrift, Zierlinie unter Überschriften, dunkler Fuß |
+| `atelier` | dunkel, Gold, eckig, Versalien mit Laufweite |
+
+## Farben
+
+Ein Theme setzt mindestens diese zehn Tokens. Alles andere hat einen Standardwert in `base.css`.
+
+| Token | Zweck |
+|---|---|
+| `--bg` | Seitenhintergrund |
+| `--surface` | Karten, Kopf, Fuß, Formularflächen |
+| `--text` | Fließtext und Überschriften |
+| `--muted` | Nebentext (Beschriftungen, Hinweise) |
+| `--line` | Rahmen, Trenner, Küchenbild-Hintergrund |
+| `--accent` | Fokusring, Statuspunkt, Linien, Marker (nicht der Hauptknopf) |
+| `--accent-contrast` | Text auf Flächen in `--accent` (Nummern, Avatare, Marke „heute“) |
+| `--knopf-bg` | Fläche des Hauptknopfs; Standard `--accent`, in `modern` dunkles Schiefergrau |
+| `--knopf-text` | Text auf dem Hauptknopf; Standard `--accent-contrast` |
+| `--status-offen` | Punkt der Status-Pille bei „geöffnet“ |
+| `--status-zu` | Punkt der Status-Pille bei „geschlossen“ |
+
+Die Studiofarbe `akzent` aus der JSON-Datei überschreibt `--accent` nur im Standard-Theme des Studios. Weil der Hauptknopf eine eigene Fläche hat, kann ein schwacher Akzent den Hauptknopf nicht unlesbar machen.
+
+## Typografie
+
+Nur Systemschriften. Zwei Rollen: `--font-head` (Überschriften, Logo) und `--font-body` (Text). Überschriften lassen sich über `--head-weight`, `--head-transform` und `--head-spacing` abwandeln.
+
+| Token | Richtwert | Verwendung |
+|---|---|---|
+| `--text-xs` | 0,75 rem | Marke „heute“ |
+| `--text-klein` | 0,85 rem | Status, Marken, Kleingedrucktes, Beschriftungen |
+| `--text-mittel` | 0,95 rem | Navigation, Hinweise, kleine Knöpfe |
+| `--text-lead` | 1,1 rem | Einleitungstext im Hero, Markenliste |
+| `--text-gross` | 1,2 rem | Logo, Avatar-Initialen |
+| `--text-h3` | 1,25 rem | Kartenüberschriften |
+| `--text-h2` | fließend, 1,55 bis 2,1 rem | Abschnittsüberschriften |
+| `--text-h1` | fließend, 1,95 bis 3 rem | Seitenüberschrift |
+
+Fließende Größen nutzen `clamp()` mit `cqi` (Container-Breite), damit Handy und Desktop-Spalte dieselbe Regel haben.
+
+## Abstände
+
+Ein 4-Punkt-Raster in `rem`. Bausteine benutzen nur diese Stufen, keine freien Zahlen.
+
+| Token | Wert | Beispiel |
+|---|---|---|
+| `--abstand-1` | 0,25 rem | Lücke zwischen Nav-Zeilen |
+| `--abstand-2` | 0,5 rem | Lücke in Kopfzeile, Tag-Listen |
+| `--abstand-3` | 0,75 rem | Knopf-Lücke, Beschriftung zu Inhalt |
+| `--abstand-4` | 1 rem | Kartenraster, Seitenrand |
+| `--abstand-5` | 1,25 rem | Karteninnenabstand |
+| `--abstand-6` | 1,5 rem | Galerie-Raster, Fuß |
+| `--abstand-7` | 2 rem | Hero-Lücke, Raster auf Handy |
+| `--abstand-8` | 2,5 rem | Orte, Fußabstand oben |
+| `--abstand-9` | 3 rem | Hero-Lücke auf Desktop |
+| `--abschnitt-abstand` | fließend, 2,5 bis 4,5 rem | Abstand oben und unten je Abschnitt |
+| `--hero-abstand` | fließend, 2 bis 4,5 rem | Abstand oben und unten im Hero |
+
+Layoutgrößen: `--inhalt-breite` (Inhaltsspalte, 70 rem), `--inhalt-schmal` (Lesespalte, 46 rem), `--tipp-flaeche` (kleinste Tipp-Höhe 2,75 rem, WCAG 2.5.8).
+
+## Radien und Schatten
+
+| Token | Verwendung |
+|---|---|
+| `--radius` | Standard-Ecke (Knöpfe, Felder, Karten) |
+| `--radius-gross` | große Flächen (Hero-Bild, Karten in `modern`); Standard `--radius` |
+| `--radius-rund` | Nummern und Avatare; Standard 50 % |
+| `--radius-pille` | Status-Pille, Marke „heute“; Standard 999 px |
+| `--schatten-karte` | ruhiger Schatten unter Karten; Standard keiner |
+| `--schatten-leiste` | Schatten der Mobilleiste nach oben; Standard keiner |
+
+Tiefe entsteht zuerst durch Fläche und Linie (`--surface` auf `--bg`, dünne `--line`). Schatten sind sparsam und weich, nie schwarz auf Weiß.
+
+## Layout
+
+Die Website ist ein Container (`container-type: inline-size`). Alle Umbrüche folgen der Breite dieses Containers, nicht der Fensterbreite, deshalb zeigen Handy-Rahmen und „Alle Studios“ echte Handy-Layouts. Der Aufbau pro Theme steht in `--hero-spalten`, `--hero-bild-order`, `--hero-text-ausrichtung` und `--galerie-min`.
+
+## Bausteine
+
+Jeder Baustein liest nur Tokens. Ein Theme darf seine Form ändern, ohne Markup anzufassen.
+
+### Kopf mit Status-Pille
+
+Name als Wortmarke links, Navigation, Hauptknopf „Beratung vereinbaren“. Der Status („Jetzt geöffnet · bis 18:00“) ist eine Pille: Punkt in `--status-offen` oder `--status-zu`, Text in `--text-klein`, getönte Fläche, `--radius-pille`. Breit steht die Pille in der Navigationszeile, schmal unter dem Namen. Der Status liest immer die echte oder simulierte Zeit und gehört zur Insel `kopf`.
+
+### Hinweisleiste
+
+Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten, Link zu den Öffnungszeiten und einem Schließen-Knopf. Der Text kommt aus den Daten (Schließtage), nie aus dem HTML. Die Farben dafür legt Aufgabe 5 der Phase 6 fest.
+
+### Hero
+
+Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein SVG aus den Küchenfarben; der Farbwähler wirkt nur darauf.
+
+### Karten
+
+Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius`, Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen Marke, Titel, Farbpunkte. Aktionen haben einen Streifen in `--accent` links.
+
+### Mobilleiste
+
+Am Handy (Container unter 40 rem) fest am unteren Rand: Anrufen, Termin, Besuch. Fläche `--surface`, Linie oben, `--schatten-leiste`, Sicherheitsabstand für Geräte mit Gestenleiste. Am Seitenende bleibt Platz, damit nichts verdeckt wird.
+
+## Kontrast
+
+WCAG AA: Text 4,5 : 1, große Schrift und Bedienelemente-Rahmen 3 : 1. Ein Test rechnet das für jedes Theme nach (Text und Nebentext auf Hintergrund und Fläche, Knopftext auf Knopf, `--accent-contrast` auf `--accent`, Status-Punkte auf Fläche). Fällt ein Paar durch, wird der Wert im Theme angepasst, nicht der Test.
+
+## Regeln für Themes
+
+- Ein Theme setzt Tokens unter `[data-theme="…"]` und höchstens wenige Zierregeln (Linie unter Überschriften, Versalien). Keine festen Farben in Selektoren.
+- `base.css` setzt Standardwerte mit `:where(.website)`, damit jedes Theme sie ohne Streit überschreibt.
+- Neue Inhalte, neue Bausteine oder neues Markup gehören nicht in ein Theme.
+- Das Demo-Gerüst (`css/demo.css`, Leiste, Panels) bleibt neutral dunkelgrau, benutzt keines dieser Tokens und wird nie vom Theme gestylt.
+- Neues Studio: nur eine neue JSON-Datei, kein neues CSS.
