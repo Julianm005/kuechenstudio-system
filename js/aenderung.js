@@ -167,7 +167,10 @@ function eintragName(liste, eintrag) {
 /** Lesbare Bezeichnung eines Pfades, z. B. „Aktion „Winter“ – Titel“. `stand` liefert Namen von Listeneinträgen. */
 export function bezeichnung(pfad, stand) {
   const t = pfad.split('.');
-  if (t[0] === 'oeffnungszeiten') return `Öffnungszeiten ${TAGNAMEN[t[1]] ?? t[1]}`;
+  if (t[0] === 'oeffnungszeiten') {
+    const tag = `Öffnungszeiten ${TAGNAMEN[t[1]] ?? t[1]}`;
+    return t.length === 3 ? `${tag} (${t[2] === '0' ? 'von' : 'bis'})` : tag;
+  }
   if (LISTEN[t[0]] && t.length >= 3) {
     const eintrag = stand ? holePfad(stand, `${t[0]}.${t[1]}`) : null;
     return `${eintragName(t[0], eintrag)} – ${FELDER[t[2]] ?? t[2]}`;
@@ -184,8 +187,8 @@ export function beschreibe(op, stand) {
     case 'set': {
       const alt = holePfad(stand, op.pfad);
       const t = op.pfad.split('.');
-      const name = t[0] === 'oeffnungszeiten' && t.length === 2
-        ? `${TAGNAMEN[t[1]] ?? t[1]}`
+      const name = t[0] === 'oeffnungszeiten'
+        ? bezeichnung(op.pfad, stand).replace('Öffnungszeiten ', '')
         : bezeichnung(op.pfad, stand);
       const f = (w) => (t[0] === 'oeffnungszeiten' && w == null ? 'geschlossen' : wertText(w));
       return `${name}: bisher ${f(alt)}, neu ${f(op.wert)}`;
@@ -295,6 +298,17 @@ export function zusammenhang(daten) {
   return funde;
 }
 
+/**
+ * Pflichttexte, die nicht leer sein dürfen. Nur beim Freigeben geprüft, nicht bei jeder Eingabe:
+ * Beim Umschreiben ist ein Feld kurz leer.
+ */
+function leereTexte(daten) {
+  const funde = [];
+  if (!daten.seo?.titel?.trim()) funde.push('Der Seitentitel darf nicht leer sein.');
+  if (!daten.hero?.titel?.trim()) funde.push('Die Überschrift der Startseite darf nicht leer sein.');
+  return funde;
+}
+
 const fund = (stufe, regel, text) => ({ stufe, regel, text });
 const KEINE = 'Es liegt keine Änderung vor.';
 const GESPERRT = 'Dieser Bereich darf nicht geändert werden.';
@@ -343,8 +357,8 @@ export function pruefeEntwurf(live, ops, heute, schema) {
   if (schemaFehler.length) {
     return abbruch(schemaFehler.slice(0, 5).map((t) => fund('fehler', 'Schema', t)), daten, angewendet);
   }
-  const zusammen = zusammenhang(daten);
-  if (zusammen.length) return abbruch(zusammen.map((z) => fund('fehler', 'Daten', z.text)), daten, angewendet);
+  const zusammen = [...leereTexte(daten), ...zusammenhang(daten).map((z) => z.text)];
+  if (zusammen.length) return abbruch(zusammen.map((t) => fund('fehler', 'Daten', t)), daten, angewendet);
 
   const nachher = pruefe(daten, heute);
   const bekannt = new Set(vorher.ergebnisse.map((e) => `${e.id}|${e.text}`));

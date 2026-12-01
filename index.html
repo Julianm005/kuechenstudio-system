@@ -27,8 +27,18 @@
   <!-- Bühne: hier rendert js/render.js die Studio-Seite. Der Geräterahmen (.geraet) ist nur in
        der Handy-Ansicht sichtbar; „Alle Studios“ baut drei weitere Container in #alle-studios. -->
   <div id="buehne" class="ansicht-desktop">
-    <div class="geraet" id="geraet-einzeln">
-      <main id="website" class="website"></main>
+    <!-- Vorher/Beide: links der freigegebene Stand (nur Ansicht, ohne IDs), rechts der Entwurf -->
+    <div class="geraet-spalte" id="spalte-vorher" hidden>
+      <p class="geraet-etikett">Vorher · live</p>
+      <div class="geraet" id="geraet-vorher">
+        <div id="website-vorher" class="website" inert aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="geraet-spalte" id="spalte-nachher">
+      <p class="geraet-etikett" id="etikett-nachher" hidden>Nachher · Entwurf</p>
+      <div class="geraet" id="geraet-einzeln">
+        <main id="website" class="website"></main>
+      </div>
     </div>
     <div id="alle-studios" role="main" aria-label="Alle Studios" hidden></div>
   </div>

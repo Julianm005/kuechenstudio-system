@@ -225,3 +225,18 @@ test('baueRuecknahme gibt bei Konflikt {fehler} zurück, sonst Operationen', () 
   const spaeter = wendeOpsAn(f.daten, [{ op: 'set', pfad: 'seo.titel', wert: 'Meißen B' }]).daten;
   assert.match(baueRuecknahme(spaeter, f.angewendet).fehler, /erneut geändert/);
 });
+
+test('pruefeEntwurf: leerer Seitentitel oder leere Überschrift sperrt mit Grund', () => {
+  const titel = pruefeEntwurf(live(), [{ op: 'set', pfad: 'seo.titel', wert: '  ' }], heute, schema);
+  assert.equal(titel.gesperrt, true);
+  assert.equal(titel.funde[0].text, 'Der Seitentitel darf nicht leer sein.');
+  const hero = pruefeEntwurf(live(), [{ op: 'set', pfad: 'hero.titel', wert: '' }], heute, schema);
+  assert.equal(hero.gesperrt, true);
+  assert.equal(hero.funde[0].text, 'Die Überschrift der Startseite darf nicht leer sein.');
+});
+
+test('beschreibe: Öffnungszeit nennt Beginn oder Ende', () => {
+  const l = live();
+  assert.match(beschreibe({ op: 'set', pfad: 'oeffnungszeiten.sa.1', wert: '15:30' }, l), /Samstag \(bis\)/);
+  assert.match(beschreibe({ op: 'set', pfad: 'oeffnungszeiten.sa.0', wert: '09:00' }, l), /Samstag \(von\)/);
+});

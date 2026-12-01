@@ -18,17 +18,22 @@ import { pruefe, STATUS_ZEICHEN } from './check.js';
 import {
   editorHtml, leseEingabe, opsFuerTag, opsFuerListe, slugFuer,
 } from './editor.js';
-import { bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich } from './aenderung.js';
+import {
+  bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich, beschreibeAlle, abschnitteVon,
+} from './aenderung.js';
 
 const ANSICHTEN = { desktop: 'Desktop', handy: 'Handy', alle: 'Alle Studios' };
 
 const studios = new Map(); // freigegebener Stand („live“): ändert sich nur durch Freigeben, die Dateien in data/ bleiben unberührt
 const originale = new Map(); // unveränderte Kopien zum Zurücksetzen
 const entwuerfe = new Map(); // Studio → {ops, undoVon}: gesammelte Änderungen, noch nicht freigegeben
-const PANELS = ['check', 'daten', 'editor', 'neu'];
+const PANELS = ['check', 'daten', 'editor', 'aenderungen', 'neu'];
 const buehne = document.getElementById('buehne');
 const website = document.getElementById('website');
 const einzelRahmen = document.getElementById('geraet-einzeln');
+const vorherSpalte = document.getElementById('spalte-vorher');
+const vorherSeite = document.getElementById('website-vorher');
+const nachherEtikett = document.getElementById('etikett-nachher');
 const alleStudios = document.getElementById('alle-studios');
 const leiste = document.getElementById('demo-leiste');
 const panels = document.getElementById('demo-panels');
@@ -75,7 +80,7 @@ let ansicht = 'desktop';
 let typisch = false; // Ansicht „Typische Website“: dieselben Daten ohne Selbstpflege
 let gerendertesDatum = simuliertesDatum; // Datum der zuletzt gezeigten Seite (für die Meldungen)
 let strahlTimer = null; // läuft der Zeitraffer?
-let offenesPanel = null; // 'check' | 'daten' | 'editor' | 'neu' | null
+let offenesPanel = null; // 'check' | 'daten' | 'editor' | 'aenderungen' | 'neu' | null
 let editorStudioId = null; // für welches Studio ist das Editor-Formular gebaut?
 const letztePunkte = new Map(); // Studio → Punkte des letzten Qualitäts-Checks (für die Meldung „7/9 → 8/9“)
 const letzteMeldung = new Map(); // Bereich → Zeitpunkt, damit Meldungen nicht bei jedem Tastendruck erscheinen
@@ -218,6 +223,9 @@ function baueLeiste() {
       <button type="button" class="leiste-knopf" id="wahl-editor" aria-expanded="false" aria-controls="panel-editor">
         Live-Editor
       </button>
+      <button type="button" class="leiste-knopf" id="wahl-aenderungen" aria-expanded="false" aria-controls="panel-aenderungen">
+        Änderungen <span class="badge" id="aenderungen-zaehler">0</span>
+      </button>
       <button type="button" class="leiste-knopf" id="wahl-neu" aria-expanded="false" aria-controls="panel-neu">
         + Studio
       </button>
@@ -277,6 +285,18 @@ function baueLeiste() {
         schema.org-Daten passiert. Deine Änderungen sind ein Entwurf: Live geht erst, was du im Panel „Änderungen“ freigibst.</p>
       <div id="editor-inhalt"></div>
     </aside>
+    <aside class="panel panel-breit" id="panel-aenderungen" aria-labelledby="panel-aenderungen-titel" hidden>
+      <div class="panel-kopf">
+        <h2 id="panel-aenderungen-titel">Änderungen</h2>
+        <button type="button" class="panel-zu" data-panel-zu="aenderungen" aria-label="Änderungen schließen">×</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Änderungen">
+        <button type="button" role="tab" id="atab-entwurf" data-atab="entwurf" aria-selected="true" aria-controls="aenderungen-entwurf">Entwurf</button>
+        <button type="button" role="tab" id="atab-verlauf" data-atab="verlauf" aria-selected="false" aria-controls="aenderungen-verlauf" tabindex="-1">Verlauf</button>
+      </div>
+      <div id="aenderungen-entwurf" role="tabpanel" aria-labelledby="atab-entwurf" tabindex="0"></div>
+      <div id="aenderungen-verlauf" role="tabpanel" aria-labelledby="atab-verlauf" tabindex="0" hidden></div>
+    </aside>
     <aside class="panel" id="panel-neu" aria-labelledby="panel-neu-titel" hidden>
       <div class="panel-kopf">
         <h2 id="panel-neu-titel">Neues Studio</h2>
@@ -321,6 +341,7 @@ function schaltePanel(name, offen) {
     leiste.querySelector(`#wahl-${n}`).setAttribute('aria-expanded', String(istOffen));
   }
   offenesPanel = neu ? name : null;
+  if (neu && name === 'aenderungen') zeichneAenderungen(leseHash().live);
   dockePanel();
   if (neu) panels.querySelector(`[data-panel-zu="${name}"]`).focus();
   else leiste.querySelector(`#wahl-${name}`).focus();
@@ -470,6 +491,144 @@ function editorKlick(knopf) {
   nachAenderung(aktion.startsWith('aktion') ? 'aktionen' : aktion.startsWith('pause') ? 'schliesstage' : 'nachbarorte', live);
 }
 
+// ---------- Panel „Änderungen“: Entwurf, Prüfung, Vorschau, Freigabe ----------
+
+const verlauf = new Map(); // Studio → freigegebene Änderungen (neu zuletzt)
+let aenderungenTab = 'entwurf'; // 'entwurf' | 'verlauf'
+let letztesPanelHtml = { entwurf: '', verlauf: '' };
+
+const MODI = [['vorher', 'Vorher'], ['nachher', 'Nachher'], ['beide', 'Beide']];
+
+/** Operationen als Vorher/Nachher-Werte; alles läuft durch esc, auch Texte aus den Daten. */
+function opsDiffHtml(ops) {
+  const json = (wert) => esc(JSON.stringify(wert));
+  const alt = (wert) => `<span class="diff-alt">− ${json(wert)}</span>`;
+  const neu = (wert) => `<span class="diff-neu">+ ${json(wert)}</span>`;
+  return `<ul class="diff">${ops.map((op) => {
+    switch (op.op) {
+      case 'set':
+        return `<li><span class="diff-pfad">${esc(op.pfad)}</span>${op.altFehlt ? '' : alt(op.alt)}${neu(op.wert)}</li>`;
+      case 'unset':
+        return `<li><span class="diff-pfad">${esc(op.pfad)}</span>${alt(op.alt)}</li>`;
+      case 'add':
+        return `<li><span class="diff-pfad">${esc(op.liste)}, Position ${op.position}</span>${neu(op.eintrag)}</li>`;
+      default:
+        return `<li><span class="diff-pfad">${esc(op.liste)}, Position ${op.position}</span>${alt(op.alt)}</li>`;
+    }
+  }).join('')}</ul>`;
+}
+
+function zeilenFuer(ops, live) {
+  try {
+    return beschreibeAlle(ops, live);
+  } catch {
+    return ops.map((op) => `${op.op} ${op.pfad ?? op.liste}`);
+  }
+}
+
+function entwurfHtml(live) {
+  const stand = entwurfStand(live);
+  const hinweise = `
+    <p class="aenderung-hinweis">„Alle Studios“ zeigt nur den freigegebenen Stand.${STUDIO_IDS.includes(live.id) ? '' : ' Neue Studios werden nicht gespeichert.'}</p>`;
+  if (!stand.ops.length) {
+    return `<p class="panel-unter">Kein Entwurf. Ändere im Live-Editor etwas; hier siehst du dann, was sich ändert, und gibst es frei.</p>${hinweise}`;
+  }
+  const zeilen = zeilenFuer(stand.ops, live);
+  const sperrgrund = stand.funde.find((f) => f.stufe === 'fehler');
+  const checkZeile = stand.checks && stand.checksVorher
+    ? `<p class="aenderung-check">Qualitäts-Check ${stand.checksVorher.punkte}/${stand.checksVorher.gesamt} → ${stand.checks.punkte}/${stand.checks.gesamt}</p>`
+    : '';
+  return `
+    <ul class="aenderung-liste">${zeilen.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>
+    <fieldset class="modus-wahl">
+      <legend>Vorschau</legend>
+      ${MODI.map(([wert, text]) => `<button type="button" data-modus="${wert}" aria-pressed="${vorschauModus === wert}">${text}</button>`).join('')}
+    </fieldset>
+    ${checkZeile}
+    <ul class="aenderung-pruefung">${stand.funde.map((f) => `
+      <li><span role="img" aria-label="${STATUS_ZEICHEN[f.stufe].name}">${STATUS_ZEICHEN[f.stufe].zeichen}</span><span>${esc(f.text)}</span></li>`).join('')}
+    </ul>
+    <details class="aenderung-technisch"><summary>Technisch</summary>${opsDiffHtml(stand.angewendet.length ? stand.angewendet : stand.ops)}</details>
+    <div class="aenderung-knoepfe">
+      <button type="button" class="editor-knopf editor-knopf-haupt" id="freigeben" ${stand.gesperrt ? 'disabled aria-describedby="freigeben-grund"' : ''}>Freigeben</button>
+      <button type="button" class="editor-knopf" id="verwerfen">Verwerfen</button>
+    </div>
+    ${stand.gesperrt && sperrgrund ? `<p class="aenderung-grund" id="freigeben-grund">${esc(sperrgrund.text)}</p>` : ''}
+    ${hinweise}`;
+}
+
+function verlaufHtml() {
+  return '<p class="panel-unter">Noch keine freigegebenen Änderungen.</p>';
+}
+
+/** Zähler in der Leiste; das Panel nur, solange es offen ist. Der Inhalt wird nur bei Änderung neu gesetzt (Fokus und „Technisch“ bleiben). */
+function zeichneAenderungen(live) {
+  const stand = entwurfStand(live);
+  leiste.querySelector('#aenderungen-zaehler').textContent = String(stand.leer ? 0 : stand.ops.length);
+  if (offenesPanel !== 'aenderungen') return;
+  for (const knopf of panels.querySelectorAll('[data-atab]')) {
+    const aktiv = knopf.dataset.atab === aenderungenTab;
+    knopf.setAttribute('aria-selected', String(aktiv));
+    knopf.tabIndex = aktiv ? 0 : -1;
+    document.getElementById(`aenderungen-${knopf.dataset.atab}`).hidden = !aktiv;
+  }
+  const neu = { entwurf: entwurfHtml(live), verlauf: verlaufHtml(live) };
+  for (const art of ['entwurf', 'verlauf']) {
+    if (neu[art] === letztesPanelHtml[art]) continue;
+    document.getElementById(`aenderungen-${art}`).innerHTML = neu[art];
+    letztesPanelHtml[art] = neu[art];
+  }
+}
+
+const zweistellig = (n) => String(n).padStart(2, '0');
+
+function freigeben() {
+  const { live } = leseHash();
+  const entwurf = entwuerfe.get(live.id);
+  const stand = entwurfStand(live);
+  if (!entwurf || stand.leer || stand.gesperrt) return;
+  const minuten = minutenJetzt();
+  const zeilen = zeilenFuer(entwurf.ops, live);
+  const liste = verlauf.get(live.id) ?? [];
+  verlauf.set(live.id, [...liste, {
+    id: `v${liste.length + 1}`,
+    zeit: `${isoDatum(simuliertesDatum)} ${zweistellig(Math.floor(minuten / 60))}:${zweistellig(minuten % 60)}`,
+    urheber: 'Editor',
+    zeilen,
+    ops: stand.angewendet,
+    checksVorher: stand.checksVorher,
+    checksNachher: stand.checks,
+    undoVon: entwurf.undoVon,
+    rueckgenommen: false,
+  }]);
+  studios.set(live.id, stand.daten);
+  entwuerfe.delete(live.id);
+  letztesPanelHtml = { entwurf: '', verlauf: '' };
+  baueEditorInhalt(studios.get(live.id));
+  zeige('datum');
+  zeigeMeldungen([{ icon: '✅', text: `Änderung freigegeben: ${zeilen.join('; ')}` }]);
+  panels.querySelector('#atab-entwurf')?.focus();
+}
+
+function verwerfen() {
+  const { live } = leseHash();
+  entwuerfe.delete(live.id);
+  letztesPanelHtml = { entwurf: '', verlauf: '' };
+  baueEditorInhalt(live);
+  zeige('datum');
+  panels.querySelector('#atab-entwurf')?.focus();
+}
+
+/** Markiert die von den Operationen berührten Abschnitte der Website (abschnittsweise, nicht pro Eintrag). */
+function markiereAenderungen(wurzel, studioId, ops) {
+  for (const suffix of abschnitteVon(ops)) {
+    const el = wurzel.querySelector(`#${CSS.escape(`${studioId}-${suffix}`)}`);
+    if (!el) continue;
+    el.classList.add('aenderung-markiert');
+    el.setAttribute('data-aenderung', 'Geändert');
+  }
+}
+
 function springeZumFeld(ziel) {
   schaltePanel('editor', true);
   const el = panels.querySelector(`[data-pfad="${CSS.escape(ziel)}"], [data-aktion="${CSS.escape(ziel)}"]`);
@@ -507,6 +666,7 @@ function zeigeInLeiste({ studio, live, theme, ort: zustandOrt }) {
   if (editorStudioId !== studio.id) baueEditorInhalt(live);
   aktualisiereCheck(studio);
   aktualisiereDaten(studio);
+  zeichneAenderungen(live);
   const wahlStudio = leiste.querySelector('#wahl-studio');
   const wahlTheme = leiste.querySelector('#wahl-theme');
   wahlStudio.value = studio.id;
@@ -705,10 +865,14 @@ function pruefeAkzentKontrast(studio, theme) {
   }]);
 }
 
-function rendern({ studio, theme, ort: gewaehlterOrt }) {
+function rendern({ studio, live, theme, ort: gewaehlterOrt }) {
   const ort = typisch ? null : gewaehlterOrt; // eine typische Website hat keine Ortsseiten
   const optionen = { heute: simuliertesDatum, minuten: minutenJetzt(), typisch };
-  buehne.className = `ansicht-${ansicht}`;
+  const stand = entwurfStand(live);
+  const beide = ansicht !== 'alle' && vorschauModus === 'beide' && !stand.leer;
+  buehne.className = `ansicht-${ansicht}${beide ? ' beide' : ''}`;
+  vorherSpalte.hidden = !beide;
+  nachherEtikett.hidden = !beide;
   einzelRahmen.hidden = ansicht === 'alle';
   alleStudios.hidden = ansicht !== 'alle';
 
@@ -727,11 +891,21 @@ function rendern({ studio, theme, ort: gewaehlterOrt }) {
     }).join('');
     setzeAlleZoom();
     website.innerHTML = ''; // sonst gäbe es dieselben IDs doppelt
+    vorherSeite.innerHTML = '';
     document.title = 'Alle Studios | Küchenstudio-Website-System';
   } else {
     alleStudios.innerHTML = '';
     setzeAttribute(website, studio, theme);
     website.innerHTML = renderSeite(studio, { ...optionen, theme, ort });
+    if (vorschauModus !== 'vorher' && !stand.leer) markiereAenderungen(website, studio.id, stand.ops);
+    if (beide) {
+      // Vorher = freigegebener Stand, nur zum Ansehen: ohne IDs, weil sie sonst doppelt im Dokument wären
+      const vorherOrt = ort ? live.nachbarorte.find((o) => o.slug === ort.slug) ?? null : null;
+      setzeAttribute(vorherSeite, live, theme);
+      vorherSeite.innerHTML = renderSeite(live, { ...optionen, theme, ort: vorherOrt }).replace(/\sid="[^"]*"/g, '');
+    } else {
+      vorherSeite.innerHTML = '';
+    }
     document.title = typisch ? 'Startseite' : ort ? `Küchenstudio für ${ort.name} | ${studio.name}` : studio.seo.titel;
     const beschreibung = ort
       ? `Küchenstudio für ${ort.name}: ${studio.name} in ${studio.kontakt.ort}, nur ${ort.km} km entfernt. ${studio.seo.beschreibung}`
@@ -740,7 +914,7 @@ function rendern({ studio, theme, ort: gewaehlterOrt }) {
     pruefeAkzentKontrast(studio, theme);
   }
   setzeJsonLd(erzeugeJsonLd(studio));
-  for (const w of wurzeln()) {
+  for (const w of beide ? [...wurzeln(), vorherSeite] : wurzeln()) {
     passeUeberschriftenAn(w);
     beobachteBreite(w);
   }
@@ -864,6 +1038,8 @@ function leistenKlick(ereignis) {
     schaltePanel('daten');
   } else if (ereignis.target.closest('#wahl-editor')) {
     schaltePanel('editor');
+  } else if (ereignis.target.closest('#wahl-aenderungen')) {
+    schaltePanel('aenderungen');
   } else if (ereignis.target.closest('#wahl-neu')) {
     schaltePanel('neu');
   } else if (ereignis.target.closest('#wahl-typisch')) {
@@ -907,6 +1083,27 @@ panels.addEventListener('click', async (ereignis) => {
     editorKlick(editorKnopf);
     return;
   }
+  const aTab = ereignis.target.closest('[data-atab]');
+  if (aTab) {
+    aenderungenTab = aTab.dataset.atab;
+    zeichneAenderungen(leseHash().live);
+    return;
+  }
+  const modus = ereignis.target.closest('[data-modus]');
+  if (modus) {
+    vorschauModus = modus.dataset.modus;
+    zeige('datum');
+    panels.querySelector(`[data-modus="${vorschauModus}"]`)?.focus();
+    return;
+  }
+  if (ereignis.target.closest('#freigeben')) {
+    freigeben();
+    return;
+  }
+  if (ereignis.target.closest('#verwerfen')) {
+    verwerfen();
+    return;
+  }
   const tab = ereignis.target.closest('[data-tab]');
   if (tab) {
     waehleDatenTab(tab.dataset.tab);
@@ -923,6 +1120,12 @@ panels.addEventListener('click', async (ereignis) => {
 // Tabs per Pfeiltasten wechseln (Standardverhalten für Tab-Leisten)
 panels.addEventListener('keydown', (ereignis) => {
   if (!['ArrowLeft', 'ArrowRight'].includes(ereignis.key) || !ereignis.target.matches('[role="tab"]')) return;
+  if (ereignis.target.matches('[data-atab]')) {
+    aenderungenTab = aenderungenTab === 'entwurf' ? 'verlauf' : 'entwurf';
+    zeichneAenderungen(leseHash().live);
+    panels.querySelector(`#atab-${aenderungenTab}`).focus();
+    return;
+  }
   const schritt = ereignis.key === 'ArrowRight' ? 1 : -1;
   const neu = DATEN_TABS[(DATEN_TABS.indexOf(datenTab) + schritt + DATEN_TABS.length) % DATEN_TABS.length];
   waehleDatenTab(neu);
