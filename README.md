@@ -44,7 +44,7 @@ Grundlage: die Marktstudie von Noonu (Juli 2026, <https://www.noonu.ai/marktstud
 | **Veraltete Inhalte:** abgelaufene Aktionen, alte Jahreszahlen | Aktionen haben `gueltigAb`/`gueltigBis` und blenden sich selbst ein und aus. Der Qualitäts-Check findet Jahreszahlen wie „Küchenneuheiten 2025“. |
 | **Schwache lokale Suche:** 67 % ohne Seiten für Nachbarorte, 54 % ohne Ort im Seitentitel | Für jeden Nachbarort entsteht automatisch eine eigene Seite mit eigenem Titel (`#/<studio>/<design>/ort/<slug>`). Der Check prüft den Ort im Titel und mindestens 3 Ortsseiten. |
 | **Mobil:** 6 von 10 Besuchen kommen vom Handy | Mobile-first-Layout, große Tipp-Ziele, klickbare Telefonnummer und E-Mail. Handy-Ansicht und „Alle Studios“ zeigen das direkt. |
-| **Öffnungszeiten und Schließtage** fehlen oder sind falsch, auch bei Google | Live-Badge „Jetzt geöffnet · bis 18:00“, Hinweis auf kommende Betriebsferien, und Schließtage gehen als `specialOpeningHoursSpecification` in die schema.org-Daten. |
+| **Öffnungszeiten und Schließtage** fehlen oder sind falsch, auch bei Google | Live-Badge „Jetzt geöffnet · bis 18:00“, Hinweis auf kommende Betriebsferien, und Schließtage gehen als `specialOpeningHoursSpecification` in die schema.org-Daten. Gesetzliche Feiertage (Feld `bundesland`, derzeit Sachsen) kommen von selbst dazu: Status, Hinweisleiste, Terminzeiten und schema.org-Daten kennen sie, ohne dass jemand sie einträgt. |
 
 **Abgrenzung zu KI-Baukästen:** Die erstellen schnell einen ersten Entwurf, aber die Pflege danach bleibt beim Kunden. Diese Demo zeigt eine Website, die sich aus ihren Daten selbst aktuell hält.
 
@@ -65,7 +65,7 @@ Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Kn�
 - **Qualitäts-Check:** 11 Prüfungen mit ✅ in Ordnung, ⚙️ automatisch gelöst, ⚠️ Warnung, ❌ Fehler. Küchenwerk Elbtal und Atelier Kochraum erreichen 11/11, Landhausküchen Moritzburg zeigt bewusst zwei Warnungen (9/11). Zwei Prüfungen finden Platzhaltertexte („TODO“, „Lorem“, „Musterstraße“, „00000“) und messen den Kontrast der Akzentfarbe als Textfarbe (4,5:1). Bei jeder Warnung springt „Im Editor beheben“ direkt zum passenden Feld.
 - **Daten (JSON):** das Studio-JSON, das daraus erzeugte JSON-LD und „So sieht die Suche dich“, eine neutrale Vorschau, wie Suchmaschinen Name, Status, Öffnungszeiten und Einzugsgebiet aus den strukturierten Daten lesen.
 - **+ Studio:** Ein neues Studio entsteht aus einer Vorlage in Sekunden. Der Check zeigt danach, was noch fehlt. Hat die gewählte Akzentfarbe als Textfarbe zu wenig Kontrast zum Hintergrund (unter 4,5:1), warnt Prüfung 11 im Qualitäts-Check.
-- **Auf der Website selbst:** Hinweisleiste über dem Kopf, wenn eine Schließzeit läuft oder in den nächsten 30 Tagen beginnt (aus den Daten, schließbar), Status-Pille mit Live-Status, Beratungstermin-Formular (nur freie Zeiten innerhalb der Öffnungszeiten, Schließtage gesperrt), Farbwähler unter dem Hero-Bild und auf dem Handy eine feste Schnellleiste (Anrufen, Termin, Besuch).
+- **Auf der Website selbst:** Hinweisleiste über dem Kopf, wenn eine Schließzeit läuft oder in den nächsten 30 Tagen beginnt, bei einem Feiertag 14 Tage vorher (aus den Daten, schließbar), Status-Pille mit Live-Status, Beratungstermin-Formular (nur freie Zeiten innerhalb der Öffnungszeiten, Schließtage gesperrt), Farbwähler unter dem Hero-Bild und auf dem Handy eine feste Schnellleiste (Anrufen, Termin, Besuch).
 
 ## Lokal starten
 
@@ -123,6 +123,7 @@ js/bild.js            Foto als <img> mit srcset, sizes, width und height
 js/text.js            kleine Textfunktionen (HTML maskieren)
 js/website.js         Verhalten der Website: Sprünge, Farbwähler, Terminformular, Hinweisleiste schließen
 js/zeit.js            Datum, Öffnungsstatus, Schließtage, Änderungen zwischen zwei Daten
+js/feiertage.js       Osterformel und gesetzliche Feiertage je Bundesland
 js/zeitstrahl.js      Balken für den Zeitstrahl
 js/passend.js         Überschriften so verkleinern, dass lange Wörter nicht mitten im Wort brechen
 js/meldungen.js       Meldungen der Demo (Live-Region)
@@ -157,7 +158,8 @@ tests/                Tests mit `node --test tests/*.test.mjs` (Ankündigungstex
 - **Die optionale KI läuft nur lokal.** Mit `?ki` in der Adresse und einer laufenden lokalen Ollama-Instanz (`localhost:11434`) lässt sich der Concierge auf ein lokales Sprachmodell umschalten. Auf GitHub Pages und ohne `?ki` fragt die Seite nie danach und zeigt keine Auswahl. Das Modell erzeugt nur Änderungsvorschläge, die dieselbe Prüfung durchlaufen; den Antworttext schreibt die Demo selbst. Ohne laufendes Ollama meldet Chrome bei `?ki` eine verweigerte Verbindung in der Konsole.
 - **Urheber im Verlauf** ist „Editor“, „Concierge“ oder „Editor und Concierge“, je nachdem, wer den Entwurf gefüllt hat.
 - **Die Hinweisleiste kann auf gebauten Seiten kurz aufblitzen.** Sie steht im fertigen HTML; hat jemand sie in der Sitzung schon geschlossen, blendet `seite.js` sie erst nach dem Laden aus, und die Seite rückt dabei etwas nach oben. Dasselbe passiert, wenn Bautag und echter Tag verschiedene Hinweise ergeben.
-- **Die Hinweisleiste kennt nur Schließzeiten.** Sie zeigt den Text zu aktuellen oder in 30 Tagen beginnenden Schließzeiträumen aus den Daten; ein freier Hinweistext (z. B. für eine Messe) ist im Datenmodell nicht vorgesehen. Geschlossen bleibt sie nur für die Browser-Sitzung (`sessionStorage`).
+- **Feiertage gibt es nur für Sachsen und nur die gesetzlichen.** `bundesland` kennt heute nur `SN`; weitere Länder bräuchten eine neue Tabellenzeile in `js/feiertage.js`. Fronleichnam und Feiertage einzelner Gemeinden fehlen. Ein Feiertag zählt nur an Tagen, an denen das Studio sonst öffnen würde, und eigene Schließzeiten gehen vor. Die Feiertage stehen nicht im Zeitstrahl und `bundesland` lässt sich weder im Editor noch im Chat ändern. In den schema.org-Daten stehen die Feiertage der nächsten 365 Tage ab Bautag bzw. simuliertem Datum; ein `image` (Hero-Foto) gibt es nur auf den gebauten Seiten, weil nur dort die absolute Adresse feststeht.
+- **Die Hinweisleiste kennt nur Schließzeiten und Feiertage.** Sie zeigt den Text zu aktuellen oder in 30 Tagen beginnenden Schließzeiträumen aus den Daten; ein freier Hinweistext (z. B. für eine Messe) ist im Datenmodell nicht vorgesehen. Geschlossen bleibt sie nur für die Browser-Sitzung (`sessionStorage`).
 - **Das Design ist ein eigener Entwurf nach Mustern, keine Kopie.** Ohne Foto sind die Küchenbilder SVG-Illustrationen aus den Farbwerten; der Look des Entwurfs „Küchenstudio Weimar“ (warm, hell, dunkler Hauptknopf) dient als Stimmung, nicht als 1:1-Vorlage. Die Fotos in Hero und Karten sind echte Fotos (und ein KI-Bild, siehe unten).
 - **Touch-Bedienung ungeprüft auf echten Geräten.** Der Zeitstrahl mit größerem Griff und die größeren Schaltflächen auf dem Handy sind nur in einem emulierten Handy-Fenster gesehen, nicht auf einem echten Gerät.
 - **Panels überlagern bei wenig Platz.** Unter etwa 1170 px (schmales Panel) bzw. 1430 px (breites Panel) Fensterbreite liegt ein offenes Panel über der Website, statt daneben zu stehen.
