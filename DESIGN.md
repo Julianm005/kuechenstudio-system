@@ -18,7 +18,7 @@ Drei Themes teilen sich dieselben Bausteine und Tokens:
 
 ## Farben
 
-Ein Theme setzt mindestens diese zehn Tokens. Alles andere hat einen Standardwert in `base.css`.
+Ein Theme muss zehn Tokens setzen (`--bg`, `--surface`, `--text`, `--muted`, `--line`, `--accent`, `--accent-contrast`, `--font-head`, `--font-body`, `--radius`). Alles andere in der Tabelle hat einen Standardwert in `base.css`.
 
 | Token | Zweck |
 |---|---|
@@ -117,7 +117,7 @@ Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder 
 
 ### Karten
 
-Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius`, Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen Marke, Titel, Farbpunkte. Aktionen tragen den ganzen Rand in `--accent` (kein Randstreifen nur an einer Seite). Elevation wird einmal erklärt: Karten tragen die Linie, `--schatten-karte` ist für Themes gedacht, die statt der Linie einen Schatten wollen (nie beides).
+Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius-gross` (Standard: `--radius`), Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen Marke, Titel und Beschreibung (Farbpunkte gibt es nicht). Aktionen tragen den ganzen Rand in `--accent` (kein Randstreifen nur an einer Seite). Elevation wird einmal erklärt: Karten tragen die Linie, `--schatten-karte` ist für Themes gedacht, die statt der Linie einen Schatten wollen (nie beides).
 
 ### Mobilleiste
 
