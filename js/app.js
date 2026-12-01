@@ -19,8 +19,9 @@ import {
   editorHtml, leseEingabe, opsFuerTag, opsFuerListe, slugFuer,
 } from './editor.js';
 import {
-  bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich, beschreibeAlle, abschnitteVon,
+  bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich, beschreibeAlle, abschnitteVon, kannUmkehren, baueRuecknahme,
 } from './aenderung.js';
+import { basisKennung, ladeStand, speichereStand, loescheStand } from './verlauf.js';
 
 const ANSICHTEN = { desktop: 'Desktop', handy: 'Handy', alle: 'Alle Studios' };
 
@@ -538,7 +539,10 @@ function entwurfHtml(live) {
   const checkZeile = stand.checks && stand.checksVorher
     ? `<p class="aenderung-check">Qualitäts-Check ${stand.checksVorher.punkte}/${stand.checksVorher.gesamt} → ${stand.checks.punkte}/${stand.checks.gesamt}</p>`
     : '';
+  const undo = entwuerfe.get(live.id)?.undoVon;
+  const undoEintrag = undo ? (verlauf.get(live.id) ?? []).find((x) => x.id === undo) : null;
   return `
+    ${undoEintrag ? `<p class="aenderung-check">Rücknahme der Änderung vom ${esc(undoEintrag.zeit)}</p>` : ''}
     <ul class="aenderung-liste">${zeilen.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>
     <fieldset class="modus-wahl">
       <legend>Vorschau</legend>
@@ -557,8 +561,137 @@ function entwurfHtml(live) {
     ${hinweise}`;
 }
 
-function verlaufHtml() {
-  return '<p class="panel-unter">Noch keine freigegebenen Änderungen.</p>';
+let speicher = null; // localStorage, falls erreichbar (sonst null: die Demo läuft trotzdem)
+let speicherFehler = false; // der letzte Speicherversuch ist gescheitert: im Verlauf dauerhaft sichtbar
+let zuruecksetzenFuer = null; // Studio, bei dem „Zurücksetzen“ auf die Bestätigung wartet
+let zuruecksetzenTimer = null;
+
+const SPEICHER_MELDUNG = 'Nicht gespeichert: Der Browser-Speicher ist voll oder gesperrt. Die Änderung gilt nur, bis du die Seite neu lädst.';
+
+function holeSpeicher() {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Schreibt Stand und Verlauf eines mitgelieferten Studios in den Browser. Neue Studios werden nicht gespeichert. */
+function speichere(id) {
+  if (!STUDIO_IDS.includes(id)) return;
+  const ergebnis = speichereStand(speicher, id, basisKennung(originale.get(id)), studios.get(id), verlauf.get(id) ?? []);
+  speicherFehler = !ergebnis.ok;
+  if (!ergebnis.ok) zeigeMeldungen([{ icon: '⚠️', text: SPEICHER_MELDUNG }]);
+}
+
+const istEintrag = (e) => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.zeit === 'string'
+  && Array.isArray(e.zeilen) && Array.isArray(e.ops) && e.ops.every((op) => op && typeof op.op === 'string');
+
+/** Gespeicherten Stand der mitgelieferten Studios laden; alles Unpassende (veraltet, kaputt, ungültig) wird verworfen. */
+function ladeGespeichertes() {
+  speicher = holeSpeicher();
+  for (const id of STUDIO_IDS) {
+    const stand = ladeStand(speicher, id, basisKennung(originale.get(id)));
+    if (!stand) continue;
+    const gueltig = stand.live.id === id && validiere(stand.live, schemaObjekt).length === 0 && stand.verlauf.every(istEintrag);
+    if (gueltig) {
+      studios.set(id, stand.live);
+      verlauf.set(id, stand.verlauf);
+    } else {
+      loescheStand(speicher, id);
+    }
+  }
+}
+
+function eintragHtml(e, live) {
+  let knopf;
+  if (e.rueckgenommen) {
+    knopf = '<button type="button" class="editor-knopf" disabled>Zurückgenommen</button>';
+  } else {
+    const kann = kannUmkehren(live, e.ops);
+    knopf = kann.ok
+      ? `<button type="button" class="editor-knopf" data-ruecknahme="${esc(e.id)}">Rücknehmen</button>`
+      : `<button type="button" class="editor-knopf" disabled aria-describedby="grund-${esc(e.id)}">Rücknehmen</button>
+         <p class="aenderung-grund" id="grund-${esc(e.id)}">${esc(kann.grund)}</p>`;
+  }
+  const check = e.checksVorher && e.checksNachher
+    ? `<p class="aenderung-check">Qualitäts-Check ${e.checksVorher.punkte}/${e.checksVorher.gesamt} → ${e.checksNachher.punkte}/${e.checksNachher.gesamt}</p>` : '';
+  return `
+    <li class="verlauf-eintrag">
+      <p class="verlauf-kopf"><strong>${esc(e.zeit)}</strong> · ${esc(e.urheber)}${e.undoVon ? ' · <strong>Rücknahme</strong>' : ''}</p>
+      <ul class="aenderung-liste">${e.zeilen.map((z) => `<li>${e.undoVon ? 'Rücknahme: ' : ''}${esc(z)}</li>`).join('')}</ul>
+      ${check}
+      <details class="aenderung-technisch"><summary>Technisch</summary>${opsDiffHtml(e.ops)}</details>
+      ${knopf}
+    </li>`;
+}
+
+function verlaufHtml(live) {
+  const liste = verlauf.get(live.id) ?? [];
+  const warnung = speicherFehler ? `<p class="aenderung-grund">${esc(SPEICHER_MELDUNG)}</p>` : '';
+  const wartet = zuruecksetzenFuer === live.id;
+  return `
+    ${warnung}
+    ${liste.length
+    ? `<ol class="verlauf-liste">${[...liste].reverse().map((e) => eintragHtml(e, live)).join('')}</ol>`
+    : '<p class="panel-unter">Noch keine freigegebenen Änderungen.</p>'}
+    <h3 class="verlauf-titel">Freigegebene Fassung</h3>
+    <div class="aenderung-knoepfe">
+      <button type="button" class="editor-knopf" id="export-download">Freigegebene Fassung herunterladen</button>
+      <button type="button" class="editor-knopf" id="export-kopieren">Kopieren</button>
+      <button type="button" class="editor-knopf editor-knopf-gefahr" id="zuruecksetzen">${wartet ? 'Wirklich zurücksetzen?' : 'Auf Ausgangsstand zurücksetzen'}</button>
+    </div>
+    <p class="aenderung-hinweis">In der Demo wirkt die Freigabe im Browser. Im echten Betrieb wäre das ein Commit in <code>data/</code>, den die Pipeline prüft und baut.</p>`;
+}
+
+/** Nimmt eine freigegebene Änderung als neuen Entwurf zurück (nur ohne offenen Entwurf und ohne Konflikt). */
+function ruecknehmen(eintragId) {
+  const { live } = leseHash();
+  const e = (verlauf.get(live.id) ?? []).find((x) => x.id === eintragId);
+  if (!e) return;
+  if (entwuerfe.get(live.id)?.ops.length) {
+    zeigeMeldungen([{ icon: 'ℹ️', text: 'Gib den offenen Entwurf zuerst frei oder verwirf ihn.' }]);
+    return;
+  }
+  const r = baueRuecknahme(live, e.ops);
+  if (r.fehler) {
+    zeigeMeldungen([{ icon: 'ℹ️', text: r.fehler }]);
+    return;
+  }
+  entwuerfe.set(live.id, { ops: r.ops, undoVon: e.id });
+  vorschauModus = 'nachher';
+  aenderungenTab = 'entwurf';
+  letztesPanelHtml = { entwurf: '', verlauf: '' };
+  baueEditorInhalt(live);
+  zeige('datum');
+  panels.querySelector('#atab-entwurf')?.focus();
+}
+
+function zuruecksetzen() {
+  const { live } = leseHash();
+  if (zuruecksetzenFuer !== live.id) {
+    zuruecksetzenFuer = live.id;
+    clearTimeout(zuruecksetzenTimer);
+    zuruecksetzenTimer = setTimeout(() => {
+      zuruecksetzenFuer = null;
+      zeichneAenderungen(leseHash().live);
+    }, 4000);
+    zeichneAenderungen(live);
+    panels.querySelector('#zuruecksetzen')?.focus();
+    return;
+  }
+  clearTimeout(zuruecksetzenTimer);
+  zuruecksetzenFuer = null;
+  studios.set(live.id, structuredClone(originale.get(live.id)));
+  verlauf.delete(live.id);
+  entwuerfe.delete(live.id);
+  loescheStand(speicher, live.id);
+  speicherFehler = false;
+  letztesPanelHtml = { entwurf: '', verlauf: '' };
+  baueEditorInhalt(studios.get(live.id));
+  zeige('datum');
+  zeigeMeldungen([{ icon: '↩️', text: `${live.name}: Ausgangsstand wiederhergestellt, Verlauf geleert.` }]);
+  panels.querySelector('#zuruecksetzen')?.focus();
 }
 
 /** Zähler in der Leiste; das Panel nur, solange es offen ist. Der Inhalt wird nur bei Änderung neu gesetzt (Fokus und „Technisch“ bleiben). */
@@ -590,7 +723,7 @@ function freigeben() {
   const minuten = minutenJetzt();
   const zeilen = zeilenFuer(entwurf.ops, live);
   const liste = verlauf.get(live.id) ?? [];
-  verlauf.set(live.id, [...liste, {
+  const neuerEintrag = {
     id: `v${liste.length + 1}`,
     zeit: `${isoDatum(simuliertesDatum)} ${zweistellig(Math.floor(minuten / 60))}:${zweistellig(minuten % 60)}`,
     urheber: 'Editor',
@@ -600,9 +733,18 @@ function freigeben() {
     checksNachher: stand.checks,
     undoVon: entwurf.undoVon,
     rueckgenommen: false,
-  }]);
+  };
+  // Eine freigegebene Rücknahme markiert das Original als zurückgenommen; war das Original selbst eine
+  // Rücknahme, gilt dessen Ziel damit wieder.
+  const original = liste.find((x) => x.id === entwurf.undoVon);
+  verlauf.set(live.id, [...liste.map((x) => {
+    if (x.id === entwurf.undoVon) return { ...x, rueckgenommen: true };
+    if (original?.undoVon && x.id === original.undoVon) return { ...x, rueckgenommen: false };
+    return x;
+  }), neuerEintrag]);
   studios.set(live.id, stand.daten);
   entwuerfe.delete(live.id);
+  speichere(live.id);
   letztesPanelHtml = { entwurf: '', verlauf: '' };
   baueEditorInhalt(studios.get(live.id));
   zeige('datum');
@@ -1096,6 +1238,27 @@ panels.addEventListener('click', async (ereignis) => {
     panels.querySelector(`[data-modus="${vorschauModus}"]`)?.focus();
     return;
   }
+  const ruecknahme = ereignis.target.closest('[data-ruecknahme]');
+  if (ruecknahme) {
+    ruecknehmen(ruecknahme.dataset.ruecknahme);
+    return;
+  }
+  if (ereignis.target.closest('#zuruecksetzen')) {
+    zuruecksetzen();
+    return;
+  }
+  const exportKnopf = ereignis.target.closest('#export-download, #export-kopieren');
+  if (exportKnopf) {
+    const text = JSON.stringify(leseHash().live, null, 2);
+    if (exportKnopf.id === 'export-download') {
+      herunterladen(text, `${leseHash().live.id}.json`);
+    } else {
+      const ok = await kopiere(text);
+      exportKnopf.textContent = ok ? 'Kopiert ✓' : 'Nicht möglich';
+      setTimeout(() => { exportKnopf.textContent = 'Kopieren'; }, 1800);
+    }
+    return;
+  }
   if (ereignis.target.closest('#freigeben')) {
     freigeben();
     return;
@@ -1255,6 +1418,7 @@ async function start() {
     originale.set(studio.id, structuredClone(studio));
   }
   schemaObjekt = await schema;
+  ladeGespeichertes();
   baueLeiste();
   beobachteLeistenhoehe();
   window.addEventListener('hashchange', () => zeige());

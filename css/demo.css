@@ -1007,3 +1007,8 @@ html:has(#buehne.ansicht-desktop) {
 #buehne.beide.ansicht-handy .geraet-spalte { flex: 0 1 414px; }
 
 #buehne.beide .website { min-width: 0; }
+
+.verlauf-liste { margin: 0 0 1rem; padding: 0; list-style: none; }
+.verlauf-eintrag { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #555; }
+.verlauf-kopf { margin: 0 0 0.4rem; color: #d8d8d8; }
+.verlauf-titel { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
