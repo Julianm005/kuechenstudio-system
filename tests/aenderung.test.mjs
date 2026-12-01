@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   wendeOpsAn, umkehren, beschreibe, beschreibeAlle, abschnitteVon,
-  fuegeOpHinzu, pruefeEntwurf,
+  fuegeOpHinzu, pruefeEntwurf, kannUmkehren, baueRuecknahme,
 } from '../js/aenderung.js';
 import { pruefe } from '../js/check.js';
 import { parseDatum } from '../js/zeit.js';
@@ -185,4 +185,43 @@ test('pruefeEntwurf: Datum zählt', () => {
   const a = pruefeEntwurf(live(), ops, parseDatum('2026-12-01'), schema);
   const b = pruefeEntwurf(live(), ops, parseDatum('2027-01-05'), schema);
   assert.notEqual(a.checks.punkte, b.checks.punkte);
+});
+
+// ---------- Rücknahme ----------
+
+const freigabe = (l, ops) => wendeOpsAn(l, ops);
+
+test('kannUmkehren: direkt nach der Freigabe ok', () => {
+  const f = freigabe(live(), [{ op: 'set', pfad: 'seo.titel', wert: 'Meißen A' }, { op: 'remove', liste: 'aktionen', position: 0 }]);
+  assert.deepEqual(kannUmkehren(f.daten, f.angewendet), { ok: true });
+});
+
+test('kannUmkehren: nach späterer Änderung am selben Pfad gesperrt', () => {
+  const f = freigabe(live(), [{ op: 'set', pfad: 'seo.titel', wert: 'Meißen A' }]);
+  const spaeter = wendeOpsAn(f.daten, [{ op: 'set', pfad: 'seo.titel', wert: 'Meißen B' }]).daten;
+  const r = kannUmkehren(spaeter, f.angewendet);
+  assert.equal(r.ok, false);
+  assert.match(r.grund, /erneut geändert/);
+});
+
+test('kannUmkehren: nach späterem Ändern eines hinzugefügten Eintrags gesperrt', () => {
+  const l = live();
+  const f = freigabe(l, [{ op: 'add', liste: 'aktionen', eintrag: AKTION, position: l.aktionen.length }]);
+  const spaeter = wendeOpsAn(f.daten, [{ op: 'set', pfad: `aktionen.${l.aktionen.length}.titel`, wert: 'Anders' }]).daten;
+  assert.equal(kannUmkehren(spaeter, f.angewendet).ok, false);
+});
+
+test('kannUmkehren: spätere Änderung an anderem Pfad stört nicht', () => {
+  const f = freigabe(live(), [{ op: 'set', pfad: 'seo.titel', wert: 'Meißen A' }]);
+  const spaeter = wendeOpsAn(f.daten, [{ op: 'set', pfad: 'kontakt.telefon', wert: '0123 999' }]).daten;
+  assert.equal(kannUmkehren(spaeter, f.angewendet).ok, true);
+});
+
+test('baueRuecknahme gibt bei Konflikt {fehler} zurück, sonst Operationen', () => {
+  const l = live();
+  const f = freigabe(l, [{ op: 'set', pfad: 'seo.titel', wert: 'Meißen A' }]);
+  const ok = baueRuecknahme(f.daten, f.angewendet);
+  assert.deepEqual(wendeOpsAn(f.daten, ok.ops).daten, l);
+  const spaeter = wendeOpsAn(f.daten, [{ op: 'set', pfad: 'seo.titel', wert: 'Meißen B' }]).daten;
+  assert.match(baueRuecknahme(spaeter, f.angewendet).fehler, /erneut geändert/);
 });

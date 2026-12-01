@@ -360,3 +360,65 @@ export function pruefeEntwurf(live, ops, heute, schema) {
   }
   return { daten, angewendet, funde, checks, checksVorher, gesperrt };
 }
+
+// ---------- Rücknahme ----------
+
+/**
+ * Prüft, ob angewendete Operationen noch sauber zurückgenommen werden können: Die Umkehrung wird Schritt für
+ * Schritt simuliert, und vor jedem Schritt muss der aktuelle Stand noch dem entsprechen, was die Operation
+ * erzeugt hat. Sonst würde die Rücknahme eine spätere Änderung still überschreiben.
+ * @returns {{ok: true} | {ok: false, grund: string}}
+ */
+export function kannUmkehren(live, angewendet) {
+  let stand = live;
+  for (const op of [...angewendet].reverse()) {
+    let passt;
+    let name;
+    switch (op.op) {
+      case 'set': {
+        const t = op.pfad.split('.');
+        const letzter = t.pop();
+        const eltern = t.length ? holePfad(stand, t.join('.')) : stand;
+        passt = eltern != null && typeof eltern === 'object' && vorhanden(eltern, letzter) && gleich(eltern[letzter], op.wert);
+        name = bezeichnung(op.pfad, stand);
+        break;
+      }
+      case 'unset': {
+        const t = op.pfad.split('.');
+        const letzter = t.pop();
+        const eltern = t.length ? holePfad(stand, t.join('.')) : stand;
+        passt = eltern == null || typeof eltern !== 'object' || !vorhanden(eltern, letzter);
+        name = bezeichnung(op.pfad, stand);
+        break;
+      }
+      case 'add': {
+        const l = holePfad(stand, op.liste);
+        passt = Array.isArray(l) && l.length > op.position && gleich(l[op.position], op.eintrag);
+        name = eintragName(op.liste, op.eintrag);
+        break;
+      }
+      case 'remove': {
+        const l = holePfad(stand, op.liste);
+        passt = Array.isArray(l) && op.position <= l.length;
+        name = eintragName(op.liste, op.alt);
+        break;
+      }
+      default:
+        return { ok: false, grund: `Unbekannte Änderung (${op.op}).` };
+    }
+    const grund = `„${name}“ wurde seitdem erneut geändert. Das Rücknehmen würde diese spätere Änderung überschreiben.`;
+    if (!passt) return { ok: false, grund };
+    try {
+      stand = wendeOpsAn(stand, umkehren([op])).daten;
+    } catch {
+      return { ok: false, grund };
+    }
+  }
+  return { ok: true };
+}
+
+/** Operationen der Rücknahme oder eine Erklärung, warum sie gesperrt ist. */
+export function baueRuecknahme(live, angewendet) {
+  const r = kannUmkehren(live, angewendet);
+  return r.ok ? { ops: umkehren(angewendet) } : { fehler: r.grund };
+}
