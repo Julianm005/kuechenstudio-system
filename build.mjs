@@ -52,7 +52,7 @@ function seitenHtml(studio, ort, datum) {
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="${hoch}css/base.css">
   <link rel="stylesheet" href="${hoch}css/themes/${esc(studio.theme)}.css">
-  ${jsonLdSkript(erzeugeJsonLd(studio, { url }))}
+  ${jsonLdSkript(erzeugeJsonLd(studio, { url, basis: BASIS_URL, heute: parseDatum(datum) }))}
 </head>
 <body>
   <main class="website" data-theme="${esc(attribute['data-theme'])}"${attribute.style ? ` style="${esc(attribute.style)}"` : ''} data-studio="${esc(studio.id)}" data-ort="${esc(ort?.slug ?? '')}" data-tiefe="${tiefe}" data-daten="${hoch}data/${esc(studio.id)}.json">${inhalt}</main>

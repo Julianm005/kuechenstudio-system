@@ -156,3 +156,15 @@ test('Fotos: Startseite und Ortsseite verweisen auf vorhandene Dateien, Original
   }
   assert.ok(!existsSync(join(ziel, 'bilder-quellen')));
 });
+
+test('gebautes JSON-LD: parsebar, image absolut, Feiertag des Bautags-Jahres drin, keine Bewertungen', async () => {
+  const ziel = tmp();
+  await baue({ ziel, datum: '2027-04-30' });
+  const s = studio('kuechenwerk-elbtal');
+  const html = readFileSync(join(ziel, 'kuechenwerk-elbtal/index.html'), 'utf8');
+  const roh = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  const ld = JSON.parse(roh);
+  assert.deepEqual(ld.image, [`${BASIS}${s.hero.bild.datei}-1280.webp`]);
+  assert.ok(ld.specialOpeningHoursSpecification.some((p) => p.validFrom === '2027-05-06' && p.validThrough === '2027-05-06'));
+  assert.ok(!roh.includes('aggregateRating') && !roh.includes('review'));
+});

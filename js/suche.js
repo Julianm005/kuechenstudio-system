@@ -16,12 +16,12 @@ const TAG_DEUTSCH = {
  * @param {number} minuten  echte Uhrzeit als Minuten seit Mitternacht
  */
 export function sucheVorschauHtml(studio, datum, minuten) {
-  const ld = erzeugeJsonLd(studio);
+  const ld = erzeugeJsonLd(studio, { heute: datum });
   const status = oeffnungsStatus(studio, datum, minuten);
   const zeiten = ld.openingHoursSpecification.map((z) => `
       <tr><th scope="row">${z.dayOfWeek.map((t) => TAG_DEUTSCH[t]).join(', ')}</th><td>${esc(z.opens)}–${esc(z.closes)} Uhr</td></tr>`).join('');
   const pausen = ld.specialOpeningHoursSpecification.map((p) => `
-      <tr class="suche-pause"><th scope="row">${kurzDatum(parseDatum(p.validFrom))}–${kurzDatum(parseDatum(p.validThrough))}</th><td>geschlossen</td></tr>`).join('');
+      <tr class="suche-pause"><th scope="row">${kurzDatum(parseDatum(p.validFrom))}${p.validFrom === p.validThrough ? '' : `–${kurzDatum(parseDatum(p.validThrough))}`}</th><td>geschlossen</td></tr>`).join('');
   const adresse = ld.address;
 
   return `

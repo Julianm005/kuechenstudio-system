@@ -443,7 +443,7 @@ function aktualisiereCheck(studio) {
 
 function aktualisiereDaten(studio) {
   datenTexte.studio = JSON.stringify(studio, null, 2);
-  datenTexte.jsonld = JSON.stringify(erzeugeJsonLd(studio), null, 2);
+  datenTexte.jsonld = JSON.stringify(erzeugeJsonLd(studio, { heute: simuliertesDatum }), null, 2);
   waehleDatenTab(datenTab);
 }
 
@@ -1083,7 +1083,7 @@ function rendern({ studio, live, theme, ort: gewaehlterOrt }) {
     document.querySelector('meta[name="description"]')?.setAttribute('content', beschreibung);
     pruefeAkzentKontrast(studio, theme);
   }
-  setzeJsonLd(erzeugeJsonLd(studio));
+  setzeJsonLd(erzeugeJsonLd(studio, { heute: simuliertesDatum }));
   for (const w of beide ? [...wurzeln(), vorherSeite] : wurzeln()) {
     passeUeberschriftenAn(w);
     beobachteBreite(w);
