@@ -5,6 +5,25 @@
 export const TAG_SCHLUESSEL = ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'];
 const TAG_KURZ = { so: 'So', mo: 'Mo', di: 'Di', mi: 'Mi', do: 'Do', fr: 'Fr', sa: 'Sa' };
 
+const BERLIN = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
+/**
+ * Berliner Kalendertag und Uhrzeit zu einem Zeitpunkt, unabhängig von der Zeitzone des Rechners.
+ * Der Build läuft in UTC; ohne diese Umrechnung wäre das Datum nach 22/23 Uhr deutscher Zeit einen Tag zurück.
+ * @param {Date} jetzt  Zeitpunkt (wird von außen übergeben, hier wird keine Uhr gelesen)
+ * @returns {{heute: Date, minuten: number}}  heute = lokale Mitternacht des Berliner Tags
+ */
+export function berlinJetzt(jetzt) {
+  const teile = Object.fromEntries(BERLIN.formatToParts(jetzt).map((t) => [t.type, t.value]));
+  return {
+    heute: new Date(Number(teile.year), Number(teile.month) - 1, Number(teile.day)),
+    minuten: Number(teile.hour) * 60 + Number(teile.minute),
+  };
+}
+
 /** „2026-12-20“ → Date (lokale Mitternacht) */
 export function parseDatum(iso) {
   const [jahr, monat, tag] = iso.split('-').map(Number);
@@ -68,7 +87,8 @@ export function naechsteOeffnung(studio, ab) {
 
 /**
  * Öffnungsstatus für das Badge im Kopf.
- * @param {number} minuten  Minuten seit Mitternacht (echte Uhrzeit)
+ * @param {number|null} minuten  Minuten seit Mitternacht (echte Uhrzeit). null = zeitneutral, für fertig gebaute
+ *   Seiten, die nicht wissen, wann sie gelesen werden: „Heute geöffnet · 10:00–18:00 Uhr“ statt „Jetzt geöffnet“.
  * @returns {{offen: boolean, text: string}}
  */
 export function oeffnungsStatus(studio, datum, minuten) {
@@ -77,6 +97,11 @@ export function oeffnungsStatus(studio, datum, minuten) {
     return { offen: false, text: `Heute geschlossen · ${pause.grund} bis ${kurzDatum(parseDatum(pause.bis))}` };
   }
   const zeiten = studio.oeffnungszeiten[TAG_SCHLUESSEL[datum.getDay()]];
+  if (minuten === null) {
+    if (zeiten) return { offen: true, text: `Heute geöffnet · ${zeiten[0]}–${zeiten[1]} Uhr` };
+    const weiter = naechsteOeffnung(studio, datum);
+    return { offen: false, text: weiter ? `Heute geschlossen · öffnet ${weiter.text}` : 'Heute geschlossen' };
+  }
   if (zeiten) {
     const [von, bis] = zeiten.map(inMinuten);
     if (minuten >= von && minuten < bis) return { offen: true, text: `Jetzt geöffnet · bis ${zeiten[1]}` };
