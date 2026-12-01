@@ -921,7 +921,10 @@ function erzeugeStudio({ name, ort, theme, akzent }) {
     beschreibung: `Ihr Küchenstudio in ${ort}: Persönliche Planung, eigene Montage und Service nach dem Einbau. Jetzt Beratungstermin vereinbaren.`,
   };
   vorlage.hero.titel = `Ihre neue Küche. Geplant in ${ort}, gebaut für Ihren Alltag.`;
-  // Bewusst leer: Der Qualitäts-Check zeigt, was ein neues Studio noch braucht
+  // Bewusst leer: Der Qualitäts-Check zeigt, was ein neues Studio noch braucht.
+  // Aktionen und Schließtage sind Termine eines anderen Studios und gehören nicht in ein neues.
+  vorlage.aktionen = [];
+  vorlage.schliesstage = [];
   vorlage.nachbarorte = [];
   vorlage.stimmen = [];
   vorlage.team = [{ name: 'Name der Inhaberin oder des Inhabers', rolle: 'Inhaberin oder Inhaber', seit: 2020 }];
