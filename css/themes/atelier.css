@@ -19,6 +19,11 @@
   --head-spacing: 0.1em;
   color-scheme: dark;
 
+  /* Status-Pille: eigene Fläche und hellere Punkte, damit sie sich auf dem dunklen Grund abhebt */
+  --pille-bg: var(--surface);
+  --status-offen: #4cc07f;
+  --status-zu: #e0826a;
+
   /* Hinweisleiste in Gold */
   --hinweis-bg: var(--accent);
   --hinweis-text: var(--accent-contrast);

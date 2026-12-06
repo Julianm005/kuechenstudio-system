@@ -34,7 +34,7 @@ Ein Theme muss zehn Tokens setzen (`--bg`, `--surface`, `--text`, `--muted`, `--
 | `--hinweis-bg` | Fläche der Hinweisleiste; Standard `--text` (Leiste in Textfarbe), in `modern` warmer Sand, in `atelier` Gold |
 | `--hinweis-text` | Text auf der Hinweisleiste; Standard `--bg` |
 | `--knopf-rand` | Rand des Zweitknopfs (mindestens 3 : 1 zur Fläche); Standard `--text` |
-| `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün |
+| `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün, in `atelier` die Fläche `--surface` |
 | `--status-offen` | Punkt der Status-Pille bei „geöffnet“ |
 | `--status-zu` | Punkt der Status-Pille bei „geschlossen“ |
 | `--flaeche-alt` | abgesetzte Abschnitte (Besuch, Termin); Standard `--surface` |
@@ -100,7 +100,7 @@ Bewegung ist sparsam: Knöpfe heben sich 1 px, die Navigation blendet ihre Unter
 | `--radius-gross` | große Flächen (Hero-Bild, Karten in `modern`); Standard `--radius` |
 | `--radius-rund` | Nummern und Avatare; Standard 50 % |
 | `--radius-pille` | Status-Pille, Marke „heute“; Standard 999 px |
-| `--schatten-karte` | ruhiger Schatten unter Karten; Standard keiner |
+| `--schatten-karte` | ruhiger Schatten unter Karten; Standard keiner, in `modern` weich (dort ohne Linie) |
 | `--schatten-leiste` | Schatten der Mobilleiste nach oben; Standard keiner |
 
 Tiefe entsteht zuerst durch Fläche und Linie (`--surface` auf `--bg`, dünne `--line`). Schatten sind sparsam und weich, nie schwarz auf Weiß.

@@ -14,8 +14,9 @@
   --radius: 0.5rem;
   --radius-gross: 1rem;
 
-  /* Elevation einmal: Karten sind flach (nur Haarlinie), nur die Mobilleiste liegt über dem Inhalt und wirft
-     einen weichen Schatten nach oben */
+  /* Elevation einmal: Karten heben sich per weichem Schatten ab (die Haarlinie entfällt, siehe unten),
+     die Mobilleiste wirft ihren Schatten nach oben */
+  --schatten-karte: 0 1px 2px rgb(27 36 32 / 0.06), 0 12px 28px -14px rgb(27 36 32 / 0.2);
   --schatten-leiste: 0 -8px 20px -10px rgb(27 36 32 / 0.18);
 
   /* Hauptknopf schiefergrau statt Akzentfarbe, Zweitknopf mit dünner, aber sichtbarer Linie */
@@ -34,7 +35,13 @@
   --head-weight: 600;
   --head-spacing: -0.02em;
   --text-h1: clamp(2rem, 6cqi, 3.5rem);
+
+  /* Mehr Luft um den Hero */
+  --hero-abstand: clamp(2.5rem, 10cqi, 6rem);
 }
+
+/* Schatten statt Linie: Elevation wird nicht doppelt erklärt */
+[data-theme="modern"] .karte:not(.aktion) { border-color: transparent; }
 
 /* Wortmarke in Versalien */
 [data-theme="modern"] .logo {
