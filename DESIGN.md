@@ -123,7 +123,7 @@ Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder 
 
 ### Hero
 
-Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (`hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler. Mit Foto steht es am Handy (Container unter 52 rem) über dem Text (3:2). Darüber füllt es den ganzen Hero, der Text liegt links auf einem Verlauf in `--bg` (Klasse `hero-foto`), dadurch bleibt er in hellen und dunklen Themes lesbar. Mit SVG gilt weiter der Aufbau über `--hero-spalten`.
+Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (`hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler. Mit Foto füllt es den ganzen Hero (Klasse `hero-foto`) und der Text liegt auf einem Verlauf in `--bg`, dadurch bleibt er in hellen und dunklen Themes lesbar: am Handy unten (Container unter 52 rem, Verlauf von unten), darüber links (Verlauf von links). Mit SVG gilt weiter der Aufbau über `--hero-spalten`.
 
 ### Karten
 

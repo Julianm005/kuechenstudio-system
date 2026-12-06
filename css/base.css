@@ -402,23 +402,58 @@
   .hero-bild { order: var(--hero-bild-order, 0); }
 }
 
-/* Hero mit Foto: Am Handy steht das Bild über dem Text. Ab 52 rem füllt es den ganzen Hero, der Text liegt
-   links auf einem Verlauf in der Seitenfarbe (so bleibt er in jedem Theme lesbar, auch im dunklen). */
-.hero-foto .hero-bild { order: -1; }
+/* Hero mit Foto: Das Bild füllt den ganzen Hero, der Text liegt auf einem Verlauf in der Seitenfarbe
+   (so bleibt er in jedem Theme lesbar, auch im dunklen). Am Handy steht der Text unten und der Verlauf
+   läuft von unten nach oben, ab 52 rem steht er links und der Verlauf läuft von links nach rechts. */
+.hero-foto {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 40rem;
+}
+
+.hero-foto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--bg) 97%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 92%, transparent) 55%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 78%,
+    transparent 100%
+  );
+}
+
+.hero-foto .hero-text {
+  position: relative;
+  z-index: 2;
+  text-align: start;
+}
+
+.hero-foto .hero-text .buttons { justify-content: start; }
+
+.hero-foto .hero-bild {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-foto .hero-bild img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
 
 @container (min-width: 52rem) {
   .hero-foto {
-    position: relative;
-    display: grid;
     align-items: center;
     min-height: clamp(30rem, 50cqi, 42rem);
   }
 
   .hero-foto::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
     background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--bg) 96%, transparent) 0%,
@@ -429,28 +464,6 @@
   }
 
   .hero-foto .hero-raster { grid-template-columns: minmax(0, 32rem); }
-
-  .hero-foto .hero-text {
-    position: relative;
-    z-index: 2;
-    text-align: start;
-  }
-
-  .hero-foto .hero-text .buttons { justify-content: start; }
-
-  .hero-foto .hero-bild {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    order: 0;
-  }
-
-  .hero-foto .hero-bild img {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-    border-radius: 0;
-  }
 }
 
 /* ---------- Sektionen und Raster ---------- */
