@@ -122,9 +122,9 @@ test('jede WebP-Datei im Ordner img/ gehört zu einem Foto (keine Waisen)', () =
 });
 
 // Review-Fixes Phase 7
-test('Hero-sizes: einspaltiger Hero (landhaus) bekommt genug Breite, kein 50vw', () => {
+test('Hero-sizes: Hero füllt die ganze Breite, kein 50vw', () => {
   const html = bildHtml({ bild, alt: 'a', rolle: 'hero', wurzel: '' });
-  assert.ok(html.includes('sizes="(min-width: 70rem) 70rem, 100vw"'), html);
+  assert.ok(html.includes('sizes="100vw"'), html);
   assert.ok(!html.includes('50vw'), html);
 });
 

@@ -8,7 +8,7 @@ export const BREITEN = [640, 1280, 2000];
 const MITTE = 1280;
 
 const ROLLEN = {
-  hero: { hoehe: 853, sizes: '(min-width: 70rem) 70rem, 100vw', lade: 'loading="eager" fetchpriority="high"' },
+  hero: { hoehe: 853, sizes: '100vw', lade: 'loading="eager" fetchpriority="high"' },
   galerie: { hoehe: 960, sizes: '(min-width: 60rem) 33vw, (min-width: 40rem) 50vw, 100vw', lade: 'loading="lazy"' },
 };
 

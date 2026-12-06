@@ -34,7 +34,7 @@ Ein Theme muss zehn Tokens setzen (`--bg`, `--surface`, `--text`, `--muted`, `--
 | `--hinweis-bg` | Fläche der Hinweisleiste; Standard `--text` (Leiste in Textfarbe), in `modern` warmer Sand, in `atelier` Gold |
 | `--hinweis-text` | Text auf der Hinweisleiste; Standard `--bg` |
 | `--knopf-rand` | Rand des Zweitknopfs (mindestens 3 : 1 zur Fläche); Standard `--text` |
-| `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün |
+| `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün, in `atelier` die Fläche `--surface` |
 | `--status-offen` | Punkt der Status-Pille bei „geöffnet“ |
 | `--status-zu` | Punkt der Status-Pille bei „geschlossen“ |
 | `--flaeche-alt` | abgesetzte Abschnitte (Besuch, Termin); Standard `--surface` |
@@ -82,6 +82,16 @@ Ein 4-Punkt-Raster in `rem`. Bausteine benutzen nur diese Stufen, keine freien Z
 
 Layoutgrößen: `--inhalt-breite` (Inhaltsspalte, 70 rem), `--inhalt-schmal` (Lesespalte, 46 rem), `--tipp-flaeche` (kleinste Tipp-Höhe 2,75 rem, WCAG 2.5.8).
 
+## Bewegung
+
+| Token | Verwendung |
+|---|---|
+| `--dauer-kurz` | Hover und Fokus (Knöpfe, Navigation), 160 ms |
+| `--dauer-mittel` | Bildzoom in der Galerie, 480 ms |
+| `--kurve` | gemeinsame Kurve: startet schnell, bremst weich |
+
+Bewegung ist sparsam: Knöpfe heben sich 1 px, die Navigation blendet ihre Unterstreichung ein, Küchenbilder zoomen leicht, Abschnitte blenden beim ersten Scrollen ein, und die Mobilleiste fährt ein, sobald die Hero-Knöpfe aus dem Bild sind. Einblenden und Mobilleiste laufen rein in CSS über Scroll-Zeitleisten (`animation-timeline`); Browser ohne Unterstützung zeigen alles sofort. Bei „weniger Bewegung“ gibt es nur kurze Farbwechsel, keine Verschiebung. Themes ändern diese Tokens nicht.
+
 ## Radien und Schatten
 
 | Token | Verwendung |
@@ -90,7 +100,7 @@ Layoutgrößen: `--inhalt-breite` (Inhaltsspalte, 70 rem), `--inhalt-schmal` (Le
 | `--radius-gross` | große Flächen (Hero-Bild, Karten in `modern`); Standard `--radius` |
 | `--radius-rund` | Nummern und Avatare; Standard 50 % |
 | `--radius-pille` | Status-Pille, Marke „heute“; Standard 999 px |
-| `--schatten-karte` | ruhiger Schatten unter Karten; Standard keiner |
+| `--schatten-karte` | ruhiger Schatten unter Karten; Standard keiner, in `modern` weich (dort ohne Linie) |
 | `--schatten-leiste` | Schatten der Mobilleiste nach oben; Standard keiner |
 
 Tiefe entsteht zuerst durch Fläche und Linie (`--surface` auf `--bg`, dünne `--line`). Schatten sind sparsam und weich, nie schwarz auf Weiß.
@@ -113,11 +123,11 @@ Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder 
 
 ### Hero
 
-Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (3:2, `hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler.
+Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (`hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler. Mit Foto füllt es den ganzen Hero (Klasse `hero-foto`) und der Text liegt auf einem Verlauf in `--bg`, dadurch bleibt er in hellen und dunklen Themes lesbar: am Handy unten (Container unter 52 rem, Verlauf von unten), darüber links (Verlauf von links). Mit SVG gilt weiter der Aufbau über `--hero-spalten`.
 
 ### Karten
 
-Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius-gross` (Standard: `--radius`), Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen Marke, Titel und Beschreibung (Farbpunkte gibt es nicht). Aktionen tragen den ganzen Rand in `--accent` (kein Randstreifen nur an einer Seite). Elevation wird einmal erklärt: Karten tragen die Linie, `--schatten-karte` ist für Themes gedacht, die statt der Linie einen Schatten wollen (nie beides).
+Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius-gross` (Standard: `--radius`), Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen das Foto mit der Marke als Glas-Pille oben links (`--surface` zu 78 % mit Unschärfe), darunter Titel und Beschreibung (Farbpunkte gibt es nicht). Aktionen tragen den ganzen Rand in `--accent` (kein Randstreifen nur an einer Seite). Elevation wird einmal erklärt: Karten tragen die Linie, `--schatten-karte` ist für Themes gedacht, die statt der Linie einen Schatten wollen (nie beides).
 
 ### Mobilleiste
 

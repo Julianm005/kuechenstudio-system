@@ -129,7 +129,7 @@ const mitFotos = () => {
   s.kuechen[0].bild = { datei: 'img/elbtal/salbei', credit: 'Fotograf, Unsplash' };
   return s;
 };
-const heroTeil = (html) => html.slice(html.indexOf('class="hero"'), html.indexOf('</section>', html.indexOf('class="hero"')));
+const heroTeil = (html) => html.slice(html.indexOf('<section class="hero'), html.indexOf('</section>', html.indexOf('<section class="hero')));
 const galerieTeil = (html) => html.slice(html.indexOf('raster-kuechen'), html.indexOf('</section>', html.indexOf('raster-kuechen')));
 
 test('Hero mit Foto: img statt svg, kein Farbwähler, eager', () => {
@@ -158,4 +158,11 @@ test('Bildpfade: Demo img/, Startseite ../img/, Ortsseite ../../img/', () => {
   assert.ok(renderSeite(s, basis).includes('src="img/elbtal/hero-1280.webp"'));
   assert.ok(renderSeite(s, { ...basis, routen: pfadRouten(0) }).includes('src="../img/elbtal/hero-1280.webp"'));
   assert.ok(renderSeite(s, { ...basis, ort: s.nachbarorte[0], routen: pfadRouten(1) }).includes('src="../../img/elbtal/salbei-1280.webp"'));
+});
+
+test('Skip-Link: führt zum Hero, Ziel hat dieselbe ID und ist fokussierbar', () => {
+  const html = renderSeite(elbtal(), basis);
+  const ziel = html.match(/class="skip-link"[^>]*data-scroll="([^"]+)"/)?.[1];
+  assert.ok(ziel, 'Skip-Link fehlt');
+  assert.match(html, new RegExp(`<section class="hero[^"]*" id="${ziel}" tabindex="-1"`));
 });

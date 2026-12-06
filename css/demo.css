@@ -637,6 +637,12 @@ html:has(#buehne.ansicht-desktop) {
   .meldung.weg { transform: none; }
   .website .aktion-neu { animation: deckkraft-ein 0.3s ease-out; }
   .website .aktion-geht { animation: deckkraft-aus 0.3s ease-in forwards; }
+  /* Pulse aus Schatten und Rahmen entfallen, Wechsel von Studio und Design blendet nicht über */
+  .website .status-neu,
+  .feld-blitz,
+  .website .bereich-blitz { animation: none; }
+  #buehne { transition: none; }
+  .panel:not([hidden]) { animation: none; }
 }
 
 /* ---------- Live-Editor ---------- */
@@ -1036,3 +1042,195 @@ html:has(#buehne.ansicht-desktop) {
 .chat-beispiele-titel { margin: 0 0 0.35rem; color: #b5b5b5; font-size: 12px; }
 .chat-ki { display: block; margin-bottom: 0.75rem; color: #b5b5b5; font-size: 12px; }
 .chat-ki-wahl { margin-left: 0.4rem; background: #3a3a3a; color: #f2f2f2; border: 1px solid #666; font: inherit; }
+
+/* ---------- Auffrischung: helle, schwebende Glas-Leiste ----------
+   Nur Optik (Referenz _design-refs/05, 06). Reihenfolge, Gruppen und Verhalten bleiben. Die Leiste ist
+   absichtlich neutral (kein Website-Token), damit sie nie mit dem Theme der Website verwechselt wird. */
+
+#demo-leiste {
+  background: transparent;
+  border-bottom: 0;
+  color: #1c2430;
+  color-scheme: light;
+  pointer-events: none; /* der Rand um die Pille bleibt für die Seite darunter klickbar */
+}
+
+#demo-leiste .leiste-innen {
+  pointer-events: auto;
+  margin: 0.5rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  background: rgba(246, 247, 249, 0.97);
+  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  #demo-leiste .leiste-innen {
+    background: rgba(246, 247, 249, 0.76);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+}
+
+/* Siegel links */
+.leiste-marke {
+  border-radius: 999px;
+  background: #1e293b;
+  color: #fff;
+  padding: 0.25rem 0.8rem;
+}
+
+/* Felder und Knöpfe */
+.leiste-gruppe input[type="date"],
+.leiste-feld select,
+.leiste-knopf,
+.ansicht-knoepfe button {
+  border: 1px solid rgba(30, 41, 59, 0.16);
+  background: rgba(255, 255, 255, 0.75);
+  color: #1c2430;
+}
+
+.leiste-gruppe input[type="date"],
+.leiste-feld select,
+.leiste-knopf { border-radius: 999px; }
+
+.leiste-feld { color: #334155; }
+
+.leiste-knopf:hover,
+.leiste-knopf[aria-expanded="true"],
+.ansicht-knoepfe button:hover { background: #e2e8f0; }
+
+/* Ansicht als zusammenhängende Pille */
+.ansicht-knoepfe button:first-child { border-radius: 999px 0 0 999px; }
+.ansicht-knoepfe button:last-child { border-radius: 0 999px 999px 0; }
+.ansicht-knoepfe button + button { border-left-width: 0; }
+.ansicht-knoepfe button[aria-pressed="true"] { border-color: #1e293b; background: #1e293b; color: #fff; }
+
+/* Zeitraffer ist der Einstieg: einziger farbiger Knopf */
+.leiste-knopf.leiste-knopf-haupt,
+.leiste-knopf.leiste-knopf-haupt:hover {
+  border-color: transparent;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.9);
+}
+
+.leiste-knopf.leiste-knopf-haupt:hover { background: #1d4ed8; }
+
+.leiste-gruppe-titel { color: #556070; letter-spacing: 0.1em; }
+
+/* Fokus */
+#demo-leiste :focus-visible,
+.leiste-hinweis :focus-visible { outline-color: #1d4ed8; }
+
+/* Zeitstrahl auf hellem Grund */
+.strahl input[type="range"]::-webkit-slider-runnable-track { background: #94a3b8; }
+.strahl input[type="range"]::-moz-range-track { background: #94a3b8; }
+.strahl input[type="range"]::-webkit-slider-thumb { border-color: #1e293b; background: #fff; }
+.strahl input[type="range"]::-moz-range-thumb { border-color: #1e293b; background: #fff; }
+.strahl-aktion,
+.legende-aktion::before { background: #2563eb; }
+.strahl-zu,
+.legende-zu::before { border-color: #c2410c; }
+.strahl-heute { background: #1e293b; }
+.strahl-legende,
+.strahl-naechste { color: #334155; font-size: 13px; }
+.strahl-datum { color: #1c2430; }
+
+/* Hinweis: schwebende Karte unter der Leiste */
+.leiste-hinweis {
+  margin: 0 0.75rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  background: rgba(246, 247, 249, 0.97);
+  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55);
+  color: #1c2430;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .leiste-hinweis {
+    background: rgba(246, 247, 249, 0.8);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+}
+
+.leiste-hinweis .hinweis-wahl .leiste-knopf {
+  border: 1px solid rgba(30, 41, 59, 0.16);
+  background: rgba(255, 255, 255, 0.75);
+  color: #1c2430;
+}
+
+.leiste-hinweis .hinweis-wahl .leiste-knopf:hover,
+#hinweis-zu:hover { background: #e2e8f0; }
+
+#hinweis-zu { color: #1c2430; }
+
+/* Seitenpanel: weicher Rand statt harter Linie */
+.panel {
+  border-left-color: rgba(255, 255, 255, 0.1);
+  box-shadow: -12px 0 32px -8px rgba(0, 0, 0, 0.5);
+}
+
+#buehne[data-panel] ~ #demo-panels .panel { box-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .leiste-knopf,
+  .leiste-feld select,
+  .ansicht-knoepfe button,
+  .leiste-gruppe input[type="date"] {
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  /* Panels gleiten herein, statt aufzuspringen */
+  .panel:not([hidden]) { animation: panel-ein 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  @keyframes panel-ein {
+    from { opacity: 0; transform: translateX(1.25rem); }
+    to   { opacity: 1; transform: none; }
+  }
+}
+
+/* Auswahlfelder der Leiste: kein blauer Rahmen, ein ruhiger dunkler Rand mit weichem Hof.
+   Die Tastaturmarkierung bleibt sichtbar (dunkler Rand, Kontrast über 9:1). */
+#demo-leiste :focus-visible { outline-color: #334155; }
+
+#demo-leiste select:focus,
+#demo-leiste select:focus-visible,
+#demo-leiste input[type="date"]:focus,
+#demo-leiste input[type="date"]:focus-visible {
+  outline: none;
+  border-color: #1e293b;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.14);
+}
+
+#demo-leiste select:hover { background: #e2e8f0; }
+
+/* Aufklappliste mit runden Ecken (Chrome und Edge ab 135, `appearance: base-select`).
+   Ältere Browser und Firefox zeigen weiter die Liste des Systems. */
+@supports (appearance: base-select) {
+  #demo-leiste select,
+  #demo-leiste select::picker(select) { appearance: base-select; }
+
+  #demo-leiste select::picker(select) {
+    margin-top: 0.35rem;
+    padding: 0.35rem;
+    border: 1px solid rgba(30, 41, 59, 0.14);
+    border-radius: 14px;
+    background: rgba(250, 251, 252, 0.97);
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.45);
+  }
+
+  #demo-leiste select option {
+    padding: 0.45rem 0.75rem;
+    border-radius: 9px;
+    color: #1c2430;
+  }
+
+  #demo-leiste select option:hover,
+  #demo-leiste select option:focus-visible { background: #e2e8f0; outline: none; }
+
+  #demo-leiste select option:checked { font-weight: 600; }
+
+  #demo-leiste select::picker-icon { color: #556070; }
+}
