@@ -23,7 +23,7 @@ import {
   bereichFuer, fuegeOpHinzu, pruefeEntwurf, gleich, beschreibeAlle, abschnitteVon, kannUmkehren, baueRuecknahme, mischeUrheber,
 } from './aenderung.js';
 import { basisKennung, ladeStand, speichereStand, loescheStand } from './verlauf.js';
-import { baueChatPanel } from './concierge/panel.js';
+import { baueChatPanel } from './concierge/panel.js?v=2'; // ?v: erzwingt neu laden (alte Fassung baute den Hinweistext doppelt)
 import { neuesGespraech, verarbeite as spricht } from './concierge/gespraech.js';
 import { szenarien, TEXTE } from './concierge/texte.js';
 import { findeOllama, interpretiereKI } from './concierge/ki.js';

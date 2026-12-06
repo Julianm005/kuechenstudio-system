@@ -1370,6 +1370,8 @@ html:has(#buehne.ansicht-desktop) {
 
 /* Chat-Panel als schwebende Karte: runde Ecken wie die Leiste, gleicher Abstand zu Leiste, Website und Rand.
    Das Fenster scrollt nicht; nur der Verlauf scrollt in sich (ohne sichtbare Leiste). */
+#panel-chat[hidden] { display: none; }
+
 #panel-chat {
   display: flex;
   flex-direction: column;
