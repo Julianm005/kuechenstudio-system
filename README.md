@@ -163,6 +163,7 @@ tests/                22 Testdateien, Aufruf `node --test tests/*.test.mjs` (u. 
 - **Fotos sind weder im Editor noch im Chat änderbar.** Neue Küchen aus dem Chat haben kein Foto und zeigen das SVG (nur die lokale KI-Option `?ki` könnte ein `bild` mitschicken und wird dabei nicht gefiltert). Der Editor zeigt die Farbfelder auch bei Küchen mit Foto; Änderungen daran sind auf der Seite unsichtbar, erscheinen aber als Änderung. Ein leerer Alt-Text des Hero-Fotos lässt sich in der Demo nicht beheben, nur in der Datei.
 - **Den Farbwähler gibt es nur ohne Foto.** In den drei Demo-Studios erscheint er nicht mehr, weil alle Heroes Fotos haben; ein neues Studio über „+ Studio“ ohne Foto zeigt ihn.
 - **Die Bildwahl (`sizes`) schätzt über die Fensterbreite.** Container Queries gibt es bei `sizes` nicht; im Handyrahmen und in „Alle Studios“ lädt der Browser deshalb größere Dateien als nötig, und in „Alle Studios“ laden drei Heroes mit hoher Priorität. Der Hero rechnet vorsichtig mit voller Inhaltsbreite, damit auch einspaltige Themes scharf bleiben.
+- **Die Scroll-Animationen brauchen einen aktuellen Browser.** Das Einblenden der Abschnitte und das Einfahren der Handy-Leiste laufen über CSS-Scroll-Zeitleisten (`animation-timeline`). Browser ohne diese Funktion zeigen alles sofort, ohne Animation; bei „weniger Bewegung“ ebenso.
 - **Alle Seiten sind `noindex`.** Die Studios sind erfunden; indexierbare Seiten mit Adresse, Telefonnummer und LocalBusiness-Daten könnten als echte Firmen in Suchergebnissen auftauchen. Darum stehen `<meta name="robots" content="noindex">` auf den fertigen Seiten und in der Demo. Folge: Das Lighthouse-Audit „is-crawlable“ fällt bewusst durch, SEO liegt unter 95. Bei der letzten Messung bestanden alle übrigen SEO-Prüfungen. Im echten Betrieb gäbe es kein `noindex`. Die `sitemap.xml` entsteht trotzdem, um das Prinzip zu zeigen.
 - **Ortsseiten sind jetzt echte Seiten, wirken in der Suche aber wegen `noindex` nicht:** Der Build erzeugt sie als eigene HTML-Dateien (`/<studio>/kuechenstudio-<ort>/`). In der Demo leben sie weiter hinter dem `#`. Die Texte je Ort sind kurz; echte Ortsseiten bräuchten mehr eigenen Inhalt.
 - **Der Nachtbau stoppt nach 60 Tagen ohne Aktivität im Repository** (GitHub deaktiviert geplante Workflows). Dann bleibt das HTML im Stand des letzten Builds; mit JavaScript korrigiert `seite.js` die zeitabhängigen Teile weiter, ohne JavaScript wirkt die Seite veraltet.
@@ -189,7 +190,7 @@ Fotos von Unsplash (Unsplash-Lizenz: kostenlos, auch kommerziell, ohne Genehmigu
 
 ## Qualität
 
-- Semantisches HTML, Alt-Texte für alle Bilder, Tastaturbedienung, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
+- Semantisches HTML, Alt-Texte für alle Bilder, Tastaturbedienung mit Sprunglink „Zum Inhalt springen“, sichtbare Fokusrahmen, `prefers-reduced-motion` wird respektiert.
 - Kontraste der Website wurden für alle 3 × 3 Studio-Design-Kombinationen per Skript geprüft (mindestens AA).
 - Lighthouse (gemessen mit PageSpeed Insights auf den veröffentlichten Seiten am 01.12.2026, nach Phase 8, mit `noindex`; die Werte unterscheiden sich von Messung zu Messung um einige Punkte):
 
