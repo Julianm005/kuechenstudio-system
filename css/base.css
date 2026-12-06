@@ -530,7 +530,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .kueche-bild :is(img, svg) { transition: transform var(--dauer-mittel) var(--kurve); }
-  .kueche:hover .kueche-bild :is(img, svg) { transform: scale(1.04); }
+  .kueche:hover .kueche-bild :is(img, svg) { transform: scale(1.015); }
 }
 .karte-text { padding: var(--abstand-6); }
 .karte-text h3 { font-size: var(--text-gross); }

@@ -1190,3 +1190,47 @@ html:has(#buehne.ansicht-desktop) {
     to   { opacity: 1; transform: none; }
   }
 }
+
+/* Auswahlfelder der Leiste: kein blauer Rahmen, ein ruhiger dunkler Rand mit weichem Hof.
+   Die Tastaturmarkierung bleibt sichtbar (dunkler Rand, Kontrast über 9:1). */
+#demo-leiste :focus-visible { outline-color: #334155; }
+
+#demo-leiste select:focus,
+#demo-leiste select:focus-visible,
+#demo-leiste input[type="date"]:focus,
+#demo-leiste input[type="date"]:focus-visible {
+  outline: none;
+  border-color: #1e293b;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.14);
+}
+
+#demo-leiste select:hover { background: #e2e8f0; }
+
+/* Aufklappliste mit runden Ecken (Chrome und Edge ab 135, `appearance: base-select`).
+   Ältere Browser und Firefox zeigen weiter die Liste des Systems. */
+@supports (appearance: base-select) {
+  #demo-leiste select,
+  #demo-leiste select::picker(select) { appearance: base-select; }
+
+  #demo-leiste select::picker(select) {
+    margin-top: 0.35rem;
+    padding: 0.35rem;
+    border: 1px solid rgba(30, 41, 59, 0.14);
+    border-radius: 14px;
+    background: rgba(250, 251, 252, 0.97);
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.45);
+  }
+
+  #demo-leiste select option {
+    padding: 0.45rem 0.75rem;
+    border-radius: 9px;
+    color: #1c2430;
+  }
+
+  #demo-leiste select option:hover,
+  #demo-leiste select option:focus-visible { background: #e2e8f0; outline: none; }
+
+  #demo-leiste select option:checked { font-weight: 600; }
+
+  #demo-leiste select::picker-icon { color: #556070; }
+}
