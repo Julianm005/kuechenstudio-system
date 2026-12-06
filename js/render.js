@@ -164,7 +164,7 @@ function hero(studio, routen, tel, ort) {
     ? `Nur ${ort.km} km von ${ort.name}, in ${studio.kontakt.ort}. ${studio.hero.text}`
     : studio.hero.text;
   return `
-  <section class="hero" id="${idp}hero" tabindex="-1" aria-labelledby="${idp}hero-titel">
+  <section class="hero${studio.hero.bild ? ' hero-foto' : ''}" id="${idp}hero" tabindex="-1" aria-labelledby="${idp}hero-titel">
     <div class="inhalt hero-raster">
       <div class="hero-text">
         ${ort ? `<p class="zurueck"><a href="${routen.start}">← Zurück zur Startseite</a></p>` : ''}
@@ -256,10 +256,11 @@ function galerie(studio, routen) {
       <div class="raster raster-kuechen">
         ${studio.kuechen.map((k) => `
         <article class="karte kueche" data-kueche="${esc(k.id)}">
-          <div class="kueche-bild">${k.bild ? bildHtml({ bild: k.bild, alt: k.alt, rolle: 'galerie', wurzel: routen.wurzel }) : kuechenSVG(k)}</div>
+          <div class="kueche-bild">${k.bild ? bildHtml({ bild: k.bild, alt: k.alt, rolle: 'galerie', wurzel: routen.wurzel }) : kuechenSVG(k)}
+            <p class="marke">${esc(k.marke)}</p>
+          </div>
           <div class="karte-text">
             <h3>${esc(k.titel)}</h3>
-            <p class="marke">${esc(k.marke)}</p>
             <p>${esc(k.beschreibung)}</p>
           </div>
         </article>`).join('')}

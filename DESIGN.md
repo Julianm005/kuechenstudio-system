@@ -123,11 +123,11 @@ Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder 
 
 ### Hero
 
-Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (3:2, `hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler.
+Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (`hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler. Mit Foto steht es am Handy (Container unter 52 rem) über dem Text (3:2). Darüber füllt es den ganzen Hero, der Text liegt links auf einem Verlauf in `--bg` (Klasse `hero-foto`), dadurch bleibt er in hellen und dunklen Themes lesbar. Mit SVG gilt weiter der Aufbau über `--hero-spalten`.
 
 ### Karten
 
-Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius-gross` (Standard: `--radius`), Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen Marke, Titel und Beschreibung (Farbpunkte gibt es nicht). Aktionen tragen den ganzen Rand in `--accent` (kein Randstreifen nur an einer Seite). Elevation wird einmal erklärt: Karten tragen die Linie, `--schatten-karte` ist für Themes gedacht, die statt der Linie einen Schatten wollen (nie beides).
+Küchen, Team, Aktionen, Stimmen: Fläche `--surface`, Linie `--line`, `--radius-gross` (Standard: `--radius`), Innenabstand `--abstand-5`, optional `--schatten-karte`. Küchenkarten tragen das Foto mit der Marke als Glas-Pille oben links (`--surface` zu 78 % mit Unschärfe), darunter Titel und Beschreibung (Farbpunkte gibt es nicht). Aktionen tragen den ganzen Rand in `--accent` (kein Randstreifen nur an einer Seite). Elevation wird einmal erklärt: Karten tragen die Linie, `--schatten-karte` ist für Themes gedacht, die statt der Linie einen Schatten wollen (nie beides).
 
 ### Mobilleiste
 

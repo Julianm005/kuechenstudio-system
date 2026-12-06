@@ -402,6 +402,57 @@
   .hero-bild { order: var(--hero-bild-order, 0); }
 }
 
+/* Hero mit Foto: Am Handy steht das Bild über dem Text. Ab 52 rem füllt es den ganzen Hero, der Text liegt
+   links auf einem Verlauf in der Seitenfarbe (so bleibt er in jedem Theme lesbar, auch im dunklen). */
+.hero-foto .hero-bild { order: -1; }
+
+@container (min-width: 52rem) {
+  .hero-foto {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: clamp(30rem, 50cqi, 42rem);
+  }
+
+  .hero-foto::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) 96%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 86%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 30%, transparent) 62%,
+      transparent 80%
+    );
+  }
+
+  .hero-foto .hero-raster { grid-template-columns: minmax(0, 32rem); }
+
+  .hero-foto .hero-text {
+    position: relative;
+    z-index: 2;
+    text-align: start;
+  }
+
+  .hero-foto .hero-text .buttons { justify-content: start; }
+
+  .hero-foto .hero-bild {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    order: 0;
+  }
+
+  .hero-foto .hero-bild img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+}
+
 /* ---------- Sektionen und Raster ---------- */
 
 .sektion { padding-block: var(--abschnitt-abstand); }
@@ -459,13 +510,30 @@
 /* Küchen-Galerie */
 
 .kueche { padding: 0; overflow: hidden; }
-.kueche-bild { background: var(--line); }
+.kueche-bild { position: relative; background: var(--line); }
+
+/* Marke als Glas-Pille über dem Foto */
+.kueche-bild .marke {
+  position: absolute;
+  inset-block-start: var(--abstand-4);
+  inset-inline-start: var(--abstand-4);
+  margin: 0;
+  padding: var(--abstand-1) var(--abstand-3);
+  border-radius: var(--radius-pille);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .kueche-bild :is(img, svg) { transition: transform var(--dauer-mittel) var(--kurve); }
   .kueche:hover .kueche-bild :is(img, svg) { transform: scale(1.04); }
 }
-.karte-text { padding: var(--abstand-5); }
+.karte-text { padding: var(--abstand-6); }
+.karte-text h3 { font-size: var(--text-gross); }
 
 .marke {
   margin-bottom: 0.5em;

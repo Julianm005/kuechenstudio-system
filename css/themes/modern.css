@@ -12,7 +12,7 @@
   --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --radius: 0.5rem;
-  --radius-gross: 1rem;
+  --radius-gross: 1.5rem;
 
   /* Elevation einmal: Karten heben sich per weichem Schatten ab (die Haarlinie entfällt, siehe unten),
      die Mobilleiste wirft ihren Schatten nach oben */
