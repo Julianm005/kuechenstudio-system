@@ -637,6 +637,12 @@ html:has(#buehne.ansicht-desktop) {
   .meldung.weg { transform: none; }
   .website .aktion-neu { animation: deckkraft-ein 0.3s ease-out; }
   .website .aktion-geht { animation: deckkraft-aus 0.3s ease-in forwards; }
+  /* Pulse aus Schatten und Rahmen entfallen, Wechsel von Studio und Design blendet nicht über */
+  .website .status-neu,
+  .feld-blitz,
+  .website .bereich-blitz { animation: none; }
+  #buehne { transition: none; }
+  .panel:not([hidden]) { animation: none; }
 }
 
 /* ---------- Live-Editor ---------- */
@@ -1036,3 +1042,104 @@ html:has(#buehne.ansicht-desktop) {
 .chat-beispiele-titel { margin: 0 0 0.35rem; color: #b5b5b5; font-size: 12px; }
 .chat-ki { display: block; margin-bottom: 0.75rem; color: #b5b5b5; font-size: 12px; }
 .chat-ki-wahl { margin-left: 0.4rem; background: #3a3a3a; color: #f2f2f2; border: 1px solid #666; font: inherit; }
+
+/* ---------- Auffrischung: ruhiger, weicher, weniger im Weg ----------
+   Nur Optik. Maße, Reihenfolge und Höhen der Leiste bleiben, damit nichts springt. */
+
+#demo-leiste {
+  background: #2b2b2b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.5);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  #demo-leiste {
+    background: rgba(32, 32, 32, 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+}
+
+/* Felder und Knöpfe: runder, mit hauchdünner Linie statt hartem Grau */
+.leiste-gruppe input[type="date"],
+.leiste-feld button,
+.leiste-feld select,
+.leiste-knopf,
+.ansicht-knoepfe button {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.leiste-gruppe input[type="date"],
+.leiste-feld button,
+.leiste-feld select,
+.leiste-knopf { border-radius: 8px; }
+
+.leiste-marke { border-radius: 6px; }
+
+.leiste-knopf:hover,
+.leiste-knopf[aria-expanded="true"],
+.leiste-feld button:hover,
+.ansicht-knoepfe button:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* Ansicht als zusammenhängende Pille */
+.ansicht-knoepfe button:first-child { border-radius: 8px 0 0 8px; }
+.ansicht-knoepfe button:last-child { border-radius: 0 8px 8px 0; }
+.ansicht-knoepfe button[aria-pressed="true"] { background: #e8e8e8; }
+
+/* Zeitraffer ist der Einstieg: als einziger Knopf mit Farbe */
+.leiste-knopf.leiste-knopf-haupt,
+.leiste-knopf.leiste-knopf-haupt:hover {
+  border-color: transparent;
+  background: #8ab4f8;
+  color: #0e1a2e;
+}
+
+.leiste-knopf.leiste-knopf-haupt:hover { background: #a3c4fa; }
+
+/* Gruppentitel leiser */
+.leiste-gruppe-titel { color: #a8a8a8; letter-spacing: 0.1em; }
+
+/* Zeitstrahl-Texte etwas größer: die Legende war bei 12 px kaum lesbar */
+.strahl-legende,
+.strahl-naechste { font-size: 13px; }
+
+/* Hinweis als weiche Fläche statt Balken mit harter Linie */
+.leiste-hinweis {
+  background: rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.leiste-hinweis .hinweis-wahl .leiste-knopf {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.leiste-hinweis .hinweis-wahl .leiste-knopf:hover,
+#hinweis-zu:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* Seitenpanel: weicher Rand statt harter Linie */
+.panel {
+  border-left-color: rgba(255, 255, 255, 0.1);
+  box-shadow: -12px 0 32px -8px rgba(0, 0, 0, 0.5);
+}
+
+#buehne[data-panel] ~ #demo-panels .panel { box-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .leiste-knopf,
+  .leiste-feld button,
+  .leiste-feld select,
+  .ansicht-knoepfe button,
+  .leiste-gruppe input[type="date"] {
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  /* Panels gleiten herein, statt aufzuspringen */
+  .panel:not([hidden]) { animation: panel-ein 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  @keyframes panel-ein {
+    from { opacity: 0; transform: translateX(1.25rem); }
+    to   { opacity: 1; transform: none; }
+  }
+}

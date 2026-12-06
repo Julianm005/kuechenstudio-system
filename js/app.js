@@ -247,6 +247,7 @@ function baueLeiste() {
       <button type="button" class="leiste-knopf" id="wahl-neu" aria-expanded="false" aria-controls="panel-neu">
         + Studio
       </button>
+      <a class="leiste-knopf" href="https://github.com/Julianm005/kuechenstudio-system#readme" target="_blank" rel="noopener" aria-label="Code und README auf GitHub, öffnet in neuem Tab">Code &amp; README</a>
     </div>
     </div>
     <div class="leiste-hinweis" id="leiste-hinweis" role="note" hidden>
