@@ -59,6 +59,11 @@
   --inhalt-breite: 70rem;
   --inhalt-schmal: 46rem;
   --tipp-flaeche: 2.75rem;
+
+  /* Bewegung: kurz für Hover und Fokus, mittel für Einblenden; Kurve startet schnell und bremst weich */
+  --dauer-kurz: 160ms;
+  --dauer-mittel: 480ms;
+  --kurve: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .website {
@@ -168,6 +173,15 @@
 .website .btn { color: var(--knopf-text); }
 
 .btn:hover { filter: brightness(1.08); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: filter var(--dauer-kurz) var(--kurve), transform var(--dauer-kurz) var(--kurve),
+      background-color var(--dauer-kurz) var(--kurve), border-color var(--dauer-kurz) var(--kurve);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: none; }
+}
 
 .website .btn-zweit {
   background: transparent;
@@ -314,11 +328,17 @@
   align-items: center;
   min-height: var(--tipp-flaeche);
   padding-block: var(--abstand-2);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.35em;
   font-size: var(--text-mittel);
 }
 
-.hauptnav a:hover { text-decoration: underline; }
+.hauptnav a:hover { text-decoration-color: currentcolor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hauptnav a { transition: text-decoration-color var(--dauer-kurz) var(--kurve); }
+}
 
 /* Die einzeilige Navigation neben dem Namen braucht Platz: Landhaus und Atelier (breitere, gesperrte Schrift)
    brechen sie unter etwa 64rem um, deshalb steht sie darunter in einer eigenen Zeile */
@@ -440,6 +460,11 @@
 
 .kueche { padding: 0; overflow: hidden; }
 .kueche-bild { background: var(--line); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kueche-bild :is(img, svg) { transition: transform var(--dauer-mittel) var(--kurve); }
+  .kueche:hover .kueche-bild :is(img, svg) { transform: scale(1.04); }
+}
 .karte-text { padding: var(--abstand-5); }
 
 .marke {
@@ -754,3 +779,39 @@
 /* Hülle um die zeitabhängigen Teile (Kopf, Aktionen, Termin, Besuch): erzeugt keine eigene Box,
    damit sich am Layout nichts ändert. */
 .insel { display: contents; }
+
+/* ---------- Bewegung beim Scrollen (nur wo der Browser Scroll-Animationen kann) ----------
+   Ohne Unterstützung oder bei „weniger Bewegung“ ist alles von Anfang an sichtbar. Weil der Fortschritt aus
+   der Scrollposition kommt, blendet nichts erneut ein, wenn die Demo die Seite neu zeichnet. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes einblenden {
+      from { opacity: 0; transform: translateY(1.25rem); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    @keyframes leiste-ein {
+      from { opacity: 0; transform: translateY(100%); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .sektion {
+      animation: einblenden linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+
+    /* Schnellzugriff am Handy erscheint, sobald die Hero-Knöpfe aus dem Bild sind */
+    .website { timeline-scope: --hero; }
+    .hero { view-timeline: --hero block; }
+
+    .mobilleiste {
+      animation: leiste-ein linear both;
+      animation-timeline: --hero;
+      animation-range: exit 30% exit 60%;
+    }
+
+    /* Wer die Leiste mit Tab erreicht, sieht sie sofort */
+    .mobilleiste:focus-within { animation: none; }
+  }
+}

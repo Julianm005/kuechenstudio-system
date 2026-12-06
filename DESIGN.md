@@ -82,6 +82,16 @@ Ein 4-Punkt-Raster in `rem`. Bausteine benutzen nur diese Stufen, keine freien Z
 
 Layoutgrößen: `--inhalt-breite` (Inhaltsspalte, 70 rem), `--inhalt-schmal` (Lesespalte, 46 rem), `--tipp-flaeche` (kleinste Tipp-Höhe 2,75 rem, WCAG 2.5.8).
 
+## Bewegung
+
+| Token | Verwendung |
+|---|---|
+| `--dauer-kurz` | Hover und Fokus (Knöpfe, Navigation), 160 ms |
+| `--dauer-mittel` | Bildzoom in der Galerie, 480 ms |
+| `--kurve` | gemeinsame Kurve: startet schnell, bremst weich |
+
+Bewegung ist sparsam: Knöpfe heben sich 1 px, die Navigation blendet ihre Unterstreichung ein, Küchenbilder zoomen leicht, Abschnitte blenden beim ersten Scrollen ein, und die Mobilleiste fährt ein, sobald die Hero-Knöpfe aus dem Bild sind. Einblenden und Mobilleiste laufen rein in CSS über Scroll-Zeitleisten (`animation-timeline`); Browser ohne Unterstützung zeigen alles sofort. Bei „weniger Bewegung“ gibt es nur kurze Farbwechsel, keine Verschiebung. Themes ändern diese Tokens nicht.
+
 ## Radien und Schatten
 
 | Token | Verwendung |
