@@ -306,7 +306,10 @@ function baueLeiste() {
     </aside>
     <aside class="panel panel-breit" id="panel-chat" aria-labelledby="panel-chat-titel" hidden>
       <div class="panel-kopf">
-        <h2 id="panel-chat-titel">Chat mit dem Concierge</h2>
+        <div>
+          <h2 id="panel-chat-titel">Chat mit dem Concierge</h2>
+          <p class="panel-unter">Der Chat ändert nichts direkt. Vorschläge landen als Entwurf im Panel „Änderungen“; dort prüfst du sie und gibst sie frei. Der Chat gilt für das gewählte Studio.</p>
+        </div>
         <button type="button" class="panel-zu" data-panel-zu="chat" aria-label="Chat schließen">×</button>
       </div>
       <div id="chat-inhalt"></div>

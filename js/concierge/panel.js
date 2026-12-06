@@ -15,7 +15,6 @@ const el = (tag, klasse, text) => {
  */
 export function baueChatPanel(wurzel, hooks) {
   wurzel.replaceChildren();
-  const hinweis = el('p', 'panel-unter', 'Der Chat ändert nichts direkt. Vorschläge landen als Entwurf im Panel „Änderungen“; dort prüfst du sie und gibst sie frei. Der Chat gilt für das gewählte Studio.');
   const kiBox = el('label', 'chat-ki');
   kiBox.hidden = true;
   const protokoll = el('ol', 'chat-protokoll');
@@ -42,7 +41,7 @@ export function baueChatPanel(wurzel, hooks) {
   const beispiele = el('div', 'chat-beispiele');
   beispiele.setAttribute('role', 'group');
   beispiele.setAttribute('aria-label', 'Beispiele');
-  wurzel.append(hinweis, kiBox, protokoll, chips, form, beispieleTitel, beispiele);
+  wurzel.append(kiBox, protokoll, chips, form, beispieleTitel, beispiele);
 
   const schick = (text) => {
     text = text.trim();

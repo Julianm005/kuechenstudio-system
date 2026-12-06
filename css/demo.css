@@ -1019,7 +1019,7 @@ html:has(#buehne.ansicht-desktop) {
 .verlauf-kopf { margin: 0 0 0.4rem; color: #d8d8d8; }
 .verlauf-titel { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
 
-/* ---------- Panel „Chat“ (Demo-Chrome: neutral dunkelgrau, bewusst kein Messenger-Look) ---------- */
+/* ---------- Panel „Chat“ (Demo-Chrome; Grundstil dunkelgrau, am Ende des Blocks hell überschrieben) ---------- */
 .chat-protokoll {
   display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0.5rem;
   max-height: 45vh; overflow-y: auto; list-style: none; background: #202020; border: 1px solid #444;
@@ -1233,4 +1233,132 @@ html:has(#buehne.ansicht-desktop) {
   #demo-leiste select option:checked { font-weight: 600; }
 
   #demo-leiste select::picker-icon { color: #556070; }
+}
+
+/* ---------- Chat-Panel hell (Referenz _design-refs/08) ----------
+   Nur Optik: dunkler Kopf, helle Fläche, weiße Karten, Pillen. Feste Demo-Farben, keine Website-Tokens. */
+#panel-chat {
+  padding: 0;
+  background: #f5f3ef;
+  color: #1c2430;
+  border-left-color: rgba(28, 36, 48, 0.12);
+}
+
+#panel-chat .panel-kopf {
+  align-items: flex-start;
+  padding: 1.1rem 1.25rem 1.2rem;
+  background: #2c3e48;
+  color: #fff;
+}
+
+#panel-chat h2 { font-size: 1.3rem; color: #fff; }
+#panel-chat .panel-unter { margin: 0.5rem 0 0; color: #dfe6ea; }
+
+#panel-chat .panel-zu {
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+#panel-chat .panel-zu:hover { background: rgba(255, 255, 255, 0.2); }
+#panel-chat .panel-kopf :focus-visible { outline-color: #fff; }
+
+#chat-inhalt { padding: 1.25rem 1.25rem 2rem; }
+#panel-chat :focus-visible { outline-color: #2c3e48; }
+
+#panel-chat .chat-protokoll {
+  gap: 0.75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+#panel-chat .chat-zeile {
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(28, 36, 48, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(28, 36, 48, 0.08), 0 6px 16px -8px rgba(28, 36, 48, 0.18);
+}
+
+#panel-chat .chat-concierge {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  column-gap: 0.9rem;
+  align-items: center;
+}
+
+/* Strich-Symbol „Person im Anzug“ (lokal, ohne id), Farbe über mask */
+#panel-chat .chat-concierge::before {
+  content: "";
+  grid-row: 1 / span 3;
+  width: 2.5rem;
+  height: 2.75rem;
+  background: #2c3e48;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M13 12a7 7 0 0 1 14 0v4a7 7 0 0 1-14 0z'/%3E%3Cpath d='M5 42v-6c0-4 4-6 9-8l6 5 6-5c5 2 9 4 9 8v6'/%3E%3Cpath d='M18 28l2 14 2-14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M13 12a7 7 0 0 1 14 0v4a7 7 0 0 1-14 0z'/%3E%3Cpath d='M5 42v-6c0-4 4-6 9-8l6 5 6-5c5 2 9 4 9 8v6'/%3E%3Cpath d='M18 28l2 14 2-14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#panel-chat .chat-concierge > * { grid-column: 2; }
+#panel-chat .chat-concierge > .chat-wer { grid-row: 1; }
+
+#panel-chat .chat-du {
+  margin-left: 2rem;
+  background: #e9eef1;
+}
+
+#panel-chat .chat-wer,
+#panel-chat .chat-label,
+#panel-chat .chat-beispiele-titel,
+#panel-chat .chat-ki { color: #4a5563; }
+
+#panel-chat .chat-wer { font-size: 11px; }
+#panel-chat .chat-text-zeile { font-size: 15px; line-height: 1.55; }
+
+#panel-chat .chat-label { font-size: 14px; }
+#panel-chat .chat-beispiele-titel { font-size: 14px; margin-bottom: 0.5rem; }
+
+#panel-chat .chat-text {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #c3cad0;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c2430;
+}
+
+#panel-chat .chat-text::placeholder { color: #5f6b78; }
+
+#panel-chat .chat-form .editor-knopf {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #2c3e48;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+#panel-chat .chat-form .editor-knopf:hover { background: #22323b; }
+
+#panel-chat .chat-knopf {
+  min-height: 2.5rem;
+  padding: 0.25rem 1rem;
+  border: 1.5px solid #2c3e48;
+  border-radius: 999px;
+  background: transparent;
+  color: #1c2430;
+}
+
+#panel-chat .chat-knopf:hover { background: rgba(44, 62, 72, 0.08); }
+#panel-chat .chat-concierge .chat-knopf { grid-column: 2; justify-self: start; }
+
+#panel-chat .chat-ki-wahl {
+  border: 1px solid #c3cad0;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c2430;
 }
