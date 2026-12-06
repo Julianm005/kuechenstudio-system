@@ -1363,25 +1363,47 @@ html:has(#buehne.ansicht-desktop) {
   color: #1c2430;
 }
 
-/* Chat-Panel als schwebende Karte: runde Ecken wie die Leiste, Abstand zu Leiste und Rand, ruhige Scrollleiste */
+/* Leiste: Der Rand der Pille zählt zur Leiste (kein Margin-Collapse). Sonst sitzt die Pille oben tiefer als
+   beim Scrollen. Die untere Rand-Zone liegt über der Website, damit oben derselbe Anblick entsteht wie beim
+   Scrollen (kein dunkler Streifen unter der Pille). */
+#demo-leiste { display: flow-root; margin-bottom: -0.5rem; }
+
+/* Chat-Panel als schwebende Karte: runde Ecken wie die Leiste, gleicher Abstand zu Leiste, Website und Rand.
+   Das Fenster scrollt nicht; nur der Verlauf scrollt in sich (ohne sichtbare Leiste). */
 #panel-chat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   right: 0;
-  margin: 0 0.75rem 0.75rem 0;
-  top: calc(var(--leiste-hoehe, 0px) + 0.75rem);
+  margin: 0 0.75rem 0.75rem;
+  top: max(var(--leiste-hoehe, 0px), 0.75rem);
   bottom: 0;
-  height: auto;
+  width: min(44rem, calc(100% - 1.5rem));
   border: 1px solid rgba(28, 36, 48, 0.14);
   border-radius: 20px;
   box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(44, 62, 72, 0.35) transparent;
 }
 
-#buehne[data-panel] ~ #demo-panels #panel-chat { top: calc(var(--leiste-hoehe, 0px) + 0.75rem); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55); }
+#buehne[data-panel] ~ #demo-panels #panel-chat { top: max(var(--leiste-hoehe, 0px), 0.75rem); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55); }
 
-#panel-chat .chat-protokoll { scrollbar-width: thin; scrollbar-color: rgba(44, 62, 72, 0.35) transparent; }
-#panel-chat::-webkit-scrollbar { width: 10px; }
-#panel-chat::-webkit-scrollbar-track { margin: 20px 0; background: transparent; }
-#panel-chat::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgba(44, 62, 72, 0.35) padding-box; }
+html:has(#panel-chat:not([hidden])) #buehne[data-panel] { padding-left: 0.75rem; }
 
-#panel-chat { width: min(44rem, calc(100% - 0.75rem)); }
+#panel-chat .panel-kopf { flex: none; }
+
+#chat-inhalt {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#panel-chat .chat-protokoll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+#panel-chat .chat-protokoll::-webkit-scrollbar { display: none; }
+#panel-chat .chat-form, #panel-chat .chat-chips, #panel-chat .chat-ki { flex: none; }
