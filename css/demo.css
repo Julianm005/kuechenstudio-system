@@ -1043,80 +1043,128 @@ html:has(#buehne.ansicht-desktop) {
 .chat-ki { display: block; margin-bottom: 0.75rem; color: #b5b5b5; font-size: 12px; }
 .chat-ki-wahl { margin-left: 0.4rem; background: #3a3a3a; color: #f2f2f2; border: 1px solid #666; font: inherit; }
 
-/* ---------- Auffrischung: ruhiger, weicher, weniger im Weg ----------
-   Nur Optik. Maße, Reihenfolge und Höhen der Leiste bleiben, damit nichts springt. */
+/* ---------- Auffrischung: helle, schwebende Glas-Leiste ----------
+   Nur Optik (Referenz _design-refs/05, 06). Reihenfolge, Gruppen und Verhalten bleiben. Die Leiste ist
+   absichtlich neutral (kein Website-Token), damit sie nie mit dem Theme der Website verwechselt wird. */
 
 #demo-leiste {
-  background: #2b2b2b;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.5);
+  background: transparent;
+  border-bottom: 0;
+  color: #1c2430;
+  color-scheme: light;
+  pointer-events: none; /* der Rand um die Pille bleibt für die Seite darunter klickbar */
+}
+
+#demo-leiste .leiste-innen {
+  pointer-events: auto;
+  margin: 0.5rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  background: rgba(246, 247, 249, 0.97);
+  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 @supports (backdrop-filter: blur(1px)) {
-  #demo-leiste {
-    background: rgba(32, 32, 32, 0.82);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
+  #demo-leiste .leiste-innen {
+    background: rgba(246, 247, 249, 0.76);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
   }
 }
 
-/* Felder und Knöpfe: runder, mit hauchdünner Linie statt hartem Grau */
+/* Siegel links */
+.leiste-marke {
+  border-radius: 999px;
+  background: #1e293b;
+  color: #fff;
+  padding: 0.25rem 0.8rem;
+}
+
+/* Felder und Knöpfe */
 .leiste-gruppe input[type="date"],
-.leiste-feld button,
 .leiste-feld select,
 .leiste-knopf,
 .ansicht-knoepfe button {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(30, 41, 59, 0.16);
+  background: rgba(255, 255, 255, 0.75);
+  color: #1c2430;
 }
 
 .leiste-gruppe input[type="date"],
-.leiste-feld button,
 .leiste-feld select,
-.leiste-knopf { border-radius: 8px; }
+.leiste-knopf { border-radius: 999px; }
 
-.leiste-marke { border-radius: 6px; }
+.leiste-feld { color: #334155; }
 
 .leiste-knopf:hover,
 .leiste-knopf[aria-expanded="true"],
-.leiste-feld button:hover,
-.ansicht-knoepfe button:hover { background: rgba(255, 255, 255, 0.15); }
+.ansicht-knoepfe button:hover { background: #e2e8f0; }
 
 /* Ansicht als zusammenhängende Pille */
-.ansicht-knoepfe button:first-child { border-radius: 8px 0 0 8px; }
-.ansicht-knoepfe button:last-child { border-radius: 0 8px 8px 0; }
-.ansicht-knoepfe button[aria-pressed="true"] { background: #e8e8e8; }
+.ansicht-knoepfe button:first-child { border-radius: 999px 0 0 999px; }
+.ansicht-knoepfe button:last-child { border-radius: 0 999px 999px 0; }
+.ansicht-knoepfe button + button { border-left-width: 0; }
+.ansicht-knoepfe button[aria-pressed="true"] { border-color: #1e293b; background: #1e293b; color: #fff; }
 
-/* Zeitraffer ist der Einstieg: als einziger Knopf mit Farbe */
+/* Zeitraffer ist der Einstieg: einziger farbiger Knopf */
 .leiste-knopf.leiste-knopf-haupt,
 .leiste-knopf.leiste-knopf-haupt:hover {
   border-color: transparent;
-  background: #8ab4f8;
-  color: #0e1a2e;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.9);
 }
 
-.leiste-knopf.leiste-knopf-haupt:hover { background: #a3c4fa; }
+.leiste-knopf.leiste-knopf-haupt:hover { background: #1d4ed8; }
 
-/* Gruppentitel leiser */
-.leiste-gruppe-titel { color: #a8a8a8; letter-spacing: 0.1em; }
+.leiste-gruppe-titel { color: #556070; letter-spacing: 0.1em; }
 
-/* Zeitstrahl-Texte etwas größer: die Legende war bei 12 px kaum lesbar */
+/* Fokus */
+#demo-leiste :focus-visible,
+.leiste-hinweis :focus-visible { outline-color: #1d4ed8; }
+
+/* Zeitstrahl auf hellem Grund */
+.strahl input[type="range"]::-webkit-slider-runnable-track { background: #94a3b8; }
+.strahl input[type="range"]::-moz-range-track { background: #94a3b8; }
+.strahl input[type="range"]::-webkit-slider-thumb { border-color: #1e293b; background: #fff; }
+.strahl input[type="range"]::-moz-range-thumb { border-color: #1e293b; background: #fff; }
+.strahl-aktion,
+.legende-aktion::before { background: #2563eb; }
+.strahl-zu,
+.legende-zu::before { border-color: #c2410c; }
+.strahl-heute { background: #1e293b; }
 .strahl-legende,
-.strahl-naechste { font-size: 13px; }
+.strahl-naechste { color: #334155; font-size: 13px; }
+.strahl-datum { color: #1c2430; }
 
-/* Hinweis als weiche Fläche statt Balken mit harter Linie */
+/* Hinweis: schwebende Karte unter der Leiste */
 .leiste-hinweis {
-  background: rgba(255, 255, 255, 0.06);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 0 0.75rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  background: rgba(246, 247, 249, 0.97);
+  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55);
+  color: #1c2430;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .leiste-hinweis {
+    background: rgba(246, 247, 249, 0.8);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
 }
 
 .leiste-hinweis .hinweis-wahl .leiste-knopf {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(30, 41, 59, 0.16);
+  background: rgba(255, 255, 255, 0.75);
+  color: #1c2430;
 }
 
 .leiste-hinweis .hinweis-wahl .leiste-knopf:hover,
-#hinweis-zu:hover { background: rgba(255, 255, 255, 0.15); }
+#hinweis-zu:hover { background: #e2e8f0; }
+
+#hinweis-zu { color: #1c2430; }
 
 /* Seitenpanel: weicher Rand statt harter Linie */
 .panel {
@@ -1128,7 +1176,6 @@ html:has(#buehne.ansicht-desktop) {
 
 @media (prefers-reduced-motion: no-preference) {
   .leiste-knopf,
-  .leiste-feld button,
   .leiste-feld select,
   .ansicht-knoepfe button,
   .leiste-gruppe input[type="date"] {
