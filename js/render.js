@@ -138,6 +138,7 @@ function kopf(studio, routen, aktionen, tel, status, typisch) {
   ];
   return `
   <header class="kopf">
+    <a class="skip-link" ${routen.anker(`${idp}hero`)}>Zum Inhalt springen</a>
     <div class="inhalt kopf-zeile">
       <div class="kopf-marke">
         <a class="logo" href="${routen.start}">${esc(studio.name)}</a>
@@ -163,7 +164,7 @@ function hero(studio, routen, tel, ort) {
     ? `Nur ${ort.km} km von ${ort.name}, in ${studio.kontakt.ort}. ${studio.hero.text}`
     : studio.hero.text;
   return `
-  <section class="hero" aria-labelledby="${idp}hero-titel">
+  <section class="hero" id="${idp}hero" tabindex="-1" aria-labelledby="${idp}hero-titel">
     <div class="inhalt hero-raster">
       <div class="hero-text">
         ${ort ? `<p class="zurueck"><a href="${routen.start}">← Zurück zur Startseite</a></p>` : ''}

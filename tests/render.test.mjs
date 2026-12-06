@@ -159,3 +159,10 @@ test('Bildpfade: Demo img/, Startseite ../img/, Ortsseite ../../img/', () => {
   assert.ok(renderSeite(s, { ...basis, routen: pfadRouten(0) }).includes('src="../img/elbtal/hero-1280.webp"'));
   assert.ok(renderSeite(s, { ...basis, ort: s.nachbarorte[0], routen: pfadRouten(1) }).includes('src="../../img/elbtal/salbei-1280.webp"'));
 });
+
+test('Skip-Link: führt zum Hero, Ziel hat dieselbe ID und ist fokussierbar', () => {
+  const html = renderSeite(elbtal(), basis);
+  const ziel = html.match(/class="skip-link"[^>]*data-scroll="([^"]+)"/)?.[1];
+  assert.ok(ziel, 'Skip-Link fehlt');
+  assert.match(html, new RegExp(`<section class="hero" id="${ziel}" tabindex="-1"`));
+});
