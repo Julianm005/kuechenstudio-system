@@ -1297,8 +1297,8 @@ html:has(#buehne.ansicht-desktop) {
   width: 2.5rem;
   height: 2.75rem;
   background: #2c3e48;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M13 12a7 7 0 0 1 14 0v4a7 7 0 0 1-14 0z'/%3E%3Cpath d='M5 42v-6c0-4 4-6 9-8l6 5 6-5c5 2 9 4 9 8v6'/%3E%3Cpath d='M18 28l2 14 2-14'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M13 12a7 7 0 0 1 14 0v4a7 7 0 0 1-14 0z'/%3E%3Cpath d='M5 42v-6c0-4 4-6 9-8l6 5 6-5c5 2 9 4 9 8v6'/%3E%3Cpath d='M18 28l2 14 2-14'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='20' cy='11' r='7.5'/%3E%3Cpath d='M4 41v-3c0-5 6-8 11-10M36 41v-3c0-5-6-8-11-10'/%3E%3Cpath d='M15 28l5 4 5-4'/%3E%3Cpath d='M18.6 32h2.8l-.4 3h-2zM18.4 35l-1.4 6h6l-1.4-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='20' cy='11' r='7.5'/%3E%3Cpath d='M4 41v-3c0-5 6-8 11-10M36 41v-3c0-5-6-8-11-10'/%3E%3Cpath d='M15 28l5 4 5-4'/%3E%3Cpath d='M18.6 32h2.8l-.4 3h-2zM18.4 35l-1.4 6h6l-1.4-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 #panel-chat .chat-concierge > * { grid-column: 2; }
@@ -1362,3 +1362,26 @@ html:has(#buehne.ansicht-desktop) {
   background: #fff;
   color: #1c2430;
 }
+
+/* Chat-Panel als schwebende Karte: runde Ecken wie die Leiste, Abstand zu Leiste und Rand, ruhige Scrollleiste */
+#panel-chat {
+  right: 0;
+  margin: 0 0.75rem 0.75rem 0;
+  top: calc(var(--leiste-hoehe, 0px) + 0.75rem);
+  bottom: 0;
+  height: auto;
+  border: 1px solid rgba(28, 36, 48, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(44, 62, 72, 0.35) transparent;
+}
+
+#buehne[data-panel] ~ #demo-panels #panel-chat { top: calc(var(--leiste-hoehe, 0px) + 0.75rem); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55); }
+
+#panel-chat .chat-protokoll { scrollbar-width: thin; scrollbar-color: rgba(44, 62, 72, 0.35) transparent; }
+#panel-chat::-webkit-scrollbar { width: 10px; }
+#panel-chat::-webkit-scrollbar-track { margin: 20px 0; background: transparent; }
+#panel-chat::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgba(44, 62, 72, 0.35) padding-box; }
+
+#panel-chat { width: min(44rem, calc(100% - 0.75rem)); }

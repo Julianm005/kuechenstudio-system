@@ -350,7 +350,7 @@ const MIN_WEBSITE_BREITE = 720;
 /** Dockt das offene Panel als Seitenspalte neben die Website, wenn genug Platz bleibt (sonst überlagert es). */
 function dockePanel() {
   const panel = offenesPanel ? document.getElementById(`panel-${offenesPanel}`) : null;
-  const breite = panel ? Math.round(panel.getBoundingClientRect().width) : 0;
+  const breite = panel ? Math.round(panel.getBoundingClientRect().width + (parseFloat(getComputedStyle(panel).marginRight) || 0)) : 0; // inkl. Abstand zum Rand
   const andocken = panel && document.documentElement.clientWidth - breite >= MIN_WEBSITE_BREITE; // ohne Scrollleiste
   if (andocken) {
     buehne.dataset.panel = panel.classList.contains('panel-breit') ? 'breit' : 'schmal';
