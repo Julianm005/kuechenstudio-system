@@ -26,6 +26,15 @@ test('Neu im Team: vollständig und mit Rückfrage', () => {
   assert.equal(frage.offen('Küchenplanerin').ops[0].eintrag.rolle, 'Küchenplanerin');
 });
 
+test('Neu im Team: Name vorn, Rolle mit „als“; Rückfrage ohne geratenes Geschlecht', () => {
+  const r = ich('Jonas Krüger ist neu im Team als Küchenplaner');
+  assert.deepEqual(r.ops?.[0]?.eintrag, { name: 'Jonas Krüger', rolle: 'Küchenplaner', seit: 2026 });
+  assert.match(ich('Jonas Krüger ist jetzt neu bei uns').antwort, /^Welche Rolle hat Jonas Krüger\?$/);
+  const nurVorname = ich('Neu im Team: Mira').antwort;
+  assert.match(nurVorname, /der Nachname/);
+  assert.doesNotMatch(nurVorname, /\b(ihr|sein)\b/);
+});
+
 test('Neu im Team: Name schon vorhanden', () => {
   const r = ich('Neu im Team: Sandra Weber, Planerin');
   assert.equal(r.ops, undefined);

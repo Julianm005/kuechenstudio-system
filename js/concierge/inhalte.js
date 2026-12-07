@@ -284,7 +284,10 @@ function slogan(orig, daten) {
 // ---------- Team ----------
 
 function teamHinzu(orig, h) {
-  const m = /(?:neu(?:e|er)?\s+(?:im\s+team|bei\s+uns|in\s+unserem\s+team)|neues?\s+teammitglied)\s*[:,-]?\s*(.+)$/i.exec(orig);
+  // „Lisa Hoffmann ist neu im Team (als Küchenplanerin)“: Name steht vorn, Rolle hinten
+  const vorn = /^(.+?)\s+ist\s+(?:jetzt\s+|ab sofort\s+)?neu\s+(?:im\s+team|bei\s+uns)(?:\s+als\s+(.+?))?[.!]?$/i.exec(orig);
+  const m = vorn ? [null, [vorn[1], vorn[2]].filter(Boolean).join(', ')]
+    : /(?:neu(?:e|er)?\s+(?:im\s+team|bei\s+uns|in\s+unserem\s+team)|neues?\s+teammitglied)\s*[:,-]?\s*(.+)$/i.exec(orig);
   if (!m) return null;
   const teile = m[1].split(/\s*[,;]\s*|\s+als\s+/i).map((s) => s.trim()).filter(Boolean);
   const woerter = (teile[0] ?? '').split(' ').filter(Boolean);
@@ -301,7 +304,7 @@ function teamErgebnis(s, h) {
     const eintrag = { name, rolle: gross(rolle), seit: h.heute.getFullYear() };
     return { ops: [{ op: 'add', liste: 'team', eintrag }], antwort: `Ich habe ${name} (${eintrag.rolle}) zum Team hinzugefügt.${NACH}` };
   }
-  const frage = !nachname && !rolle ? `Welche Rolle hat ${vorname}? Und wie lautet ${/a$/i.test(vorname) ? 'ihr' : 'sein'} Nachname?`
+  const frage = !nachname && !rolle ? `Welche Rolle hat ${vorname}, und wie lautet der Nachname?`
     : !nachname ? `Wie lautet der Nachname von ${vorname}?`
     : `Welche Rolle hat ${vorname} ${nachname}?`;
   return {
