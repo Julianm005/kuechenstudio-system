@@ -149,6 +149,7 @@ const FELDER = {
   grund: 'Grund', telefon: 'Telefon', email: 'E-Mail', name: 'Name', km: 'Entfernung (km)', slug: 'Adresse',
   stil: 'Stil', front: 'Front', arbeitsplatte: 'Arbeitsplatte', wand: 'Wand', alt: 'Bildbeschreibung',
   beschreibung: 'Beschreibung', rolle: 'Rolle', seit: 'Seit', frage: 'Frage', antwort: 'Antwort', slogan: 'Slogan',
+  strasse: 'Straße', plz: 'Postleitzahl', ort: 'Ort',
 };
 const LISTEN = {
   aktionen: 'Aktion', schliesstage: 'Schließzeitraum', nachbarorte: 'Ort', kuechen: 'Küche',
@@ -185,7 +186,15 @@ export function bezeichnung(pfad, stand) {
   if (t[0] === 'seo' && t[1] === 'titel') return 'Seitentitel';
   if (t[0] === 'hero' && t[1] === 'titel') return 'Überschrift der Startseite';
   if (t[0] === 'kontakt') return FELDER[t[1]] ?? t[1];
-  return pfad;
+  return FELDER[pfad] ?? pfad;
+}
+
+/** Zeitraum eines neuen oder entfernten Eintrags: ohne ihn gäbe man Termine ungesehen frei. */
+function zeitraumText(eintrag) {
+  const von = eintrag?.von ?? eintrag?.gueltigAb;
+  const bis = eintrag?.bis ?? eintrag?.gueltigBis;
+  if (!von || !bis) return '';
+  return von === bis ? ` (am ${datumKurz(von)})` : ` (${datumKurz(von)} bis ${datumKurz(bis)})`;
 }
 
 /** Ein deutscher Satz zur Operation. `stand` = Daten direkt vor der Operation. */
@@ -203,10 +212,10 @@ export function beschreibe(op, stand) {
     case 'unset':
       return `Entfernt: ${bezeichnung(op.pfad, stand)} (bisher ${wertText(holePfad(stand, op.pfad))})`;
     case 'add':
-      return `Neu: ${eintragName(op.liste, op.eintrag)}`;
+      return `Neu: ${eintragName(op.liste, op.eintrag)}${zeitraumText(op.eintrag)}`;
     case 'remove': {
       const eintrag = op.alt ?? holePfad(stand, op.liste)?.[op.position];
-      return `Entfernt: ${eintragName(op.liste, eintrag)}`;
+      return `Entfernt: ${eintragName(op.liste, eintrag)}${zeitraumText(eintrag)}`;
     }
     default:
       return `Unbekannte Änderung (${op.op})`;
@@ -317,6 +326,10 @@ function leereTexte(daten) {
   const funde = [];
   if (!daten.seo?.titel?.trim()) funde.push('Der Seitentitel darf nicht leer sein.');
   if (!daten.hero?.titel?.trim()) funde.push('Die Überschrift der Startseite darf nicht leer sein.');
+  if (!daten.kontakt?.telefon?.trim() || !daten.kontakt?.email?.trim()) funde.push('Telefon und E-Mail dürfen nicht leer sein.');
+  if (daten.aktionen?.some((a) => !a.titel?.trim())) funde.push('Jede Aktion braucht einen Titel.');
+  if (daten.schliesstage?.some((s) => !s.grund?.trim())) funde.push('Jede Schließzeit braucht einen Grund.');
+  if (daten.nachbarorte?.some((o) => !o.name?.trim())) funde.push('Jeder Nachbarort braucht einen Namen.');
   return funde;
 }
 

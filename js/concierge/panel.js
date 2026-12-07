@@ -33,7 +33,7 @@ export function baueChatPanel(wurzel, hooks) {
   feld.id = 'chat-text';
   feld.maxLength = 500;
   feld.autocomplete = 'off';
-  feld.placeholder = 'z. B. Samstags nur noch bis 14 Uhr';
+  feld.placeholder = 'z. B. Vom 15. bis 19.3. Inventur';
   const senden = el('button', 'editor-knopf', 'Senden');
   senden.type = 'submit';
   form.append(label, feld, senden);
@@ -72,10 +72,6 @@ export function baueChatPanel(wurzel, hooks) {
       protokoll.replaceChildren(...zeilen.map(zeileBauen));
       protokoll.scrollTop = protokoll.scrollHeight;
     },
-    fuegeHinzu(z) {
-      protokoll.append(zeileBauen(z));
-      protokoll.scrollTop = protokoll.scrollHeight;
-    },
     setzeChips(liste) {
       chips.replaceChildren(...liste.map((c) => knopf(c.kurz ?? c.text, () => schick(c.text))));
     },
@@ -98,6 +94,5 @@ export function baueChatPanel(wurzel, hooks) {
       li.append(el('span', 'chat-wer', 'Concierge'), el('p', 'chat-text-zeile', 'Concierge schreibt …'));
       protokoll.append(li);
     },
-    fokus() { feld.focus(); },
   };
 }

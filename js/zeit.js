@@ -154,7 +154,10 @@ export function schliessHinweis(studio, datum) {
     return `Bitte beachten: ${feiertag.grund} am ${kurzDatum(feiertag.tag)}`;
   }
   if (!bald) return null;
-  return `Bitte beachten: ${bald.grund} vom ${kurzDatum(parseDatum(bald.von))} bis ${kurzDatum(parseDatum(bald.bis))}`;
+  const wann = bald.von === bald.bis
+    ? `am ${kurzDatum(parseDatum(bald.von))}`
+    : `vom ${kurzDatum(parseDatum(bald.von))} bis ${kurzDatum(parseDatum(bald.bis))}`;
+  return `Bitte beachten: ${bald.grund} ${wann}`;
 }
 
 // ---------- Änderungen zwischen zwei Daten (für die Meldungen der Demo) ----------

@@ -128,7 +128,7 @@ function hinweisleiste(studio, heute, routen, typisch) {
   </aside>`;
 }
 
-function kopf(studio, routen, aktionen, tel, status, typisch) {
+function kopf(studio, routen, aktionen, status, typisch) {
   const nav = [
     ['kuechen', 'Küchen'],
     ...(aktionen.length ? [['aktionen', 'Aktionen']] : []),
@@ -151,12 +151,12 @@ function kopf(studio, routen, aktionen, tel, status, typisch) {
           ${nav.map(([ziel, text]) => `<li><a ${routen.anker(`${idp}${ziel}`)}>${text}</a></li>`).join('')}
         </ul>
       </nav>
-      <a class="btn btn-klein" href="${tel}">Beratung vereinbaren</a>
+      <a class="btn btn-klein" ${routen.anker(`${idp}termin`)}>Beratung vereinbaren</a>
     </div>
   </header>`;
 }
 
-function hero(studio, routen, tel, ort) {
+function hero(studio, routen, ort) {
   const kueche = studio.kuechen.find((k) => k.id === studio.hero.kueche) ?? studio.kuechen[0];
   // Ortsseite: gleiche Seite, aber der Hero spricht den Nachbarort direkt an
   const titel = ort ? `Ihr Küchenstudio für ${ort.name}` : studio.hero.titel;
@@ -172,7 +172,7 @@ function hero(studio, routen, tel, ort) {
         <h1 id="${idp}hero-titel">${esc(titel)}</h1>
         <p class="hero-lead">${esc(text)}</p>
         <div class="buttons">
-          <a class="btn" href="${tel}">Beratung vereinbaren</a>
+          <a class="btn" ${routen.anker(`${idp}termin`)}>Beratung vereinbaren</a>
           <a class="btn btn-zweit" ${routen.anker(`${idp}kuechen`)}>Küchen ansehen</a>
         </div>
       </div>
@@ -413,6 +413,7 @@ function faq(studio) {
 }
 
 function nachbarorte(studio, routen, aktuell, typisch) {
+  if (!studio.nachbarorte.length) return '';
   if (typisch) {
     return `
   <section class="orte">
@@ -454,11 +455,8 @@ function fuss(studio, tel, routen) {
   </footer>`;
 }
 
-/** Banner der Ansicht „Typische Website“: zählt die Probleme, die diese Seite hätte. */
-function typischBanner(studio, heute) {
-  const abgelaufen = studio.aktionen.filter((a) => parseDatum(a.gueltigBis) < heute).length;
-  const kuenftig = studio.aktionen.filter((a) => parseDatum(a.gueltigAb) > heute).length;
-  const probleme = 3 + abgelaufen + kuenftig + (schliessHinweis(studio, heute) ? 1 : 0);
+/** Banner der Ansicht „Typische Website“: nennt so viele Probleme, wie auf der Seite markiert sind. */
+function typischBanner(probleme) {
   return `
   <div class="typisch-banner" role="note">
     <p><strong>So würde eine typische Website dieselben Daten zeigen:</strong> ohne Selbstpflege.
@@ -485,7 +483,7 @@ function kontext(studio, { theme, heute, minuten = null, ort = null, typisch = f
  */
 const INSELN = {
   kopf: (k) => hinweisleiste(k.studio, k.heute, k.routen, k.typisch)
-    + kopf(k.studio, k.routen, k.aktionen, k.tel, oeffnungsStatus(k.studio, k.heute, k.minuten), k.typisch),
+    + kopf(k.studio, k.routen, k.aktionen, oeffnungsStatus(k.studio, k.heute, k.minuten), k.typisch),
   aktionen: (k) => aktionenBlock(k.aktionen, k.heute, k.typisch),
   besuch: (k) => besuch(k.studio, k.heute, k.tel, k.typisch),
   termin: (k) => termin(k.studio, k.heute),
@@ -508,11 +506,10 @@ export function renderInsel(name, studio, optionen) {
  */
 export function renderSeite(studio, optionen) {
   const k = kontext(studio, optionen);
-  const { heute, typisch, routen, tel, ort } = k;
-  return [
-    typisch ? typischBanner(studio, heute) : '',
+  const { typisch, routen, tel, ort } = k;
+  const seite = [
     insel('kopf', INSELN.kopf(k)),
-    hero(studio, routen, tel, ort),
+    hero(studio, routen, ort),
     ortAnfahrt(ort),
     insel('aktionen', INSELN.aktionen(k)),
     vorteile(studio),
@@ -527,4 +524,5 @@ export function renderSeite(studio, optionen) {
     fuss(studio, tel, routen),
     mobilleiste(tel, routen),
   ].join('');
+  return typisch ? typischBanner(seite.split('class="demo-warnung"').length - 1) + seite : seite;
 }
