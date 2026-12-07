@@ -150,7 +150,8 @@ body { margin: 0; }
 }
 
 .inhalt {
-  width: min(100% - var(--abstand-7), var(--inhalt-breite));
+  /* Seitenrand wächst mit der Breite: am Handy 1rem, auf Tablet und neben einem Panel spürbar mehr */
+  width: min(100% - 2 * clamp(var(--abstand-4), 4cqi, var(--abstand-9)), var(--inhalt-breite));
   margin-inline: auto;
 }
 
