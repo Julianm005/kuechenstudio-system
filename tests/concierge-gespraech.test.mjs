@@ -25,7 +25,8 @@ test('Zwei Wünsche, Indexverschiebung: der zweite trifft die richtige Aktion', 
   const eins = verarbeite(neuesGespraech(), 'Lösch die Aktion Abverkauf', kontext());
   const zwei = verarbeite(eins.g, 'Lösch die Aktion Winter', kontext(eins.entwurf));
   const stand = wendeOpsAn(live, zwei.entwurf).daten;
-  assert.deepEqual(stand.aktionen.map((a) => a.titel), [live.aktionen[0].titel]);
+  const geloescht = /Abverkauf|Winter/;
+  assert.deepEqual(stand.aktionen.map((a) => a.titel), live.aktionen.map((a) => a.titel).filter((t) => !geloescht.test(t)));
 });
 
 test('Rückfrage verfällt, wenn sich der Entwurf geändert hat', () => {
