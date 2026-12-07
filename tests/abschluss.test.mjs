@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { beschreibeAlle, pruefeEntwurf } from '../js/aenderung.js';
+import { beschreibeAlle, fuegeOpHinzu, pruefeEntwurf } from '../js/aenderung.js';
 import { renderSeite } from '../js/render.js';
 import { parseDatum, schliessHinweis } from '../js/zeit.js';
 
@@ -49,4 +49,16 @@ test('Änderungen nennen Zeiträume und deutsche Feldnamen', () => {
 test('Leerer Aktionstitel lässt sich nicht freigeben', () => {
   const ergebnis = pruefeEntwurf(elbtal(), [{ op: 'set', pfad: 'aktionen.0.titel', wert: '  ' }], heute, schema);
   assert.ok(JSON.stringify(ergebnis).includes('Jede Aktion braucht einen Titel.'));
+});
+
+test('Hinzugefügtes wieder entfernen hinterlässt keine Änderung', () => {
+  const studio = elbtal();
+  const stelle = studio.aktionen.length;
+  let ops = fuegeOpHinzu(studio, [], { op: 'add', liste: 'aktionen', eintrag: { ...studio.aktionen[0], titel: 'Neu' } });
+  ops = fuegeOpHinzu(studio, ops, { op: 'set', pfad: `aktionen.${stelle}.titel`, wert: 'Anders' });
+  ops = fuegeOpHinzu(studio, ops, { op: 'set', pfad: 'slogan', wert: 'Bleibt' });
+  ops = fuegeOpHinzu(studio, ops, { op: 'remove', liste: 'aktionen', position: stelle });
+  assert.deepEqual(ops, [{ op: 'set', pfad: 'slogan', wert: 'Bleibt' }]);
+  const alt = fuegeOpHinzu(studio, [], { op: 'remove', liste: 'aktionen', position: 0 });
+  assert.equal(alt.length, 1);
 });

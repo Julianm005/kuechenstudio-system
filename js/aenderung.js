@@ -277,9 +277,20 @@ export function bereinige(live, ops) {
 /**
  * Hängt eine Operation an den Entwurf. Ein `set` auf denselben Pfad (oder darüber) ersetzt frühere `set`/`unset`,
  * solange dazwischen keine Strukturänderung (add/remove) lag; Operationen ohne Wirkung fallen weg.
+ * Wer einen eben erst hinzugefügten Eintrag wieder entfernt, hat nichts geändert.
  */
 export function fuegeOpHinzu(live, ops, op) {
   const neu = [...ops];
+  if (op.op === 'remove') {
+    const i = neu.findLastIndex((o) => o.liste === op.liste);
+    if (neu[i]?.op === 'add') {
+      const stelle = neu[i].position ?? holePfad(wendeOpsAn(live, neu.slice(0, i)).daten, op.liste).length;
+      if (stelle === op.position) {
+        const eigene = `${op.liste}.${stelle}.`;
+        return bereinige(live, neu.filter((o, j) => j !== i && !(j > i && o.pfad?.startsWith(eigene))));
+      }
+    }
+  }
   if (op.op === 'set') {
     for (let i = neu.length - 1; i >= 0; i -= 1) {
       const frueher = neu[i];

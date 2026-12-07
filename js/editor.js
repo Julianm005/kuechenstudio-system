@@ -177,6 +177,7 @@ export function editorHtml(studio) {
   const kuechen = studio.kuechen.map((k, i) => `
     <div class="editor-gruppe">
       <strong>${esc(k.titel)}</strong>
+      ${k.bild ? '<p class="panel-unter">Diese Küche zeigt ein Foto. Stil und Farben gibt es nur bei Küchen ohne Foto.</p>' : `
       <div class="editor-zeile">
         <label class="editor-feld"><span>Stil</span>
           <select data-pfad="kuechen.${i}.stil">
@@ -186,7 +187,7 @@ export function editorHtml(studio) {
         ${feld(`kuechen.${i}.front`, 'Front', k.front, { typ: 'color', klasse: 'editor-farbe' })}
         ${feld(`kuechen.${i}.arbeitsplatte`, 'Arbeitsplatte', k.arbeitsplatte, { typ: 'color', klasse: 'editor-farbe' })}
         ${feld(`kuechen.${i}.wand`, 'Wand', k.wand, { typ: 'color', klasse: 'editor-farbe' })}
-      </div>
+      </div>`}
       ${feld(`kuechen.${i}.alt`, 'Alt-Text (Bildbeschreibung)', k.alt)}
     </div>`).join('');
 

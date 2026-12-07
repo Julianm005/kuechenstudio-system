@@ -66,6 +66,9 @@
   --kurve: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Fertige Seiten: ohne Browser-Standardrand, sonst liegt ein Rahmen um die Website */
+body { margin: 0; }
+
 .website {
   color-scheme: light; /* Auswahllisten, Datumsfelder und Scrollleisten folgen dem Theme (Atelier: dunkel) */
   container-type: inline-size;

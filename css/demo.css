@@ -359,16 +359,9 @@ a.leiste-knopf { text-decoration: none; }
   opacity: 0;
 }
 
-/* Die feststehende Leiste verdeckt sonst die Überschrift beim Anspringen eines Abschnitts.
-   Ihre Höhe misst js/app.js (ResizeObserver) und legt sie in --leiste-hoehe ab: sie ändert sich
-   mit Fensterbreite, Hinweis und Zeitstrahl. */
-.ansicht-desktop .website [id],
-.ansicht-desktop .website :is(a[href], button, input, select, textarea, summary, [tabindex]) {
-  scroll-margin-top: calc(var(--leiste-hoehe, 6rem) + 1rem);
-}
-
-/* Zusätzlich für Ziele, die kein eigenes scroll-margin haben (die Teilfelder von Datumsfeldern):
-   der Rand gilt für das ganze Dokument. */
+/* Die feststehende Leiste verdeckt sonst die Überschrift beim Anspringen eines Abschnitts oder Feldes.
+   Ihre Höhe misst js/app.js (ResizeObserver) und legt sie in --leiste-hoehe ab: sie ändert sich mit
+   Fensterbreite, Hinweis und Zeitstrahl. Nur scroll-padding: zusammen mit scroll-margin zählte der Abstand doppelt. */
 html:has(#buehne.ansicht-desktop) {
   scroll-padding-top: calc(var(--leiste-hoehe, 6rem) + 1rem);
 }
@@ -1418,8 +1411,13 @@ html:has(#buehne.ansicht-desktop) {
 @media (max-width: 599px) {
   #demo-panels .panel { top: 0.5rem; margin: 0 0.5rem 0.5rem; width: calc(100% - 1rem); }
 
-  #panel-chat .panel-unter { display: none; }
   #chat-inhalt { padding: 0.9rem 0.9rem 1rem; }
+}
+
+/* Handy und niedrige Laptop-Fenster: Das Gespräch braucht den Platz, Beispiele stehen in einer Zeile zum Wischen */
+@media (max-width: 599px), (max-height: 900px) {
+  #panel-chat .panel-unter { display: none; }
+  #panel-chat .panel-kopf { align-items: center; padding-block: 0.7rem; }
   #panel-chat .chat-beispiele { flex: none; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 0; }
   #panel-chat .chat-beispiele .chat-knopf { flex: none; }
 }
