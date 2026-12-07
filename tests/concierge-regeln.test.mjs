@@ -20,6 +20,15 @@ test('Wochentag bis Uhrzeit', () => {
   assert.match(r.antwort, /Passt das so\?$/);
 });
 
+test('„Am Samstag … ab sofort“ ändert jeden Samstag, „am Samstag“ allein nicht', () => {
+  const r = interpretiere('Am Samstag haben wir ab sofort bis 14 Uhr offen', daten, heute);
+  assert.deepEqual(r.ops, [{ op: 'set', pfad: 'oeffnungszeiten.sa', wert: [daten.oeffnungszeiten.sa[0], '14:00'] }]);
+  const zu = interpretiere('Künftig am Montag geschlossen', daten, heute);
+  assert.deepEqual(zu.ops, [{ op: 'set', pfad: 'oeffnungszeiten.mo', wert: null }]);
+  // Ohne „ab sofort“ o. Ä. bleibt „am Samstag“ ein einzelner Tag
+  assert.notEqual(interpretiere('Am Samstag geschlossen', daten, heute)?.ops?.[0]?.pfad, 'oeffnungszeiten.sa');
+});
+
 test('Mehrere Tage, gleiche Zeit', () => {
   const r = interpretiere('Montag bis Mittwoch von 9 bis 18 Uhr', daten, heute);
   assert.deepEqual(r.ops.map((o) => [o.pfad, o.wert]), [

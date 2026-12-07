@@ -29,9 +29,12 @@ export function interpretiere(eingabe, daten, heute) {
   const ferien = /betriebsferien|ferien|urlaub|inventur|umbau|brückentag|winterpause|sommerpause|feiertag|\bpause\b/.test(text);
   const { daten: dat, rest, fehler } = findeDaten(text, heute);
   if (fehler) return { antwort: fehler };
-  const kalender = dat.filter((d) => d.art === 'kalender' || d.art === 'monat' || d.art === 'tag');
+  // „Am Samstag … ab sofort/künftig …“ meint jeden Samstag, nicht nur den nächsten
+  const dauerhaft = /\b(?:ab sofort|ab jetzt|ab heute|künftig|zukünftig|in zukunft|immer)\b/.test(text);
+  const kalender = dat.filter((d) => d.art === 'kalender' || d.art === 'monat' || (d.art === 'tag' && !dauerhaft));
   const zeiten = findeZeiten(rest);
   const tage = findeWochentage(rest);
+  if (dauerhaft && !tage.length) tage.push(...new Set(dat.filter((d) => d.art === 'tag').map((d) => d.kuerzel)));
   const hatZeit = !!(zeiten.von || zeiten.bis || zeiten.ungueltig);
 
   // Schließzeitraum: Datum(e) plus Schließ-Stichwort, ohne Uhrzeiten. Ein bloßer Zeitraum reicht auch,
