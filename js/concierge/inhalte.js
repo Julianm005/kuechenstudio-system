@@ -151,8 +151,11 @@ function aktionErgebnis(titel, ab, bis, h) {
 }
 
 function aktionAnlegen(orig, h) {
-  const m = /^(?:neue|neues)\s+aktion\s*[:,-]?\s*(.*)$/i.exec(orig);
+  // „Neue Aktion …“, auch mit „und“/„bitte“/„eine“ davor; „Aktion: …“ mit Doppelpunkt nur, wenn kein
+  // Verb auf eine bestehende Aktion zielt (das übernimmt aktionAendern)
+  const m = /^(?:(?:und|bitte|noch)\s+)*(?:eine\s+)?(?:neue[ns]?\s+aktion\s*[:,-]?|aktion\s*:)\s*(.*)$/i.exec(orig);
   if (!m) return null;
+  if (!/neue/i.test(orig.slice(0, orig.length - m[1].length)) && /verläng|lösch|entfern|streich|beend|stopp|vorbei/i.test(m[1])) return null;
   const t = trenneDaten(m[1], h.heute, h.findeDaten);
   if (t.fehler) return { antwort: t.fehler };
   if (t.ohne.length < 3) {

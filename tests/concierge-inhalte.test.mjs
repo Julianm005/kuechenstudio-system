@@ -24,6 +24,17 @@ test('Neue Aktion mit Enddatum', () => {
   assert.ok(gueltig(daten, r.ops));
 });
 
+test('Aktion mit Zeitraum wird nie zur Schließzeit', () => {
+  for (const satz of ['Aktion: 10 % auf alle Geräte vom 1.3. bis 31.3.', 'Und neue Aktion: Gratis Spülmaschine vom 1.2. bis 28.2.', 'Bitte eine neue Aktion: Gratis Spülmaschine vom 1.2. bis 28.2.']) {
+    const r = ich(satz);
+    assert.equal(r.ops?.[0]?.liste, 'aktionen', satz);
+    assert.match(r.ops[0].eintrag.gueltigAb, /^2027-0[23]-01$/, satz);
+  }
+  // Nicht als neue Aktion erkannt: lieber nachfragen als still eine Schließzeit eintragen
+  const unklar = ich('Die Aktion Frühjahr vom 1.3. bis 31.3.');
+  assert.notEqual(unklar?.ops?.[0]?.liste, 'schliesstage');
+});
+
 test('Neue Aktion ohne Datum fragt, ohne Enddatum geht nicht', () => {
   const r = ich('Neue Aktion: Küchenberatung gratis');
   assert.match(r.antwort, /Bis wann soll die Aktion laufen\?/);

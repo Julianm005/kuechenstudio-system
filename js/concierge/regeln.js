@@ -34,8 +34,10 @@ export function interpretiere(eingabe, daten, heute) {
   const tage = findeWochentage(rest);
   const hatZeit = !!(zeiten.von || zeiten.bis || zeiten.ungueltig);
 
-  // Schließzeitraum: Datum(e) plus Schließ-Stichwort, ohne Uhrzeiten
-  if (kalender.length && (geschlossen || kalender.length >= 2) && !hatZeit) return schliesszeitraum(kalender, text, ferien, daten, heute);
+  // Schließzeitraum: Datum(e) plus Schließ-Stichwort, ohne Uhrzeiten. Ein bloßer Zeitraum reicht auch,
+  // aber nicht, wenn von einer Aktion die Rede ist: Die soll nie still zur Schließzeit werden.
+  const zeitraum = kalender.length >= 2 && !/aktion/.test(text);
+  if (kalender.length && (geschlossen || zeitraum) && !hatZeit) return schliesszeitraum(kalender, text, ferien, daten, heute);
 
   // Öffnungszeiten: wiederkehrender Wochentag plus Uhrzeit oder "geschlossen"
   if (tage.length && (hatZeit || geschlossen)) return oeffnungszeiten(tage, zeiten, geschlossen, dat, daten, heute);
