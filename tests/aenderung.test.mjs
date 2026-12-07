@@ -177,7 +177,10 @@ test('pruefeEntwurf: Warnung sperrt nicht', () => {
 test('pruefeEntwurf: gültige Änderung ist frei und meldet Check-Stand', () => {
   const r = pruefeEntwurf(live(), [{ op: 'set', pfad: 'oeffnungszeiten.sa', wert: ['09:00', '13:00'] }], heute, schema);
   assert.equal(r.gesperrt, false);
-  assert.ok(r.funde.some((f) => f.stufe === 'ok' && /Qualitäts-Check/.test(f.text)));
+  assert.equal(typeof r.checks.punkte, 'number');
+  assert.equal(r.checks.gesamt, r.checksVorher.gesamt);
+  // Der Check-Stand steht nur in checks/checksVorher (Panel-Kopfzeile), nicht noch einmal als Fund
+  assert.deepEqual(r.funde, []);
 });
 
 test('pruefeEntwurf: Datum zählt', () => {

@@ -404,9 +404,6 @@ export function pruefeEntwurf(live, ops, heute, schema) {
   }
   const checks = { punkte: nachher.punkte, gesamt: nachher.gesamt };
   const gesperrt = funde.some((f) => f.stufe === 'fehler');
-  if (!gesperrt) {
-    funde.push(fund('ok', 'Qualitäts-Check', `Qualitäts-Check: ${checks.punkte}/${checks.gesamt} (vorher ${checksVorher.punkte}/${checksVorher.gesamt}).`));
-  }
   return { daten, angewendet, funde, checks, checksVorher, gesperrt };
 }
 

@@ -583,7 +583,7 @@ function entwurfHtml(live) {
   const undo = entwuerfe.get(live.id)?.undoVon;
   const undoEintrag = undo ? (verlauf.get(live.id) ?? []).find((x) => x.id === undo) : null;
   return `
-    ${undoEintrag ? `<p class="aenderung-check">Rücknahme der Änderung vom ${esc(undoEintrag.zeit)}</p>` : ''}
+    ${undoEintrag ? `<p class="aenderung-check">Rücknahme der Änderung vom ${esc(zeitAnzeige(undoEintrag.zeit))}</p>` : ''}
     <p class="aenderung-check">Eingegeben über: ${esc(entwuerfe.get(live.id)?.urheber ?? 'Editor')}</p>
     <ul class="aenderung-liste">${zeilen.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>
     <fieldset class="modus-wahl">
@@ -591,9 +591,9 @@ function entwurfHtml(live) {
       ${MODI.map(([wert, text]) => `<button type="button" data-modus="${wert}" aria-pressed="${vorschauModus === wert}">${text}</button>`).join('')}
     </fieldset>
     ${checkZeile}
-    <ul class="aenderung-pruefung">${stand.funde.map((f) => `
+    ${stand.funde.length ? `<ul class="aenderung-pruefung">${stand.funde.map((f) => `
       <li><span role="img" aria-label="${STATUS_ZEICHEN[f.stufe].name}">${STATUS_ZEICHEN[f.stufe].zeichen}</span><span>${esc(f.text)}</span></li>`).join('')}
-    </ul>
+    </ul>` : ''}
     <details class="aenderung-technisch"><summary>Technisch</summary>${opsDiffHtml(stand.angewendet.length ? stand.angewendet : stand.ops)}</details>
     <div class="aenderung-knoepfe">
       <button type="button" class="editor-knopf editor-knopf-haupt" id="freigeben" ${stand.gesperrt ? 'disabled aria-describedby="freigeben-grund"' : ''}>Freigeben</button>
@@ -645,6 +645,12 @@ function ladeGespeichertes() {
   }
 }
 
+/** Zeitpunkt eines Verlaufseintrags („2026-12-07 11:27“, so gespeichert) deutsch anzeigen: „07.12.2026, 11:27“. */
+function zeitAnzeige(zeit) {
+  const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(zeit);
+  return m ? `${deDatum(parseDatum(m[1]))}, ${m[2]}` : zeit;
+}
+
 function eintragHtml(e, live) {
   let knopf;
   if (e.rueckgenommen) {
@@ -660,7 +666,7 @@ function eintragHtml(e, live) {
     ? `<p class="aenderung-check">Qualitäts-Check ${e.checksVorher.punkte}/${e.checksVorher.gesamt} → ${e.checksNachher.punkte}/${e.checksNachher.gesamt}</p>` : '';
   return `
     <li class="verlauf-eintrag">
-      <p class="verlauf-kopf"><strong>${esc(e.zeit)}</strong> · ${esc(e.urheber)}${e.undoVon ? ' · <strong>Rücknahme</strong>' : ''}</p>
+      <p class="verlauf-kopf"><strong>${esc(zeitAnzeige(e.zeit))}</strong> · ${esc(e.urheber)}${e.undoVon ? ' · <strong>Rücknahme</strong>' : ''}</p>
       <ul class="aenderung-liste">${e.zeilen.map((z) => `<li>${e.undoVon ? 'Rücknahme: ' : ''}${esc(z)}</li>`).join('')}</ul>
       ${check}
       <details class="aenderung-technisch"><summary>Technisch</summary>${opsDiffHtml(e.ops)}</details>
