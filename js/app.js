@@ -282,11 +282,11 @@ function baueLeiste() {
         <h2 id="panel-daten-titel">Daten ansehen</h2>
         <button type="button" class="panel-zu" data-panel-zu="daten" aria-label="Daten schließen">×</button>
       </div>
-      <p class="panel-unter"><strong>Diese eine Datei ist die ganze Website.</strong> Alles, was Sie sehen, wird daraus erzeugt.</p>
+      <p class="panel-unter"><strong>Diese eine Datei ist die ganze Website.</strong> Alles, was du siehst, wird daraus erzeugt.</p>
       <div class="tabs" role="tablist" aria-label="Datenformat">
         <button type="button" role="tab" id="tab-studio" data-tab="studio" aria-selected="true" aria-controls="daten-inhalt">Studio-JSON</button>
         <button type="button" role="tab" id="tab-jsonld" data-tab="jsonld" aria-selected="false" aria-controls="daten-inhalt" tabindex="-1">JSON-LD (schema.org)</button>
-        <button type="button" role="tab" id="tab-suche" data-tab="suche" aria-selected="false" aria-controls="daten-suche" tabindex="-1">So sieht die Suche dich</button>
+        <button type="button" role="tab" id="tab-suche" data-tab="suche" aria-selected="false" aria-controls="daten-suche" tabindex="-1">So sieht die Suche das Studio</button>
       </div>
       <div class="daten-zeile">
         <span id="daten-datei"></span>
