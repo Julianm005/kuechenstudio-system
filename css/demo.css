@@ -810,6 +810,8 @@ html:has(#buehne.ansicht-desktop) {
 .neu-formular input[type="color"]::-moz-color-swatch { border: 0; border-radius: 0; }
 
 .neu-formular { display: flex; flex-direction: column; gap: 0.25rem; }
+/* .editor-feld wächst sonst mit flex-basis 10rem in die Höhe (gedacht für Zeilen im Editor) */
+.neu-formular .editor-feld { flex: none; }
 .neu-formular .editor-feld input,
 .neu-formular .editor-feld select {
   min-height: 1.9rem;
