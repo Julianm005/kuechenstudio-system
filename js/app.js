@@ -1438,6 +1438,13 @@ function beobachteLeistenhoehe() {
     dockePanel(); // setzt bei „Alle Studios“ auch den Zoom neu
   });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(misseLeistenhoehe).observe(leiste);
+  // Schmale Fenster: Beim Scrollen schrumpft die Leiste auf eine Zeile. Zwei Schwellen, damit das Schrumpfen
+  // selbst (die Seite rückt nach oben) sie nicht sofort wieder aufklappt.
+  window.addEventListener('scroll', () => {
+    const kompakt = leiste.hasAttribute('data-kompakt');
+    if (!kompakt && window.scrollY > 320) leiste.setAttribute('data-kompakt', '');
+    else if (kompakt && window.scrollY < 40) leiste.removeAttribute('data-kompakt');
+  }, { passive: true });
 }
 
 // ---------- Panel „Chat“: Concierge als zweiter Eingang in den Entwurf ----------

@@ -1,29 +1,29 @@
 /* demo.css – Demo-Leiste und Seitenpanels.
-   Bewusst getrennt von der Website: neutrales Dunkelgrau, kleine Schrift, keine Theme-Variablen. */
+   Bewusst getrennt von der Website: neutral hell mit dunklen Panel-Köpfen, kleine Schrift, keine Theme-Variablen. */
 
 body {
   margin: 0;
-  background: #202020;
+  background: #eef0f3;
 }
 
 .kein-js {
   max-width: 40rem;
   margin: 2rem auto;
   padding: 1rem;
-  color: #f2f2f2;
+  color: #1c2430;
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-.kein-js a { color: #8ab4f8; }
+.kein-js a { color: #1d4ed8; }
 
 #demo-leiste {
   position: sticky;
   top: 0;
   z-index: 100;
   min-height: 7.8rem; /* Platz reservieren, bevor das Skript die Leiste füllt (eingeklappte Leiste, ab 600 px) */
-  background: #2b2b2b;
-  border-bottom: 1px solid #444;
-  color: #e8e8e8;
+  background: #f5f3ef;
+  border-bottom: 1px solid #d8d5cd;
+  color: #1c2430;
   font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
@@ -58,10 +58,10 @@ body {
 .leiste-hinweis *::before,
 .leiste-hinweis *::after { box-sizing: border-box; }
 
-.leiste-hinweis :focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+.leiste-hinweis :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
 
 .leiste-hinweis {
-  color: #e8e8e8;
+  color: #1c2430;
   font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   display: flex;
   align-items: center;
@@ -69,8 +69,8 @@ body {
   gap: 1rem;
   padding: 0.6rem 1rem;
   padding-right: calc(1rem + var(--panel-platz, 0px)); /* ein angedocktes Panel darf den Hinweis nicht verdecken */
-  background: #3b3b3b;
-  border-top: 1px solid #555;
+  background: #fff;
+  border-top: 1px solid #d8d5cd;
 }
 
 .leiste-hinweis[hidden] { display: none; }
@@ -80,13 +80,13 @@ body {
 .hinweis-wahl { display: flex; flex: none; flex-wrap: wrap; gap: 0.4rem; }
 
 .leiste-hinweis .hinweis-wahl .leiste-knopf {
-  border: 1px solid #666;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  border: 1px solid #b9bfc6;
+  background: #fff;
+  color: #1c2430;
   font-weight: 400;
 }
 
-.leiste-hinweis .hinweis-wahl .leiste-knopf:hover { background: #4a4a4a; }
+.leiste-hinweis .hinweis-wahl .leiste-knopf:hover { background: #e9eef1; }
 .leiste-hinweis .hinweis-wahl .leiste-knopf:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .leiste-hinweis button {
@@ -102,12 +102,12 @@ body {
 #hinweis-zu {
   border: 0;
   background: transparent;
-  color: #e8e8e8;
+  color: #1c2430;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-#hinweis-zu:hover { background: #4a4a4a; }
+#hinweis-zu:hover { background: #e9eef1; }
 
 /* Der Hinweis ist dem Besucher schon bekannt: gar nicht erst anzeigen (das <html>-Attribut setzt ein Skript im <head>) */
 html[data-hinweis="gesehen"] .leiste-hinweis { display: none; }
@@ -135,8 +135,8 @@ html:not([data-hinweis]) #demo-leiste { margin-bottom: 6.7rem; }
 .leiste-marke {
   padding: 0.1rem 0.5rem;
   border-radius: 3px;
-  background: #e8e8e8;
-  color: #2b2b2b;
+  background: #1e293b;
+  color: #fff;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -153,10 +153,10 @@ html:not([data-hinweis]) #demo-leiste { margin-bottom: 6.7rem; }
 .leiste-feld select {
   min-height: 1.9rem;
   padding: 0.2rem 0.5rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
 }
 
@@ -169,10 +169,10 @@ a.leiste-knopf { text-decoration: none; }
   gap: 0.5rem;
   min-height: 1.9rem;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
   cursor: pointer;
 }
@@ -190,7 +190,7 @@ a.leiste-knopf { text-decoration: none; }
 .leiste-gruppe-werkzeuge { order: 3; }
 
 .leiste-gruppe-titel {
-  color: #b8b8b8;
+  color: #4a5563;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -199,14 +199,14 @@ a.leiste-knopf { text-decoration: none; }
 
 .leiste-knopf.leiste-knopf-haupt,
 .leiste-knopf.leiste-knopf-haupt:hover {
-  border-color: #aaa;
-  background: #e8e8e8;
-  color: #202020;
+  border-color: #b9bfc6;
+  background: #1e293b;
+  color: #fff;
   font-weight: 600;
 }
 
 .leiste-knopf:hover,
-.leiste-knopf[aria-expanded="true"] { background: #4a4a4a; }
+.leiste-knopf[aria-expanded="true"] { background: #e9eef1; }
 
 .badge {
   padding: 0 0.5rem;
@@ -229,9 +229,9 @@ a.leiste-knopf { text-decoration: none; }
   width: min(28rem, 100%);
   overflow-y: auto;
   padding: 1rem 1.25rem 2rem;
-  background: #2b2b2b;
-  border-left: 1px solid #555;
-  color: #e8e8e8;
+  background: #f5f3ef;
+  border-left: 1px solid #d8d5cd;
+  color: #1c2430;
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
 }
@@ -251,15 +251,15 @@ a.leiste-knopf { text-decoration: none; }
 
 .tabs button {
   padding: 0.4rem 0.8rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
   cursor: pointer;
 }
 
-.tabs button[aria-selected="true"] { background: #e8e8e8; color: #202020; font-weight: 600; }
+.tabs button[aria-selected="true"] { background: #1e293b; color: #fff; font-weight: 600; }
 
 .daten-zeile {
   display: flex;
@@ -267,30 +267,30 @@ a.leiste-knopf { text-decoration: none; }
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 0.5rem;
-  color: #b5b5b5;
+  color: #4a5563;
 }
 
 .panel-kopieren {
   padding: 0.25rem 0.7rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
   cursor: pointer;
 }
 
-.panel-kopieren:hover { background: #4a4a4a; }
+.panel-kopieren:hover { background: #e9eef1; }
 
 .daten-code {
   margin: 0;
   padding: 0.9rem;
   overflow: auto;
   max-height: calc(100vh - 14rem);
-  border: 1px solid #444;
+  border: 1px solid #d8d5cd;
   border-radius: 4px;
-  background: #1b1b1b;
-  color: #dcdcdc;
+  background: #fff;
+  color: #1c2430;
   font: 12px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
   white-space: pre;
 }
@@ -306,21 +306,21 @@ a.leiste-knopf { text-decoration: none; }
 }
 
 .panel h2 { margin: 0; font-size: 1.15rem; }
-.panel-unter { margin: 0.25rem 0 1rem; color: #b5b5b5; }
+.panel-unter { margin: 0.25rem 0 1rem; color: #4a5563; }
 
 .panel-zu {
   width: 2rem;
   height: 2rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
 }
 
-.panel :focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+.panel :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
 
 .check-liste { margin: 0; padding: 0; list-style: none; }
 
@@ -329,15 +329,15 @@ a.leiste-knopf { text-decoration: none; }
   grid-template-columns: 1.75rem 1fr;
   gap: 0.5rem;
   padding: 0.75rem 0;
-  border-top: 1px solid #444;
+  border-top: 1px solid #d8d5cd;
 }
 
-.check p { margin: 0.15rem 0 0; color: #c4c4c4; }
+.check p { margin: 0.15rem 0 0; color: #4a5563; }
 .check-zeichen { font-size: 1.1rem; }
 
-.leiste-gruppe input[type="date"] { color-scheme: dark; }
+.leiste-gruppe input[type="date"] { color-scheme: light; }
 .leiste-feld button { cursor: pointer; }
-.leiste-feld button:hover { background: #4a4a4a; }
+.leiste-feld button:hover { background: #e9eef1; }
 
 /* Datum weicht vom echten Heute ab: auffällig markieren */
 .leiste-gruppe input.simuliert {
@@ -346,7 +346,7 @@ a.leiste-knopf { text-decoration: none; }
 }
 
 #demo-leiste :focus-visible {
-  outline: 2px solid #8ab4f8;
+  outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }
 
@@ -391,9 +391,9 @@ html:has(#buehne.ansicht-desktop) {
 .ansicht-knoepfe button {
   min-height: 1.9rem;
   padding: 0.2rem 0.7rem;
-  border: 1px solid #666;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  border: 1px solid #b9bfc6;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
   cursor: pointer;
 }
@@ -401,8 +401,8 @@ html:has(#buehne.ansicht-desktop) {
 .ansicht-knoepfe button + button { margin-left: -1px; }
 .ansicht-knoepfe button:first-child { border-radius: 4px 0 0 4px; }
 .ansicht-knoepfe button:last-child { border-radius: 0 4px 4px 0; }
-.ansicht-knoepfe button:hover { background: #4a4a4a; }
-.ansicht-knoepfe button[aria-pressed="true"] { background: #e8e8e8; color: #202020; font-weight: 600; }
+.ansicht-knoepfe button:hover { background: #e9eef1; }
+.ansicht-knoepfe button[aria-pressed="true"] { background: #1e293b; color: #fff; font-weight: 600; }
 
 .leiste-feld select:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -461,7 +461,7 @@ html:has(#buehne.ansicht-desktop) {
 
 .spalte figcaption {
   margin-top: 0.9rem;
-  color: #d8d8d8;
+  color: #1c2430;
   font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   text-align: center;
 }
@@ -540,7 +540,7 @@ html:has(#buehne.ansicht-desktop) {
 /* Dauerhafte Legende zum Zeitstrahl (der Hinweis, in dem sie früher stand, ist wegklickbar) */
 .strahl-legende { display: inline-flex; align-items: center; gap: 0.9rem; color: #d0d0d0; font-size: 12px; white-space: nowrap; }
 .strahl-legende span::before { content: ""; display: inline-block; width: 14px; height: 5px; margin-right: 0.35rem; vertical-align: middle; border-radius: 2px; }
-.legende-aktion::before { background: #8ab4f8; }
+.legende-aktion::before { background: #2c3e48; }
 .legende-zu::before { box-sizing: border-box; border: 1px solid #e5736a; }
 
 .strahl-heute {
@@ -589,12 +589,12 @@ html:has(#buehne.ansicht-desktop) {
   display: flex;
   gap: 0.6rem;
   padding: 0.65rem 0.85rem;
-  border: 1px solid #8ab4f8;
+  border: 1px solid #2c3e48;
   border-radius: 6px;
-  background: #2b2b2b;
-  color: #f2f2f2;
+  background: #2c3e48;
+  color: #fff;
   font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(28, 36, 48, 0.35);
   animation: meldung-ein 0.25s ease-out;
   transition: opacity 0.4s, transform 0.4s;
 }
@@ -652,13 +652,13 @@ html:has(#buehne.ansicht-desktop) {
 .editor-block {
   margin: 0 0 1rem;
   padding: 0.75rem 0.9rem 0.9rem;
-  border: 1px solid #4a4a4a;
+  border: 1px solid #d8d5cd;
   border-radius: 6px;
 }
 
 .editor-block legend { padding: 0 0.4rem; font-weight: 700; }
 
-.editor-gruppe { margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px dashed #4a4a4a; }
+.editor-gruppe { margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px dashed #d8d5cd; }
 .editor-gruppe:last-of-type { border-bottom: 0; }
 
 .editor-zeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; }
@@ -666,7 +666,7 @@ html:has(#buehne.ansicht-desktop) {
 .editor-offen { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 8.5rem; }
 
 .editor-feld { display: flex; flex: 1 1 10rem; flex-direction: column; gap: 0.2rem; margin-bottom: 0.5rem; min-width: 0; }
-.editor-feld > span:first-child { color: #b5b5b5; font-size: 12px; }
+.editor-feld > span:first-child { color: #4a5563; font-size: 12px; }
 .editor-schmal { flex: 0 1 8rem; }
 .editor-farbe { flex: 0 0 auto; }
 
@@ -677,41 +677,41 @@ html:has(#buehne.ansicht-desktop) {
 .editor-block select {
   min-height: 1.9rem;
   padding: 0.2rem 0.45rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-.editor-block input[type="color"] { width: 3rem; height: 1.9rem; padding: 0; border: 1px solid #666; border-radius: 4px; background: #3a3a3a; }
+.editor-block input[type="color"] { width: 3rem; height: 1.9rem; padding: 0; border: 1px solid #b9bfc6; border-radius: 4px; background: #fff; }
 .editor-block input:disabled { opacity: 0.4; }
 .editor-block input[aria-invalid="true"] { border-color: #e5736a; box-shadow: 0 0 0 1px #e5736a; }
 
-.editor-fehler { min-height: 0; color: #ff9d95; font-size: 12px; }
+.editor-fehler { min-height: 0; color: #9a2118; font-size: 12px; }
 
 .editor-knopf {
   min-height: 1.9rem;
   padding: 0.2rem 0.7rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
   cursor: pointer;
 }
 
-.editor-knopf:hover { background: #4a4a4a; }
-.editor-knopf-gefahr { margin-bottom: 0.5rem; border-color: #8a4a45; color: #ffb1aa; }
+.editor-knopf:hover { background: #e9eef1; }
+.editor-knopf-gefahr { margin-bottom: 0.5rem; border-color: #c9786f; color: #9a2118; }
 
 .check-beheben {
   margin-top: 0.4rem;
   padding: 0.2rem 0.7rem;
-  border: 1px solid #8ab4f8;
+  border: 1px solid #1d4ed8;
   border-radius: 4px;
   background: transparent;
-  color: #8ab4f8;
+  color: #1d4ed8;
   font: inherit;
   cursor: pointer;
 }
@@ -739,7 +739,7 @@ html:has(#buehne.ansicht-desktop) {
 .suche[hidden] { display: none; }
 .daten-zeile[hidden], .daten-code[hidden] { display: none; }
 
-.suche-hinweis { margin: 0; color: #b5b5b5; font-size: 13px; }
+.suche-hinweis { margin: 0; color: #4a5563; font-size: 13px; }
 
 .suche-treffer,
 .suche-karte {
@@ -826,17 +826,17 @@ html:has(#buehne.ansicht-desktop) {
 .neu-formular .editor-feld select {
   min-height: 1.9rem;
   padding: 0.2rem 0.45rem;
-  border: 1px solid #666;
+  border: 1px solid #b9bfc6;
   border-radius: 4px;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
-  color-scheme: dark;
+  color-scheme: light;
 }
 .neu-formular input[type="color"] { width: 3rem; padding: 0; }
 .neu-formular .editor-knopf { align-self: flex-start; margin-top: 0.5rem; }
 
-.leiste-knopf[aria-pressed="true"] { background: #e8e8e8; color: #202020; font-weight: 600; }
+.leiste-knopf[aria-pressed="true"] { background: #1e293b; color: #fff; font-weight: 600; }
 
 /* Kompakte Leiste: Auswahlfelder nicht breiter als nötig, damit sie auf einer Zeile Platz finden */
 #wahl-studio { max-width: 11.5rem; text-overflow: ellipsis; }
@@ -935,9 +935,9 @@ html:has(#buehne.ansicht-desktop) {
 
 .modus-wahl button {
   padding: 0.35rem 0.8rem;
-  border: 1px solid #666;
-  background: #3a3a3a;
-  color: #f2f2f2;
+  border: 1px solid #b9bfc6;
+  background: #fff;
+  color: #1c2430;
   font: inherit;
   cursor: pointer;
 }
@@ -945,30 +945,30 @@ html:has(#buehne.ansicht-desktop) {
 .modus-wahl button + button { margin-left: -1px; }
 .modus-wahl button:first-of-type { border-radius: 4px 0 0 4px; }
 .modus-wahl button:last-of-type { border-radius: 0 4px 4px 0; }
-.modus-wahl button:hover { background: #4a4a4a; }
-.modus-wahl button[aria-pressed="true"] { background: #e8e8e8; color: #202020; font-weight: 600; }
+.modus-wahl button:hover { background: #e9eef1; }
+.modus-wahl button[aria-pressed="true"] { background: #1e293b; color: #fff; font-weight: 600; }
 
 .aenderung-pruefung { margin: 0 0 1rem; padding: 0; list-style: none; }
 .aenderung-pruefung li { display: flex; gap: 0.5rem; margin-bottom: 0.3rem; }
 .aenderung-check { margin: 0 0 0.5rem; font-weight: 600; }
 
 .aenderung-technisch { margin: 0 0 1rem; }
-.aenderung-technisch summary { cursor: pointer; color: #8ab4f8; }
+.aenderung-technisch summary { cursor: pointer; color: #1d4ed8; }
 
 .diff { margin: 0.5rem 0 0; padding: 0; list-style: none; font: 12px/1.45 ui-monospace, Consolas, monospace; }
 .diff li { margin-bottom: 0.5rem; overflow-wrap: anywhere; }
-.diff .diff-pfad { display: block; color: #b5b5b5; }
-.diff .diff-alt { display: block; padding: 0 0.3rem; background: #4a2522; color: #ffc9c4; }
-.diff .diff-neu { display: block; padding: 0 0.3rem; background: #1f4030; color: #b8f0cf; }
+.diff .diff-pfad { display: block; color: #4a5563; }
+.diff .diff-alt { display: block; padding: 0 0.3rem; background: #fdecea; color: #9a2118; }
+.diff .diff-neu { display: block; padding: 0 0.3rem; background: #e6f4ea; color: #0b5c27; }
 
 .aenderung-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
 
-.editor-knopf-haupt { border-color: #8ab4f8; background: #8ab4f8; color: #101820; font-weight: 600; }
-.editor-knopf-haupt:hover { background: #a9c7fa; }
+.editor-knopf-haupt { border-color: #1d4ed8; background: #2c3e48; color: #fff; font-weight: 600; }
+.editor-knopf-haupt:hover { background: #22323b; }
 .editor-knopf:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.aenderung-grund { margin: 0 0 1rem; color: #ffb1aa; }
-.aenderung-hinweis { margin: 1rem 0 0; color: #b5b5b5; font-size: 13px; }
+.aenderung-grund { margin: 0 0 1rem; color: #9a2118; }
+.aenderung-hinweis { margin: 1rem 0 0; color: #4a5563; font-size: 13px; }
 
 /* Markierung auf der Website: gehört zur Demo, nicht zum Theme, und sieht deshalb in jedem Design gleich aus */
 .website .aenderung-markiert { position: relative; outline: 3px dashed #0b6b2f; outline-offset: -3px; }
@@ -992,7 +992,7 @@ html:has(#buehne.ansicht-desktop) {
 
 .geraet-etikett {
   margin: 0 0 0.5rem;
-  color: #d8d8d8;
+  color: #1c2430;
   font: 600 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   text-align: center;
 }
@@ -1015,33 +1015,33 @@ html:has(#buehne.ansicht-desktop) {
 #buehne.beide .website { min-width: 0; }
 
 .verlauf-liste { margin: 0 0 1rem; padding: 0; list-style: none; }
-.verlauf-eintrag { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #555; }
-.verlauf-kopf { margin: 0 0 0.4rem; color: #d8d8d8; }
+.verlauf-eintrag { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #d8d5cd; }
+.verlauf-kopf { margin: 0 0 0.4rem; color: #1c2430; }
 .verlauf-titel { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
 
-/* ---------- Panel „Chat“ (Demo-Chrome; Grundstil dunkelgrau, am Ende des Blocks hell überschrieben) ---------- */
+/* ---------- Panel „Chat“ (Demo-Chrome) ---------- */
 .chat-protokoll {
   display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0.5rem;
-  max-height: 45vh; overflow-y: auto; list-style: none; background: #202020; border: 1px solid #444;
+  max-height: 45vh; overflow-y: auto; list-style: none; background: #fff; border: 1px solid #d8d5cd;
 }
-.chat-zeile { padding: 0.25rem 0.5rem 0.25rem 0.75rem; border-left: 3px solid #666; }
-.chat-du { border-left-color: #8ab4f8; }
-.chat-wer { display: block; color: #b5b5b5; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.chat-zeile { padding: 0.25rem 0.5rem 0.25rem 0.75rem; border-left: 3px solid #b9bfc6; }
+.chat-du { border-left-color: #1d4ed8; }
+.chat-wer { display: block; color: #4a5563; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
 .chat-text-zeile { margin: 0; overflow-wrap: anywhere; }
 .chat-tippt { opacity: 0.8; }
 .chat-chips, .chat-beispiele { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
 .chat-knopf {
-  min-height: 1.9rem; margin-top: 0.35rem; padding: 0.2rem 0.6rem; border: 1px solid #666;
-  background: #3a3a3a; color: #f2f2f2; font: inherit; cursor: pointer;
+  min-height: 1.9rem; margin-top: 0.35rem; padding: 0.2rem 0.6rem; border: 1px solid #b9bfc6;
+  background: #fff; color: #1c2430; font: inherit; cursor: pointer;
 }
 .chat-chips .chat-knopf, .chat-beispiele .chat-knopf { margin-top: 0; }
-.chat-knopf:hover { background: #4a4a4a; }
+.chat-knopf:hover { background: #e9eef1; }
 .chat-form { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: flex-end; margin-bottom: 0.75rem; }
-.chat-label { flex: 1 0 100%; color: #b5b5b5; font-size: 12px; }
-.chat-text { flex: 1 1 12rem; min-width: 0; min-height: 1.9rem; padding: 0.2rem 0.5rem; border: 1px solid #666; background: #202020; color: #f2f2f2; font: inherit; }
-.chat-beispiele-titel { margin: 0 0 0.35rem; color: #b5b5b5; font-size: 12px; }
-.chat-ki { display: block; margin-bottom: 0.75rem; color: #b5b5b5; font-size: 12px; }
-.chat-ki-wahl { margin-left: 0.4rem; background: #3a3a3a; color: #f2f2f2; border: 1px solid #666; font: inherit; }
+.chat-label { flex: 1 0 100%; color: #4a5563; font-size: 12px; }
+.chat-text { flex: 1 1 12rem; min-width: 0; min-height: 1.9rem; padding: 0.2rem 0.5rem; border: 1px solid #b9bfc6; background: #fff; color: #1c2430; font: inherit; }
+.chat-beispiele-titel { margin: 0 0 0.35rem; color: #4a5563; font-size: 12px; }
+.chat-ki { display: block; margin-bottom: 0.75rem; color: #4a5563; font-size: 12px; }
+.chat-ki-wahl { margin-left: 0.4rem; background: #fff; color: #1c2430; border: 1px solid #b9bfc6; font: inherit; }
 
 /* ---------- Auffrischung: helle, schwebende Glas-Leiste ----------
    Nur Optik (Referenz _design-refs/05, 06). Reihenfolge, Gruppen und Verhalten bleiben. Die Leiste ist
@@ -1058,10 +1058,10 @@ html:has(#buehne.ansicht-desktop) {
 #demo-leiste .leiste-innen {
   pointer-events: auto;
   margin: 0.5rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(28, 36, 48, 0.12);
   border-radius: 20px;
   background: rgba(246, 247, 249, 0.97);
-  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow: 0 10px 28px -16px rgba(28, 36, 48, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 @supports (backdrop-filter: blur(1px)) {
@@ -1140,10 +1140,10 @@ html:has(#buehne.ansicht-desktop) {
 /* Hinweis: schwebende Karte unter der Leiste */
 .leiste-hinweis {
   margin: 0 0.75rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(28, 36, 48, 0.12);
   border-radius: 16px;
   background: rgba(246, 247, 249, 0.97);
-  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 28px -16px rgba(28, 36, 48, 0.45);
   color: #1c2430;
 }
 
@@ -1166,13 +1166,50 @@ html:has(#buehne.ansicht-desktop) {
 
 #hinweis-zu { color: #1c2430; }
 
-/* Seitenpanel: weicher Rand statt harter Linie */
+/* Seitenpanel: eine schwebende Karte mit dunklem Kopf, für alle Panels gleich (Referenz _design-refs/08).
+   Feste Demo-Farben, keine Website-Tokens. */
 .panel {
-  border-left-color: rgba(255, 255, 255, 0.1);
-  box-shadow: -12px 0 32px -8px rgba(0, 0, 0, 0.5);
+  top: max(var(--leiste-hoehe, 0px), 0.75rem);
+  margin: 0 0.75rem 0.75rem;
+  width: min(28rem, calc(100% - 1.5rem));
+  padding: 0 1.25rem 1.5rem;
+  border: 1px solid rgba(28, 36, 48, 0.14);
+  border-radius: 20px;
+  color: #1c2430;
+  color-scheme: light;
+  box-shadow: 0 16px 36px -14px rgba(28, 36, 48, 0.45);
 }
 
-#buehne[data-panel] ~ #demo-panels .panel { box-shadow: none; }
+.panel-breit { width: min(44rem, calc(100% - 1.5rem)); }
+
+/* Der Kopf bleibt beim Scrollen stehen: Titel und Schließen sind immer erreichbar */
+.panel-kopf {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -1.25rem 1rem;
+  padding: 1rem 1.25rem;
+  background: #2c3e48;
+  color: #fff;
+}
+
+.panel h2 { color: #fff; }
+.panel :is(h3, h4) { color: #1c2430; }
+
+.panel .panel-zu {
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.panel .panel-zu:hover { background: rgba(255, 255, 255, 0.2); }
+.panel .panel-zu:focus-visible { outline-color: #fff; }
+
+:is(.leiste-knopf, .ansicht-knoepfe button, .editor-knopf, .chat-knopf, .panel-zu, .panel-kopieren, .tabs button, .modus-wahl button):active:not(:disabled) {
+  transform: translateY(1px);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .leiste-knopf,
@@ -1237,33 +1274,12 @@ html:has(#buehne.ansicht-desktop) {
 
 /* ---------- Chat-Panel hell (Referenz _design-refs/08) ----------
    Nur Optik: dunkler Kopf, helle Fläche, weiße Karten, Pillen. Feste Demo-Farben, keine Website-Tokens. */
-#panel-chat {
-  padding: 0;
-  background: #f5f3ef;
-  color: #1c2430;
-  border-left-color: rgba(28, 36, 48, 0.12);
-}
+#panel-chat { padding: 0; }
 
-#panel-chat .panel-kopf {
-  align-items: flex-start;
-  padding: 1.1rem 1.25rem 1.2rem;
-  background: #2c3e48;
-  color: #fff;
-}
+#panel-chat .panel-kopf { position: static; align-items: flex-start; margin: 0; padding: 1.1rem 1.25rem 1.2rem; }
 
-#panel-chat h2 { font-size: 1.3rem; color: #fff; }
+#panel-chat h2 { font-size: 1.3rem; }
 #panel-chat .panel-unter { margin: 0.5rem 0 0; color: #dfe6ea; }
-
-#panel-chat .panel-zu {
-  flex: none;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-
-#panel-chat .panel-zu:hover { background: rgba(255, 255, 255, 0.2); }
-#panel-chat .panel-kopf :focus-visible { outline-color: #fff; }
 
 #chat-inhalt { padding: 1.25rem 1.25rem 2rem; }
 #panel-chat :focus-visible { outline-color: #2c3e48; }
@@ -1376,19 +1392,7 @@ html:has(#buehne.ansicht-desktop) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  right: 0;
-  margin: 0 0.75rem 0.75rem;
-  top: max(var(--leiste-hoehe, 0px), 0.75rem);
-  bottom: 0;
-  width: min(44rem, calc(100% - 1.5rem));
-  border: 1px solid rgba(28, 36, 48, 0.14);
-  border-radius: 20px;
-  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
 }
-
-#buehne[data-panel] ~ #demo-panels #panel-chat { top: max(var(--leiste-hoehe, 0px), 0.75rem); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55); }
-
-html:has(#panel-chat:not([hidden])) #buehne[data-panel] { padding-left: 0.75rem; }
 
 #panel-chat .panel-kopf { flex: none; }
 
@@ -1409,3 +1413,19 @@ html:has(#panel-chat:not([hidden])) #buehne[data-panel] { padding-left: 0.75rem;
 
 #panel-chat .chat-protokoll::-webkit-scrollbar { display: none; }
 #panel-chat .chat-form, #panel-chat .chat-chips, #panel-chat .chat-ki { flex: none; }
+
+/* Handy: Panels nehmen den ganzen Bildschirm (die Leiste ließe ihnen nur ein Viertel), der Chat spart Zeilen */
+@media (max-width: 599px) {
+  #demo-panels .panel { top: 0.5rem; margin: 0 0.5rem 0.5rem; width: calc(100% - 1rem); }
+
+  #panel-chat .panel-unter { display: none; }
+  #chat-inhalt { padding: 0.9rem 0.9rem 1rem; }
+  #panel-chat .chat-beispiele { flex: none; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 0; }
+  #panel-chat .chat-beispiele .chat-knopf { flex: none; }
+}
+
+/* Handy und Tablet: Nach dem Scrollen bleibt nur die erste Zeile der Leiste (js/app.js setzt data-kompakt) */
+@media (max-width: 999px) {
+  #demo-leiste[data-kompakt]:not(:has(.leiste-menue[aria-expanded="true"])) { min-height: 0; }
+  #demo-leiste[data-kompakt]:not(:has(.leiste-menue[aria-expanded="true"])) :is(#wahl-datum, .leiste-strahl, .strahl-legende, .strahl-naechste) { display: none; }
+}

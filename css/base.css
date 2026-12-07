@@ -318,7 +318,7 @@
 .hauptnav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--abstand-1) var(--abstand-5);
+  gap: var(--abstand-1) clamp(var(--abstand-3), 3cqi, var(--abstand-5)); /* am Handy enger: fünf Punkte in einer Zeile */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -403,29 +403,30 @@
   .hero-bild { order: var(--hero-bild-order, 0); }
 }
 
-/* Hero mit Foto: Das Bild füllt den ganzen Hero, der Text liegt auf einem Verlauf in der Seitenfarbe
-   (so bleibt er in jedem Theme lesbar, auch im dunklen). Am Handy steht der Text unten und der Verlauf
-   läuft von unten nach oben, ab 52 rem steht er links und der Verlauf läuft von links nach rechts. */
+/* Hero mit Foto: Am Handy steht das Bild oben und läuft nach unten in die Seitenfarbe aus, der Text beginnt im
+   Auslauf. So bleibt die Küche zu sehen (ein bildschirmhohes Foto zeigte nur einen Ausschnitt Wand). Ab 52 rem
+   füllt das Bild den ganzen Hero, der Text steht links auf einem Verlauf. In jedem Theme lesbar, auch im dunklen. */
 .hero-foto {
   position: relative;
   display: grid;
   align-items: end;
-  min-height: 40rem;
 }
 
 .hero-foto::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: calc(min(86cqi, 34rem) + 2px); /* 2px Überstand: sonst blitzt die Bildkante als Linie durch */
   z-index: 1;
   background: linear-gradient(
     0deg,
-    color-mix(in srgb, var(--bg) 97%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 92%, transparent) 55%,
-    color-mix(in srgb, var(--bg) 45%, transparent) 78%,
-    transparent 100%
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 82%, transparent) 24%,
+    transparent 52%
   );
 }
+
+.hero-foto .hero-raster { padding-block-start: 62cqi; }
 
 .hero-foto .hero-text {
   position: relative;
@@ -437,7 +438,8 @@
 
 .hero-foto .hero-bild {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: min(86cqi, 34rem);
   z-index: 0;
 }
 
@@ -454,7 +456,11 @@
     min-height: clamp(30rem, 50cqi, 42rem);
   }
 
+  .hero-foto .hero-bild { inset: 0; height: auto; }
+
   .hero-foto::before {
+    inset: 0;
+    height: auto;
     background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--bg) 96%, transparent) 0%,
@@ -464,7 +470,7 @@
     );
   }
 
-  .hero-foto .hero-raster { grid-template-columns: minmax(0, 32rem); }
+  .hero-foto .hero-raster { grid-template-columns: minmax(0, 32rem); padding-block-start: 0; }
 }
 
 /* ---------- Sektionen und Raster ---------- */

@@ -20,7 +20,7 @@
   color-scheme: dark;
 
   /* Status-Pille: eigene Fläche und hellere Punkte, damit sie sich auf dem dunklen Grund abhebt */
-  --pille-bg: var(--surface);
+  --pille-bg: #2a2a2e;
   --status-offen: #4cc07f;
   --status-zu: #e0826a;
 

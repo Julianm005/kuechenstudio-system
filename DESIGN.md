@@ -34,7 +34,7 @@ Ein Theme muss zehn Tokens setzen (`--bg`, `--surface`, `--text`, `--muted`, `--
 | `--hinweis-bg` | Fläche der Hinweisleiste; Standard `--text` (Leiste in Textfarbe), in `modern` warmer Sand, in `atelier` Gold |
 | `--hinweis-text` | Text auf der Hinweisleiste; Standard `--bg` |
 | `--knopf-rand` | Rand des Zweitknopfs (mindestens 3 : 1 zur Fläche); Standard `--text` |
-| `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün, in `atelier` die Fläche `--surface` |
+| `--pille-bg` | Fläche der Status-Pille; Standard `--bg`, in `modern` ein sanftes Salbeigrün, in `atelier` ein etwas helleres Anthrazit als der Kopf |
 | `--status-offen` | Punkt der Status-Pille bei „geöffnet“ |
 | `--status-zu` | Punkt der Status-Pille bei „geschlossen“ |
 | `--flaeche-alt` | abgesetzte Abschnitte (Besuch, Termin); Standard `--surface` |
@@ -123,7 +123,7 @@ Schmale Leiste über dem Kopf mit einem Hinweis zu Schließzeiten (aktuell oder 
 
 ### Hero
 
-Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (`hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler. Mit Foto füllt es den ganzen Hero (Klasse `hero-foto`) und der Text liegt auf einem Verlauf in `--bg`, dadurch bleibt er in hellen und dunklen Themes lesbar: am Handy unten (Container unter 52 rem, Verlauf von unten), darüber links (Verlauf von links). Mit SVG gilt weiter der Aufbau über `--hero-spalten`.
+Überschrift groß, Einleitung in `--muted`, zwei Knöpfe (Hauptknopf, Zweitknopf mit Linie), Bild in `--radius-gross`. Abstand oben und unten `--hero-abstand`. Das Bild ist ein Foto (`hero.bild`); ohne Foto ein SVG aus den Küchenfarben, nur dann gibt es den Farbwähler. Mit Foto (Klasse `hero-foto`) steht es am Handy (Container unter 52 rem) oben und läuft nach unten in `--bg` aus, der Text beginnt im Auslauf; darüber füllt es den ganzen Hero und der Text liegt links auf einem Verlauf in `--bg`. So bleibt er in hellen und dunklen Themes lesbar. Mit SVG gilt weiter der Aufbau über `--hero-spalten`.
 
 ### Karten
 
@@ -142,5 +142,5 @@ WCAG AA: Text 4,5 : 1, große Schrift und Bedienelemente-Rahmen 3 : 1. Ein Test 
 - Ein Theme setzt Tokens unter `[data-theme="…"]` und höchstens wenige Zierregeln (Linie unter Überschriften, Versalien). Keine festen Farben in Selektoren.
 - `base.css` setzt Standardwerte mit `:where(.website)`, damit jedes Theme sie ohne Streit überschreibt.
 - Neue Inhalte, neue Bausteine oder neues Markup gehören nicht in ein Theme.
-- Das Demo-Gerüst (`css/demo.css`, Leiste, Panels) bleibt neutral dunkelgrau, benutzt keines dieser Tokens und wird nie vom Theme gestylt.
+- Das Demo-Gerüst (`css/demo.css`, Leiste, Panels) bleibt neutral (helle Glas-Leiste, helle Panels mit dunklem Kopf), benutzt keines dieser Tokens und wird nie vom Theme gestylt.
 - Neues Studio: nur eine neue JSON-Datei, kein neues CSS.
