@@ -149,7 +149,6 @@ html:not([data-hinweis]) #demo-leiste { margin-bottom: 6.7rem; }
 }
 
 .leiste-gruppe input[type="date"],
-.leiste-feld button,
 .leiste-feld select {
   min-height: 1.9rem;
   padding: 0.2rem 0.5rem;
@@ -336,8 +335,6 @@ a.leiste-knopf { text-decoration: none; }
 .check-zeichen { font-size: 1.1rem; }
 
 .leiste-gruppe input[type="date"] { color-scheme: light; }
-.leiste-feld button { cursor: pointer; }
-.leiste-feld button:hover { background: #e9eef1; }
 
 /* Datum weicht vom echten Heute ab: auffällig markieren */
 .leiste-gruppe input.simuliert {
@@ -469,7 +466,6 @@ html:has(#buehne.ansicht-desktop) {
   width: 100%;
 }
 
-.leiste-strahl .leiste-knopf { flex: none; }
 
 .strahl {
   position: relative;
@@ -640,7 +636,6 @@ html:has(#buehne.ansicht-desktop) {
 
 /* ---------- Live-Editor ---------- */
 
-.editor-aktionen { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 
 .editor-block {
   margin: 0 0 1rem;
@@ -832,7 +827,7 @@ html:has(#buehne.ansicht-desktop) {
 .leiste-knopf[aria-pressed="true"] { background: #1e293b; color: #fff; font-weight: 600; }
 
 /* Kompakte Leiste: Auswahlfelder nicht breiter als nötig, damit sie auf einer Zeile Platz finden */
-#wahl-studio { max-width: 11.5rem; text-overflow: ellipsis; }
+#wahl-studio { max-width: 13rem; text-overflow: ellipsis; }
 #wahl-theme { max-width: 7rem; }
 .ansicht-knoepfe button { padding-inline: 0.55rem; }
 .ansicht-wahl legend { margin-right: 0.35rem; }
@@ -866,7 +861,6 @@ html:has(#buehne.ansicht-desktop) {
 @media (max-width: 999px), (pointer: coarse) {
   .leiste-knopf,
   .leiste-gruppe input[type="date"],
-  .leiste-feld button,
   .leiste-feld select,
   .ansicht-knoepfe button,
   .leiste-hinweis button,
@@ -1241,6 +1235,7 @@ html:has(#buehne.ansicht-desktop) {
 @supports (appearance: base-select) {
   #demo-leiste select,
   #demo-leiste select::picker(select) { appearance: base-select; }
+  #demo-leiste select { white-space: nowrap; } /* lange Studionamen brachen im Feld zweizeilig um */
 
   #demo-leiste select::picker(select) {
     margin-top: 0.35rem;

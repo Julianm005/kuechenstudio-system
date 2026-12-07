@@ -473,7 +473,7 @@ body { margin: 0; }
     );
   }
 
-  .hero-foto .hero-raster { grid-template-columns: minmax(0, 32rem); padding-block-start: 0; }
+  .hero-foto .hero-raster { grid-template-columns: minmax(0, 36rem); padding-block-start: 0; }
 }
 
 /* ---------- Sektionen und Raster ---------- */

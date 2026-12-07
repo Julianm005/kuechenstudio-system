@@ -10,7 +10,7 @@ Reines HTML, CSS und Vanilla JavaScript. Kein Framework, keine Pakete, keine ext
 
 ![Datums-Simulator: Das Datum wird vom 16.11.2026 bis 08.01.2027 vorgespult. Hinweisleiste, Öffnungsstatus und Aktionen ändern sich von selbst.](readme-bilder/datums-simulator.gif)
 
-*Der Datums-Simulator: Beim Vorspulen erscheinen Hinweise (Buß- und Bettag, Betriebsferien), der Öffnungsstatus wechselt und Aktionen blenden sich aus. (Aufgenommen mit Playwright aus der Demo.)*
+*Der Datums-Simulator: Beim Vorspulen erscheinen Hinweise (Buß- und Bettag, Betriebsferien), der Öffnungsstatus wechselt und Aktionen blenden sich aus. (Aufgenommen aus der Demo.)*
 
 | | |
 |---|---|
@@ -22,9 +22,6 @@ Reines HTML, CSS und Vanilla JavaScript. Kein Framework, keine Pakete, keine ext
 | Chat mit dem Concierge | Entwurf mit Vorher/Nachher vor der Freigabe |
 
 Weitere Designs: [Landhaus](readme-bilder/02-desktop-landhaus.png), [Atelier](readme-bilder/03-desktop-atelier.png).
-
-<!-- TODO ergänzen: Lighthouse-Screenshot -->
-
 
 ## So funktioniert's
 
@@ -64,7 +61,7 @@ Grundlage: die Marktstudie von Noonu (Juli 2026, <https://www.noonu.ai/marktstud
 
 ## Die Demo ausprobieren
 
-Oben steht die Demo-Leiste (bewusst grau und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, Chat, Änderungen, + Studio). Auf Fenstern ab 1000 px belegt sie höchstens drei Zeilen. Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf.
+Oben steht die Demo-Leiste (bewusst neutral und klar von der Website getrennt). Sie ist in drei Gruppen gegliedert: **Auswahl** (Studio, Design, Ansicht, Vergleich), **Zeit** (Datum, Zeitraffer, Zeitstrahl) und **Werkzeuge** (Qualitäts-Check, Daten, Live-Editor, Chat, Änderungen, + Studio). Auf Fenstern ab 1000 px belegt sie höchstens drei Zeilen. Auf dem Handy bleibt die Zeitsteuerung sichtbar, Auswahl und Werkzeuge klappen hinter „Steuerung“ auf; beim Scrollen schrumpft die Leiste auf eine Zeile.
 
 Beim ersten Besuch erklärt ein Hinweis die Demo und bietet drei Schnellwahl-Knöpfe: **Nächste Änderung** springt auf das Datum, an dem sich auf der Seite als Nächstes etwas ändert, **Daten ansehen** öffnet das JSON, **Neues Studio** das Formular zum Anlegen. Der Hinweis verschwindet nach der ersten Benutzung und kommt nur wieder, wenn der Browser-Speicher gesperrt ist.
 
@@ -153,7 +150,7 @@ js/suche.js           „So sieht die Suche dich“
 js/kitchen-art.js     SVG-Küchen aus Farbwerten
 js/jsonld.js          schema.org-Daten
 js/check.js           Qualitäts-Check
-tests/                22 Testdateien, Aufruf `node --test tests/*.test.mjs` (u. a. Schema, Zeit, Feiertage, Render, JSON-LD, Qualitäts-Check, Design/Kontrast, Build, Änderungsmodell, Verlauf, Editor, Concierge, Bilder)
+tests/                23 Testdateien, Aufruf `node --test tests/*.test.mjs` (u. a. Schema, Zeit, Feiertage, Render, JSON-LD, Qualitäts-Check, Design/Kontrast, Build, Änderungsmodell, Verlauf, Editor, Concierge, Bilder)
 ```
 
 ## Ehrliche Grenzen der Demo
@@ -204,8 +201,6 @@ Fotos von Unsplash (Unsplash-Lizenz: kostenlos, auch kommerziell, ohne Genehmigu
   | Ortsseite Dresden | Desktop | 100 | 100 | 100 | 66 |
 
   Bei den gebauten Seiten fällt beim SEO-Wert ausschließlich das Audit „Page is blocked from indexing“ (`is-crawlable`) durch, und zwar mit Absicht wegen `noindex` (siehe „Ehrliche Grenzen“). Alle anderen SEO-Prüfungen bestanden bei dieser Messung. Die Demo liegt 3 Punkte tiefer; den zusätzlichen Grund habe ich nicht untersucht.
-
-  <!-- TODO: Lighthouse-Screenshot ergänzen -->
 - Der Layout-Versatz (CLS) der Demo lag früher durch die per Skript eingefügte Leiste zwischen 0,025 und 0,101 und wurde bei der neuen Messung nicht einzeln erfasst.
 
 ## Wie dieses Projekt entstanden ist

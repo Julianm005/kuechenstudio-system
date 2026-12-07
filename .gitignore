@@ -10,3 +10,7 @@ docs/
 .superpowers/
 Screenshots/
 Bewerbung/
+__pycache__/
+Thumbs.db
+.DS_Store
+.env
