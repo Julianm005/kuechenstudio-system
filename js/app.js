@@ -214,7 +214,7 @@ function baueLeiste() {
     <div class="leiste-gruppe leiste-gruppe-zeit" role="group" aria-label="Zeit">
       <span class="leiste-gruppe-titel" aria-hidden="true">Zeit</span>
       <label class="leiste-feld" for="wahl-datum">Datum</label>
-      <input type="date" id="wahl-datum" title="Datum simulieren" required>
+      <input type="date" id="wahl-datum" title="Datum simulieren" min="2000-01-01" max="2099-12-31" required>
       <button type="button" class="leiste-knopf" id="wahl-heute">Heute</button>
       <button type="button" class="leiste-knopf leiste-knopf-haupt" id="strahl-play" aria-pressed="false">▶ Zeitraffer</button>
       <div class="leiste-strahl">
@@ -334,8 +334,8 @@ function baueLeiste() {
       <p class="panel-unter">Ein neuer Kunde ist nur eine neue JSON-Datei. Hier entsteht sie aus einer Vorlage in
         Sekunden. Der Qualitäts-Check zeigt danach, was noch fehlt, und der Live-Editor baut es aus.</p>
       <form id="neu-formular" class="neu-formular">
-        <label class="editor-feld"><span>Name des Studios</span><input type="text" name="name" required placeholder="z. B. Küchen am Markt" autocomplete="off"></label>
-        <label class="editor-feld"><span>Ort</span><input type="text" name="ort" required placeholder="z. B. Pirna" autocomplete="off"></label>
+        <label class="editor-feld"><span>Name des Studios</span><input type="text" name="name" required pattern=".*\\S.*" title="Bitte einen Namen eingeben" placeholder="z. B. Küchen am Markt" autocomplete="off"></label>
+        <label class="editor-feld"><span>Ort</span><input type="text" name="ort" required pattern=".*\\S.*" title="Bitte einen Ort eingeben" placeholder="z. B. Pirna" autocomplete="off"></label>
         <label class="editor-feld"><span>Design</span>
           <select name="theme">${Object.entries(THEMES).map(([wert, text]) => `<option value="${wert}">${text}</option>`).join('')}</select></label>
         <label class="editor-feld editor-farbe"><span>Akzentfarbe</span><input type="color" name="akzent" value="#4f7a63"></label>
@@ -362,8 +362,16 @@ function dockePanel() {
   if (ansicht === 'alle') setzeAlleZoom();
 }
 
+/** Klappt Auswahl und Werkzeuge am Handy auf oder zu. */
+function setzeMenue(offen) {
+  leiste.querySelector('#leiste-menue').setAttribute('aria-expanded', String(offen));
+  for (const gruppe of leiste.querySelectorAll('.leiste-versteckbar')) gruppe.classList.toggle('offen', offen);
+  misseLeistenhoehe();
+}
+
 function schaltePanel(name, offen) {
   const neu = offen ?? offenesPanel !== name;
+  if (neu) setzeMenue(false);
   for (const n of PANELS) {
     const istOffen = neu && n === name;
     document.getElementById(`panel-${n}`).hidden = !istOffen;
@@ -374,7 +382,11 @@ function schaltePanel(name, offen) {
   if (neu && name === 'chat') zeigeChat(leseHash().live);
   dockePanel();
   if (neu) panels.querySelector(`[data-panel-zu="${name}"]`).focus();
-  else leiste.querySelector(`#wahl-${name}`).focus();
+  else {
+    // Im eingeklappten Handy-Menü ist der Knopf unsichtbar, dann geht der Fokus zu „Steuerung“
+    const knopf = leiste.querySelector(`#wahl-${name}`);
+    (knopf.offsetParent ? knopf : leiste.querySelector('#leiste-menue')).focus();
+  }
 }
 
 function waehleDatenTab(tab) {
@@ -1126,7 +1138,9 @@ async function zeige(art = 'seite') {
 
 leiste.addEventListener('change', (ereignis) => {
   if (ereignis.target.id === 'wahl-datum') {
-    if (!ereignis.target.value) return; // Feld geleert: altes Datum behalten
+    // Feld geleert oder Jahr erst halb getippt („0002“, „0202“): altes Datum behalten, Eingabe nicht überschreiben
+    const jahr = Number(ereignis.target.value.slice(0, 4));
+    if (!(jahr >= 2000 && jahr <= 2099)) return;
     stoppeZeitraffer();
     setzeDatum(parseDatum(ereignis.target.value));
     return;
@@ -1170,12 +1184,10 @@ function leistenKlick(ereignis) {
   }
   const menue = ereignis.target.closest('#leiste-menue');
   if (menue) {
-    const offen = menue.getAttribute('aria-expanded') !== 'true';
-    menue.setAttribute('aria-expanded', String(offen));
-    for (const gruppe of leiste.querySelectorAll('.leiste-versteckbar')) gruppe.classList.toggle('offen', offen);
-    misseLeistenhoehe();
+    setzeMenue(menue.getAttribute('aria-expanded') !== 'true');
     return;
   }
+  if (ereignis.target.closest('[data-ansicht], #wahl-typisch')) setzeMenue(false); // sonst verdeckt das Menü das Ergebnis
   const ansichtKnopf = ereignis.target.closest('[data-ansicht]');
   if (ansichtKnopf) {
     ansicht = ansichtKnopf.dataset.ansicht;

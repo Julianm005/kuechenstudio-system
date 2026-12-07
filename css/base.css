@@ -252,10 +252,11 @@
   background: var(--knopf-bg);
   color: var(--knopf-text);
   font-weight: 600;
-  transform: translateY(-300%);
+  /* ausschneiden statt wegschieben: In der Demo steht die Website unter der Leiste, ein verschobener Link wäre dort sichtbar */
+  clip-path: inset(50%);
 }
 
-.website .skip-link:focus-visible { transform: none; }
+.website .skip-link:focus-visible { clip-path: none; }
 
 .kopf-zeile {
   display: grid;
