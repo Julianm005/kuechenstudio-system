@@ -492,7 +492,7 @@ function nachAenderung(pfad, live) {
   const meldungen = [];
   const jetzt = Date.now();
   if (jetzt - (letzteMeldung.get(bereich.name) ?? 0) > 3000) {
-    meldungen.push({ icon: '✏️', text: `${bereich.name} geändert: Website, Qualitäts-Check und schema.org-Daten sind sofort aktuell.` });
+    meldungen.push({ icon: '✏️', text: `${bereich.name} im Entwurf geändert: Vorschau, Qualitäts-Check und schema.org-Daten zeigen ihn sofort. Live erst nach Freigabe unter „Änderungen“.` });
   }
   letzteMeldung.set(bereich.name, jetzt);
   const ergebnis = pruefe(angezeigt(live), simuliertesDatum);
