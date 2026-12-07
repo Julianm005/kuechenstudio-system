@@ -60,6 +60,15 @@ test('findeDaten: 30.2. gibt Fehler, Zeitraum und relative Tage', () => {
   assert.equal(findeDaten('morgen', parseDatum('2026-12-28')).daten[0].iso, '2026-12-29');
 });
 
+test('findeDaten: Anfangstag ohne Monat übernimmt den Monat des Endes', () => {
+  const iso = (text) => findeDaten(text, heute).daten.map((d) => d.iso);
+  assert.deepEqual(iso('vom 15. bis 19.3. inventur'), ['2027-03-15', '2027-03-19']);
+  assert.deepEqual(iso('15.-19.3.'), ['2027-03-15', '2027-03-19']);
+  assert.deepEqual(iso('vom 15. bis 19. märz'), ['2027-03-15', '2027-03-19']);
+  assert.deepEqual(iso('vom 28. bis 3.1.'), ['2026-12-28', '2027-01-03']); // Anfang im Vormonat
+  assert.deepEqual(iso('vom 2. bis 6.1.2028'), ['2028-01-02', '2028-01-06']);
+});
+
 test('findeZeiten: 25 Uhr ungültig, Zeitraum gelesen', () => {
   assert.equal(findeZeiten('bis 25 uhr').ungueltig, true);
   assert.deepEqual(findeZeiten('von 9 bis 18 uhr'), { von: '09:00', bis: '18:00' });

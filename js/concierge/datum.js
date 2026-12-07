@@ -28,6 +28,17 @@ export function findeDaten(text, heute) {
   };
   sammle(/(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{4}))?/g, (m) => ({ art: 'kalender', t: +m[1], m: +m[2], j: m[3] ? +m[3] : null }));
   sammle(new RegExp(`(\\d{1,2})\\.\\s?(${MON})(?:\\s+(\\d{4}))?`, 'g'), (m) => ({ art: 'kalender', t: +m[1], m: MONAT[m[2]], j: m[3] ? +m[3] : null }));
+  // Anfangstag ohne Monat („vom 15. bis 19.3.“): Monat und Jahr kommen vom Ende, das selbst stehen bleibt.
+  // Ist der Anfangstag größer als der Endtag („28. bis 3.1.“), liegt der Anfang im Vormonat.
+  sammle(new RegExp(`(\\d{1,2})\\.(?=\\s*(?:bis|-|–)\\s*(\\d{1,2})\\.\\s?(?:(\\d{1,2})\\.|(${MON}))(?:\\s?(\\d{4}))?)`, 'g'), (m) => {
+    let monat = m[3] ? +m[3] : MONAT[m[4]];
+    let jahr = m[5] ? +m[5] : null;
+    if (+m[1] > +m[2]) {
+      monat -= 1;
+      if (monat === 0) { monat = 12; if (jahr) jahr -= 1; }
+    }
+    return { art: 'kalender', t: +m[1], m: monat, j: jahr };
+  });
   sammle(new RegExp(`\\b(ende|anfang|mitte|ab|bis)\\s+(${MON})\\b(?:\\s+(\\d{4}))?`, 'g'), (m) => ({
     art: 'monat', teil: m[1], m: MONAT[m[2]], j: m[3] ? +m[3] : null,
   }));
